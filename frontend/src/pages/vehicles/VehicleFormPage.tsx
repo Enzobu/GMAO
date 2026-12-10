@@ -12,7 +12,7 @@ import { FormActions } from "@/components/form-actions"
 import { FormPagePlaceholder } from "@/components/loading-placeholders"
 import { ErrorMessage, Field, PageHeader } from "@/components/page-primitives"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { MIN_INPUT_DATE, MAX_INPUT_DATE } from "@/lib/date-limits"
 import { capitalizeFirstLetter } from "@/lib/text-format"
 import {
@@ -366,7 +366,7 @@ function SelectField({
   disabled?: boolean
 }>) {
   return (
-    <NativeSelect
+    <CustomSelect
       label={label}
       value={value}
       options={options}

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 
 export type PaginationControlsProps = Readonly<{
   currentPage: number
@@ -45,15 +45,15 @@ function PaginationControls({
           "sm:justify-end",
         ].join(" ")}
       >
-        <label className="flex items-center gap-2 whitespace-nowrap">
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <span>Par page</span>
-          <NativeSelect
+          <CustomSelect
             value={itemsPerPage}
             onChange={(event) => onItemsPerPageChange(event.target.value)}
             options={itemsPerPageOptions}
             className="w-24"
           />
-        </label>
+        </div>
 
         <div className="flex items-center gap-2">
           <Button

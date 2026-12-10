@@ -22,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Vehicle } from "@/types/vehicle"
 import type {
@@ -296,7 +296,7 @@ export default function VehicleInsuranceFormPage() {
               onChange={(value) => updateField("endDate", value)}
               disabled={!canEdit}
             />
-            <NativeSelect
+            <CustomSelect
               label="Paiement"
               value={form.paymentFrequency}
               options={PAYMENT_FREQUENCIES}

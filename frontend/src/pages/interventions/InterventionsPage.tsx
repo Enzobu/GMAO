@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import {
   itemsPerPageSize,
   type ItemsPerPageValue,
@@ -282,7 +282,7 @@ export default function InterventionsPage({
           className="h-10 rounded-lg border bg-background px-3 text-sm"
           placeholder="Rechercher une intervention..."
         />
-        <NativeSelect
+        <CustomSelect
           label="Statut"
           value={status}
           options={INTERVENTION_STATUSES}

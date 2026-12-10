@@ -14,7 +14,7 @@ import { getVehicle } from "@/api/vehicles"
 import { FormDocumentsField } from "@/components/form-documents-field"
 import { FormPagePlaceholder } from "@/components/loading-placeholders"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { StockPartPicker } from "./StockPartPicker"
 import { StockMovementDialog } from "./StockMovementDialog"
 import { Textarea } from "@/components/ui/textarea"
@@ -322,7 +322,7 @@ export default function InterventionFormPage() {
             <CardTitle>Informations</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <NativeSelect
+            <CustomSelect
               label="Type"
               value={form.maintenanceTypeId}
               options={types.map((type) => ({
@@ -336,7 +336,7 @@ export default function InterventionFormPage() {
               required
               disabled={!canEdit}
             />
-            <NativeSelect
+            <CustomSelect
               label="Statut"
               value={form.status}
               options={INTERVENTION_STATUSES}
@@ -355,7 +355,7 @@ export default function InterventionFormPage() {
               disabled={!canEdit || !isCompleted}
               required={isCompleted}
             />
-            <NativeSelect
+            <CustomSelect
               label="Mode"
               value={form.isExternal}
               options={MODE_OPTIONS}
