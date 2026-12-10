@@ -33,7 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { useLocalStorageState } from "@/hooks/use-local-storage-state"
 import {
   roleLabel,
@@ -272,13 +272,13 @@ function FiltersCard({
           placeholder="Nom, email, rôle..."
           onChange={onSearchChange}
         />
-        <NativeSelect
+        <CustomSelect
           label="Rôle"
           value={roleFilter}
           onChange={(event) => onRoleChange(event.target.value as RoleFilter)}
           options={ROLE_FILTER_OPTIONS}
         />
-        <NativeSelect
+        <CustomSelect
           label="Droit"
           value={editabilityFilter}
           onChange={(event) => {
@@ -286,7 +286,7 @@ function FiltersCard({
           }}
           options={EDITABILITY_FILTER_OPTIONS}
         />
-        <NativeSelect
+        <CustomSelect
           label="Tri"
           value={sort}
           onChange={(event) => onSortChange(event.target.value as SortValue)}
