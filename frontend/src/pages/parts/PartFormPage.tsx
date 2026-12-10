@@ -12,7 +12,7 @@ import { LabelText } from "@/components/page-primitives"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { Textarea } from "@/components/ui/textarea"
 import type { ConfigurationItem } from "@/types/configuration"
 import type { Part, PartPayload } from "@/types/part"
@@ -226,7 +226,7 @@ export default function PartFormPage() {
               Rechercher un type
               <Input value={typeSearch} onChange={(event) => setTypeSearch(event.target.value)} placeholder="Nom de la pièce..." />
             </label>
-            <NativeSelect
+            <CustomSelect
               label="Type de pièce"
               value={form.partTypeId}
               onChange={(event) =>
