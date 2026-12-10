@@ -32,7 +32,7 @@ export function CustomSelect({
   value,
   options,
   onChange,
-  placeholder = "Sélectionner",
+  placeholder,
   disabled = false,
   required = false,
   name,
@@ -108,7 +108,7 @@ export function CustomSelect({
             )}
           >
             <span className={cn("truncate", !selected && "text-muted-foreground")}>
-              {selected?.label ?? placeholder}
+              {selected?.label ?? placeholder ?? "Sélectionner"}
             </span>
             <ChevronDown className="ml-2 size-4 text-muted-foreground" />
           </Button>
@@ -132,6 +132,12 @@ export function CustomSelect({
                   placeholder="Rechercher..."
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault()
+                      contentRef.current?.querySelector<HTMLButtonElement>('[data-select-option]')?.focus()
+                    }
+                  }}
                 />
               </div>
             )}
@@ -171,7 +177,7 @@ export function CustomSelect({
           className="sr-only"
           type="text"
           value={value}
-          onChange={() => {}}
+          readOnly
           required
           tabIndex={-1}
           aria-hidden="true"
