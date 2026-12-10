@@ -13,7 +13,7 @@ import { getVehicle } from "@/api/vehicles"
 import { FormDocumentsField } from "@/components/form-documents-field"
 import { FormPagePlaceholder } from "@/components/loading-placeholders"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { Textarea } from "@/components/ui/textarea"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Vehicle } from "@/types/vehicle"
@@ -323,7 +323,7 @@ export default function VehicleInspectionFormPage() {
               required
               disabled={!canEdit}
             />
-            <NativeSelect
+            <CustomSelect
               label="Résultat"
               value={form.result}
               options={INSPECTION_RESULTS}
@@ -341,7 +341,7 @@ export default function VehicleInspectionFormPage() {
               disabled={!canEdit || !isCounterVisitRequired(form.result)}
               required={isCounterVisitRequired(form.result)}
             />
-            <NativeSelect
+            <CustomSelect
               label="Centre"
               value={form.centerId}
               options={centerOptions(centers)}
