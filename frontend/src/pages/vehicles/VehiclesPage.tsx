@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { NativeSelect } from "@/components/ui/native-select"
+import { CustomSelect } from "@/components/ui/custom-select"
 import { useLocalStorageState } from "@/hooks/use-local-storage-state"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Vehicle } from "@/types/vehicle"
@@ -294,7 +294,7 @@ export default function VehiclesPage() {
             onChange={(value) => updateFilter(setSearch, value, setPage)}
           />
 
-          <NativeSelect
+          <CustomSelect
             label="Type"
             value={typeFilter}
             onChange={(event) => {
@@ -303,7 +303,7 @@ export default function VehiclesPage() {
             options={[{ value: "all", label: "Tous" }, ...VEHICLE_TYPES]}
           />
 
-          <NativeSelect
+          <CustomSelect
             label="Statut"
             value={statusFilter}
             onChange={(event) => {
@@ -312,7 +312,7 @@ export default function VehiclesPage() {
             options={[{ value: "all", label: "Tous" }, ...VEHICLE_STATUSES]}
           />
 
-          <NativeSelect
+          <CustomSelect
             label="Droit"
             value={editabilityFilter}
             onChange={(event) => {
@@ -329,7 +329,7 @@ export default function VehiclesPage() {
             ]}
           />
 
-          <NativeSelect
+          <CustomSelect
             label="Tri"
             value={sort}
             onChange={(event) => {
