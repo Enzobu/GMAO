@@ -52,7 +52,7 @@ export default function PartsPage() {
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [view, setView] = useState<"vehicle" | "all">("vehicle")
-  const [vehicleFilter, setVehicleFilter] = useState("all")
+  const [vehicleFilter, setVehicleFilter] = useLocalStorageState("parts.vehicleFilter", "all")
   const [partTypeFilter, setPartTypeFilter] = useState("all")
   const [stockFilter, setStockFilter] = useState<StockFilter>("all")
   const [sort, setSort] = useState<SortValue>("quantity-asc")
@@ -104,9 +104,6 @@ export default function PartsPage() {
           setParts(partsData.items)
           setPartsPage(partsData)
           setVehicles(vehiclesData)
-          if (view === "vehicle" && vehicleFilter === "all" && vehiclesData[0]) {
-            setVehicleFilter(String(vehiclesData[0].id))
-          }
           setPartTypes(partTypesData)
           setLoadError(null)
         }
@@ -159,9 +156,7 @@ export default function PartsPage() {
 
   function resetFilters() {
     setSearch("")
-    setVehicleFilter(
-      view === "vehicle" && vehicles[0] ? String(vehicles[0].id) : "all",
-    )
+    setVehicleFilter("all")
     setPartTypeFilter("all")
     setStockFilter("all")
     setSort("quantity-asc")
@@ -265,7 +260,6 @@ export default function PartsPage() {
           variant={view === "vehicle" ? "default" : "outline"}
           onClick={() => {
             setView("vehicle")
-            setVehicleFilter(vehicles[0] ? String(vehicles[0].id) : "all")
             setPage(1)
           }}
         >
@@ -300,7 +294,7 @@ export default function PartsPage() {
               updateFilter(setVehicleFilter, value, setPage)
             }}
             options={[
-              ...(view === "all" ? [{ value: "all", label: "Tous" }] : []),
+              { value: "all", label: "Tous" },
               ...vehicles.map((vehicle) => ({
                 value: String(vehicle.id),
                 label: vehicleDisplayName(vehicle),
