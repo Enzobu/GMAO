@@ -5,6 +5,8 @@ import { ChevronDown, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { findSelectMatches } from "@/lib/select-search"
+import { SelectMatchLabel } from "@/components/ui/select-match-label"
 
 export interface FilterSelectOption {
   value: string
@@ -35,12 +37,12 @@ export function FilterSelect({
     0,
   )
   const contentWidth = `min(26rem, calc(100vw - 2rem), max(var(--radix-popover-trigger-width), ${longestLabel + 5}ch))`
-  const filteredOptions = useMemo(() => {
-    const search = query.trim().toLocaleLowerCase("fr")
-    return options.filter((option) => (
-      option.label.toLocaleLowerCase("fr").includes(search)
-    ))
-  }, [options, query])
+  const filteredOptions = useMemo(() => (
+    options.flatMap((option) => {
+      const matches = findSelectMatches(option.label, query)
+      return matches === null ? [] : [{ ...option, matches }]
+    })
+  ), [options, query])
 
   function changeOpen(next: boolean) {
     setOpen(next)
@@ -106,7 +108,9 @@ export function FilterSelect({
                   )}
                   onClick={() => selectOption(option.value)}
                 >
-                  <span className="min-w-0 break-words text-left">{option.label}</span>
+                  <span className="min-w-0 break-words text-left">
+                    <SelectMatchLabel label={option.label} matches={option.matches} />
+                  </span>
                 </Button>
               ))}
               {filteredOptions.length === 0 && (
