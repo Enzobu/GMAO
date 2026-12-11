@@ -52,7 +52,7 @@ export default function PartsPage() {
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [view, setView] = useState<"vehicle" | "all">("vehicle")
-  const [vehicleFilter, setVehicleFilter] = useLocalStorageState("parts.vehicleFilter", "all")
+  const [vehicleFilter, setVehicleFilter] = useLocalStorageState<string>("parts.vehicleFilter", "all")
   const [partTypeFilter, setPartTypeFilter] = useState("all")
   const [stockFilter, setStockFilter] = useState<StockFilter>("all")
   const [sort, setSort] = useState<SortValue>("quantity-asc")
