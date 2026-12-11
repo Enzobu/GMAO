@@ -8,14 +8,11 @@ interface SelectMatchLabelProps {
 export function SelectMatchLabel({ label, matches }: Readonly<SelectMatchLabelProps>) {
   if (matches.length === 0) return label
 
-  let position = 0
-
   return (
     <>
       {matches.map(({ start, end }, index) => {
-        const before = label.slice(position, start)
+        const before = label.slice(matches[index - 1]?.end ?? 0, start)
         const match = label.slice(start, end)
-        position = end
 
         return (
           <Fragment key={index}>
@@ -26,7 +23,7 @@ export function SelectMatchLabel({ label, matches }: Readonly<SelectMatchLabelPr
           </Fragment>
         )
       })}
-      {label.slice(position)}
+      {label.slice(matches[matches.length - 1]?.end ?? 0)}
     </>
   )
 }
