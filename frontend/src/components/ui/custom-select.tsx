@@ -7,6 +7,8 @@ import { LabelText } from "@/components/page-primitives"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { findSelectMatches } from "@/lib/select-search"
+import { SelectMatchLabel } from "@/components/ui/select-match-label"
 
 export interface CustomSelectOption {
   value: string
@@ -52,12 +54,12 @@ export function CustomSelect({
       : options,
     [options, placeholder],
   )
-  const filteredOptions = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase("fr")
-    return term
-      ? allOptions.filter((option) => option.label.toLocaleLowerCase("fr").includes(term))
-      : allOptions
-  }, [allOptions, query])
+  const filteredOptions = useMemo(() => (
+    allOptions.flatMap((option) => {
+      const matches = findSelectMatches(option.label, query)
+      return matches === null ? [] : [{ ...option, matches }]
+    })
+  ), [allOptions, query])
   const longestLabel = allOptions.reduce(
     (max, option) => Math.max(max, option.label.length),
     0,
@@ -158,7 +160,9 @@ export function CustomSelect({
                   onKeyDown={handleOptionKeyDown}
                   onClick={() => selectOption(option.value)}
                 >
-                  <span className="min-w-0 flex-1 break-words text-left">{option.label}</span>
+                  <span className="min-w-0 flex-1 break-words text-left">
+                    <SelectMatchLabel label={option.label} matches={option.matches} />
+                  </span>
                   {option.value === value && <Check className="size-4 shrink-0" />}
                 </Button>
               ))}
