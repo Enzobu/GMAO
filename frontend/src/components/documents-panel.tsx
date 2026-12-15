@@ -4,6 +4,7 @@ import { AxiosError } from "axios"
 import {
   Download,
   Eye,
+  X,
   FileText,
   Pencil,
   Plus,
@@ -26,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -33,6 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { PdfViewer } from "@/components/pdf-viewer"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import type { AppDocument } from "@/types/document"
@@ -311,6 +314,7 @@ export function DocumentsPanel({
         document={previewDocument}
         previewUrl={previewUrl}
         isLoading={isPreviewLoading}
+        onDownload={downloadDocument}
         onOpenChange={(open) => {
           if (!open) {
             setPreviewDocument(null)
@@ -624,26 +628,43 @@ function DocumentPreviewDialog({
   document,
   previewUrl,
   isLoading,
+  onDownload,
   onOpenChange,
 }: Readonly<{
   document: AppDocument | null
   previewUrl: string | null
   isLoading: boolean
+  onDownload: (document: AppDocument) => Promise<void>
   onOpenChange: (open: boolean) => void
 }>) {
   return (
     <Dialog open={document !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-5xl">
-        <DialogHeader>
-          <DialogTitle>{document?.name ?? "Document"}</DialogTitle>
-          {document?.originalFilename && (
-            <DialogDescription>{document.originalFilename}</DialogDescription>
+      <DialogContent
+        showCloseButton={false}
+        className="!inset-0 !top-0 !left-0 !h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 !gap-0 !rounded-none !p-0 sm:!inset-auto sm:!top-1/2 sm:!left-1/2 sm:!h-[90dvh] sm:!w-[min(96vw,72rem)] sm:!-translate-x-1/2 sm:!-translate-y-1/2 sm:!rounded-xl"
+      >
+        <DialogHeader className="flex min-w-0 flex-row items-center justify-between gap-2 border-b px-3 py-2 sm:px-4">
+          <div className="min-w-0 flex-1">
+            <DialogTitle className="truncate">{document?.name ?? "Document"}</DialogTitle>
+            {document?.originalFilename && (
+              <DialogDescription className="truncate">{document.originalFilename}</DialogDescription>
+            )}
+          </div>
+          {document && (
+            <Button type="button" size="icon-sm" variant="outline" aria-label="Télécharger le document" onClick={() => void onDownload(document)}>
+              <Download />
+            </Button>
           )}
+          <DialogClose asChild>
+            <Button type="button" size="icon-sm" variant="outline" aria-label="Fermer le lecteur">
+              <X />
+            </Button>
+          </DialogClose>
         </DialogHeader>
 
-        <div className="h-[80vh] overflow-hidden rounded-lg border bg-muted/40">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/40">
           {isLoading && (
-            <div className="flex h-full items-center justify-center p-6">
+            <div className="flex flex-1 items-center justify-center p-6">
               <Skeleton className="h-full max-h-96 w-full max-w-3xl" />
             </div>
           )}
@@ -694,13 +715,7 @@ function PreviewContent({
   previewUrl: string
 }>) {
   if (isPdf(document)) {
-    return (
-      <iframe
-        src={previewUrl}
-        title={document.name}
-        className="h-full w-full border-0"
-      />
-    )
+    return <PdfViewer url={previewUrl} />
   }
 
   if (isImage(document)) {
