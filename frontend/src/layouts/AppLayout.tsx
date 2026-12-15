@@ -357,20 +357,20 @@ function SidebarFooterLink({
   className,
 }: SidebarFooterLinkProps) {
   return (
-    <Button
-      variant="ghost"
-      className={[
-        "h-12 w-full justify-start rounded-xl",
+    <NavLink
+      to={to}
+      onClick={onNavigate}
+      className={({ isActive }) => [
+        "flex h-12 items-center rounded-xl px-4 text-sm",
+        "font-medium transition-all",
+        isActive
+          ? "bg-primary text-primary-foreground shadow-md"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      asChild
+      ].filter(Boolean).join(" ")}
     >
-      <NavLink to={to} onClick={onNavigate}>
-        <Settings className="mr-3 h-4 w-4" />
-        {children}
-      </NavLink>
-    </Button>
+      <Settings className="mr-3 h-4 w-4" />
+      {children}
+    </NavLink>
   )
 }
