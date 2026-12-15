@@ -59,7 +59,6 @@ export default function PartFormPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [conflicts, setConflicts] = useState<Part[]>([])
-  const [typeSearch, setTypeSearch] = useState("")
 
   useEffect(() => {
     let ignore = false
@@ -90,6 +89,7 @@ export default function PartFormPage() {
     event.preventDefault()
     setIsSaving(true)
     setError(null)
+    setConflicts([])
 
     if (showDocumentFields && hasTooLargeDocument(documentFiles)) {
       setError(FILE_TOO_LARGE_MESSAGE)
@@ -131,6 +131,12 @@ export default function PartFormPage() {
       setIsSaving(false)
     }
   }
+
+  useEffect(() => {
+    if (error) {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    }
+  }, [error])
 
   function toggleVehicle(vehicleId: string) {
     setForm((current) => ({
@@ -222,10 +228,6 @@ export default function PartFormPage() {
             <CardTitle>Informations</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <label className="grid gap-1.5 text-sm font-medium">
-              Rechercher un type
-              <Input value={typeSearch} onChange={(event) => setTypeSearch(event.target.value)} placeholder="Nom de la pièce..." />
-            </label>
             <CustomSelect
               label="Type de pièce"
               value={form.partTypeId}
@@ -236,7 +238,7 @@ export default function PartFormPage() {
                 }))
               }
               required
-              options={partTypes.filter((type) => !typeSearch || type.name.toLocaleLowerCase("fr").includes(typeSearch.toLocaleLowerCase("fr")) || String(type.id) === form.partTypeId).map((type) => ({
+              options={partTypes.map((type) => ({
                 value: String(type.id),
                 label: type.name,
               }))}

@@ -64,8 +64,19 @@ Chaque document propose :
 - **Modifier** : modifie le nom ou la description si vous avez les droits ;
 - **Archiver** : masque le document si vous avez les droits de suppression.
 
-Les PDF et images sont affichés directement dans l'aperçu. Les autres types de
-fichiers peuvent être ouverts dans un nouvel onglet ou téléchargés.
+Les PDF sont affichés dans un lecteur intégré, utilisable sur ordinateur et
+mobile, sans dépendre du lecteur PDF du navigateur. Les pages se parcourent en
+défilement vertical. La barre d'outils permet de :
+- passer à la page précédente ou suivante, ou saisir un numéro de page ;
+- augmenter ou réduire le zoom, puis revenir à l'ajustement à la largeur ;
+- télécharger le document original et fermer l'aperçu.
+
+Sur mobile, le lecteur occupe tout l'écran. Il est également possible d'utiliser
+deux doigts pour modifier le zoom. Seules les pages proches de la zone visible
+sont dessinées pour préserver la mémoire du téléphone.
+
+Les images restent affichées dans l'aperçu. Les autres types de fichiers peuvent
+être ouverts dans un nouvel onglet ou téléchargés.
 
 ![Aperçu document](/images/captures/document-apercu.png)
 
