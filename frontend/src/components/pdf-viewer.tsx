@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { TouchEvent } from "react"
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist"
 import type { PDFDocumentProxy } from "pdfjs-dist"
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
+import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker"
 import { ChevronLeft, ChevronRight, Minus, Plus, ScanLine } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 
-GlobalWorkerOptions.workerSrc = workerUrl
+GlobalWorkerOptions.workerPort = new PdfWorker()
 
 const MIN_ZOOM = 0.6
 const MAX_ZOOM = 3
