@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { TouchEvent } from "react"
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist"
 import type { PDFDocumentProxy } from "pdfjs-dist"
@@ -24,6 +24,11 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
   const [pageInput, setPageInput] = useState("1")
   const [viewportWidth, setViewportWidth] = useState(320)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null)
+  const assignScrollRef = useCallback((node: HTMLDivElement | null) => {
+    scrollRef.current = node
+    setScrollElement(node)
+  }, [])
   const pinchRef = useRef<{ distance: number; zoom: number } | null>(null)
 
   useEffect(() => {
@@ -47,7 +52,7 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
   }, [url])
 
   useEffect(() => {
-    const element = scrollRef.current
+    const element = scrollElement
     if (!element) return
     const observer = new ResizeObserver(() => {
       setViewportWidth(Math.max(200, element.clientWidth - 32))
@@ -55,7 +60,7 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
     observer.observe(element)
     setViewportWidth(Math.max(200, element.clientWidth - 32))
     return () => observer.disconnect()
-  }, [pdf])
+  }, [scrollElement])
 
   function navigateTo(page: number) {
     if (!pdf) return
@@ -163,12 +168,12 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
         </Button>
       </div>
       <div
-        ref={scrollRef}
+        ref={assignScrollRef}
         onScroll={updateVisiblePage}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={() => { pinchRef.current = null }}
-        className="min-h-0 flex-1 overflow-auto overscroll-contain bg-muted/50 p-4 touch-pan-y"
+        className="min-h-0 flex-1 overflow-auto overscroll-contain bg-muted/50 p-4 touch-pan-x touch-pan-y"
         aria-label="Pages du document PDF"
       >
         <div className="mx-auto flex w-max min-w-full flex-col items-center gap-4">
@@ -178,7 +183,7 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
               pdf={pdf}
               number={index + 1}
               width={viewportWidth * zoom}
-              root={scrollRef.current}
+              root={scrollElement}
             />
           ))}
         </div>
