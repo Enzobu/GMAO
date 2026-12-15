@@ -45,7 +45,7 @@ export function ResourceCard({
         {children}
       </CardContent>
       {footer && (
-        <CardFooter className="relative z-20 justify-end gap-2">
+        <CardFooter className="pointer-events-none relative z-20 justify-end gap-2 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
           {footer}
         </CardFooter>
       )}
