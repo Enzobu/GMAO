@@ -22,7 +22,7 @@ class DocumentType extends AbstractType
                     'required' => true,
                     'constraints' => [
                         new File([
-                            'maxSize' => '8M',
+                            'maxSize' => 20 * 1024 * 1024,
                         ]),
                     ],
                     'attr' => [
