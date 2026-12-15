@@ -58,7 +58,6 @@ export function PdfViewer({ url }: Readonly<{ url: string }>) {
       setViewportWidth(Math.max(200, element.clientWidth - 32))
     })
     observer.observe(element)
-    setViewportWidth(Math.max(200, element.clientWidth - 32))
     return () => observer.disconnect()
   }, [scrollElement])
 
@@ -219,6 +218,7 @@ function PdfPage({ pdf, number, width, root }: Readonly<{
     if (!isNear) return
     let active = true
     let renderTask: ReturnType<Awaited<ReturnType<PDFDocumentProxy["getPage"]>>["render"]> | null = null
+    const canvasElement = canvasRef.current
 
     async function renderPage() {
       try {
@@ -254,9 +254,9 @@ function PdfPage({ pdf, number, width, root }: Readonly<{
     return () => {
       active = false
       renderTask?.cancel()
-      if (canvasRef.current) {
-        canvasRef.current.width = 0
-        canvasRef.current.height = 0
+      if (canvasElement) {
+        canvasElement.width = 0
+        canvasElement.height = 0
       }
     }
   }, [pdf, number, width, isNear])
