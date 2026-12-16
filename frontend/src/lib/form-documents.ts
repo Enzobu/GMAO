@@ -15,8 +15,10 @@ type SelectedDocumentFile = Readonly<{
   name: string
 }>
 
-export const MAX_DOCUMENT_SIZE = 8 * 1024 * 1024
-export const FILE_TOO_LARGE_MESSAGE = "Fichier trop volumineux. Max 8 Mo."
+export const DOCUMENT_SIZE_WARNING_THRESHOLD = 8 * 1024 * 1024
+export const MAX_DOCUMENT_SIZE = 20 * 1024 * 1024
+export const FILE_TOO_LARGE_MESSAGE =
+  "Fichier trop volumineux. Maximum autorisé : 20 Mo."
 export const PDF_COMPRESSOR_URL = "https://www.ilovepdf.com/fr/compresser_pdf"
 
 let documentFileInputCounter = 0
@@ -82,6 +84,11 @@ export function hasTooLargeDocument(inputs: DocumentFileInput[]) {
   return selectedDocumentFiles(inputs).some(
     (document) => document.file.size > MAX_DOCUMENT_SIZE,
   )
+}
+
+export function requiresDocumentSizeConfirmation(file: File) {
+  return file.size > DOCUMENT_SIZE_WARNING_THRESHOLD
+    && file.size <= MAX_DOCUMENT_SIZE
 }
 
 export async function uploadParentDocuments(

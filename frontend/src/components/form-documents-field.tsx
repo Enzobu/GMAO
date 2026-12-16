@@ -1,11 +1,17 @@
-import type { Dispatch, SetStateAction } from "react"
+import { useRef, useState } from "react"
+import type { ChangeEvent, Dispatch, SetStateAction } from "react"
 
 import type { DocumentFileInput } from "@/lib/form-documents"
 import {
+  FILE_TOO_LARGE_MESSAGE,
+  MAX_DOCUMENT_SIZE,
+  PDF_COMPRESSOR_URL,
   removeDocumentFileInput,
+  requiresDocumentSizeConfirmation,
   updateDocumentFileInput,
   updateDocumentNameInput,
 } from "@/lib/form-documents"
+import { LargeDocumentWarningDialog } from "@/components/large-document-warning-dialog"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 
@@ -25,6 +31,13 @@ export function FormDocumentsField({
   isSaving: boolean
   setDocumentFiles: Dispatch<SetStateAction<DocumentFileInput[]>>
 }>) {
+  const [pendingDocument, setPendingDocument] = useState<{
+    id: string
+    file: File
+  } | null>(null)
+  const pendingInputRef = useRef<HTMLInputElement | null>(null)
+  const [fileError, setFileError] = useState("")
+
   function updateDocumentFile(id: string, file: File | null) {
     setDocumentFiles((current) => updateDocumentFileInput(current, id, file))
   }
@@ -37,8 +50,52 @@ export function FormDocumentsField({
     setDocumentFiles((current) => updateDocumentNameInput(current, id, name))
   }
 
+  function selectDocumentFile(
+    event: ChangeEvent<HTMLInputElement>,
+    id: string,
+  ) {
+    const file = event.target.files?.[0] ?? null
+    setFileError("")
+
+    if (file && file.size > MAX_DOCUMENT_SIZE) {
+      event.target.value = ""
+      setFileError(FILE_TOO_LARGE_MESSAGE)
+      updateDocumentFile(id, null)
+      return
+    }
+
+    if (file && requiresDocumentSizeConfirmation(file)) {
+      pendingInputRef.current = event.target
+      setPendingDocument({ id, file })
+      return
+    }
+
+    updateDocumentFile(id, file)
+  }
+
   return (
-    <Card>
+    <>
+      <LargeDocumentWarningDialog
+        file={pendingDocument?.file ?? null}
+        onCancel={() => {
+          if (pendingDocument) {
+            if (pendingInputRef.current) {
+              pendingInputRef.current.value = ""
+            }
+            updateDocumentFile(pendingDocument.id, null)
+          }
+          pendingInputRef.current = null
+          setPendingDocument(null)
+        }}
+        onConfirm={() => {
+          if (pendingDocument) {
+            updateDocumentFile(pendingDocument.id, pendingDocument.file)
+          }
+          pendingInputRef.current = null
+          setPendingDocument(null)
+        }}
+      />
+      <Card>
       <CardHeader>
         <CardTitle>Documents</CardTitle>
       </CardHeader>
@@ -51,9 +108,7 @@ export function FormDocumentsField({
                 <Input
                   type="file"
                   disabled={!canEdit || isSaving}
-                  onChange={(event) => {
-                    updateDocumentFile(id, event.target.files?.[0] ?? null)
-                  }}
+                  onChange={(event) => selectDocumentFile(event, id)}
                 />
 
                 <Input
@@ -86,11 +141,25 @@ export function FormDocumentsField({
             </label>
           ))}
         </div>
+        {fileError && (
+          <p className="text-sm text-destructive">
+            {fileError}{" "}
+            <a
+              href={PDF_COMPRESSOR_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              Compresser le PDF
+            </a>
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           Les documents sélectionnés seront liés à la ressource après
           l’enregistrement.
         </p>
       </CardContent>
-    </Card>
+      </Card>
+    </>
   )
 }
