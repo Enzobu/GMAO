@@ -10,7 +10,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 final readonly class DocumentPayloadValidator
 {
-    private const MAX_FILE_SIZE = 8 * 1024 * 1024;
+    private const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
     public function uploadedFile(Request $request): UploadedFile
     {
@@ -21,7 +21,7 @@ final readonly class DocumentPayloadValidator
         }
 
         if ($file->getSize() !== false && $file->getSize() > self::MAX_FILE_SIZE) {
-            throw new UnprocessableEntityHttpException('Fichier trop volumineux. Max 8 Mo.');
+            throw new UnprocessableEntityHttpException('Fichier trop volumineux. Maximum autorisé : 20 Mo.');
         }
 
         return $file;
