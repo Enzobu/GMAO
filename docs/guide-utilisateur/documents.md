@@ -50,7 +50,11 @@ d'ajout initial. Utilisez alors le panneau **Documents** de la fiche.
 
 ## Limite de taille
 
-La taille maximale d'un document est de **8 Mo**.
+La taille maximale d'un document est de **20 Mo**.
+
+Au-delà de **8 Mo**, une confirmation vous prévient que le document peut être
+plus long à importer et occuper davantage d'espace. Vous pouvez alors le
+compresser ou choisir de l'importer quand même.
 
 Si un PDF est trop volumineux, l'application propose un lien vers un outil de
 compression PDF.

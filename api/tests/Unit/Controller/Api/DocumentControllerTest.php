@@ -70,10 +70,32 @@ final class DocumentControllerTest extends TestCase
     {
         $user = $this->withId(new User(), 10);
         $file = $this->createMock(UploadedFile::class);
-        $file->method('getSize')->willReturn(9 * 1024 * 1024);
+        $file->method('getSize')->willReturn(21 * 1024 * 1024);
         $request = new Request(files: ['file' => $file]);
 
         $this->assertHttpExceptionStatus(422, fn () => $this->controller($this->entityManager(User::class, $user), user: $user)->create('users', 10, $request));
+    }
+
+    public function testCreateAllowsFileBetweenWarningAndMaximumSize(): void
+    {
+        $user = $this->withId(new User(), 10);
+        $file = $this->createMock(UploadedFile::class);
+        $file->method('getSize')->willReturn(10 * 1024 * 1024);
+        $file->method('getClientOriginalName')->willReturn('manuel.pdf');
+        $request = new Request(files: ['file' => $file]);
+        $manager = $this->createMock(DocumentManager::class);
+        $manager->expects(self::once())
+            ->method('createDocument')
+            ->with($user, $file, 'Manuel.pdf', null)
+            ->willReturn((new Document())->setUser($user)->setName('Manuel.pdf'));
+
+        $response = $this->controller(
+            $this->entityManager(User::class, $user),
+            user: $user,
+            documentManager: $manager,
+        )->create('users', 10, $request);
+
+        self::assertSame(201, $response->getStatusCode());
     }
 
     public function testCreateStoresDocumentWithFallbackName(): void

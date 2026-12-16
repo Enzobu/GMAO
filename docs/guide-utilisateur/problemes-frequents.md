@@ -60,7 +60,8 @@ et contactez un administrateur.
 
 ## Fichier trop volumineux
 
-La taille maximale est de 8 Mo.
+La taille maximale est de 20 Mo. Une confirmation est demandée entre 8 et
+20 Mo.
 
 Compressez le fichier, notamment les PDF, puis réessayez.
 

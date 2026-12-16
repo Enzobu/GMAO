@@ -35,10 +35,11 @@ des fichiers directement après création de la ressource.
 
 ## Limite de taille
 
-La limite côté frontend est de 8 Mo par fichier.
+La limite est de 20 Mo par fichier, contrôlée côté frontend et côté API.
 
-Si un document dépasse cette taille, l'interface affiche un message d'erreur et
-propose un lien de compression PDF dans certains écrans.
+Jusqu'à 8 Mo, l'import est direct. Entre 8 et 20 Mo, l'interface demande une
+confirmation et propose un lien de compression PDF. Au-delà de 20 Mo, l'import
+est bloqué. La configuration PHP autorise 20 Mo par fichier et 25 Mo par requête.
 
 ## Aperçu et téléchargement
 
@@ -46,7 +47,7 @@ Pour afficher un document, le frontend demande un `Blob` authentifié à l'API.
 
 Ensuite :
 
-- les PDF sont affichés dans un `iframe` à partir d'une URL objet locale ;
+- les PDF sont rendus avec PDF.js à partir d'une URL objet locale ;
 - les images sont affichées dans une balise `img` à partir d'une URL objet ;
 - les autres fichiers sont proposés en ouverture ou téléchargement.
 

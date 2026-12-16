@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 import { AxiosError } from "axios"
 import {
@@ -20,7 +20,14 @@ import {
   type DocumentParent,
   updateParentDocument,
 } from "@/api/documents"
-import { documentDisplayName } from "@/lib/form-documents"
+import {
+  documentDisplayName,
+  FILE_TOO_LARGE_MESSAGE,
+  MAX_DOCUMENT_SIZE,
+  PDF_COMPRESSOR_URL,
+  requiresDocumentSizeConfirmation,
+} from "@/lib/form-documents"
+import { LargeDocumentWarningDialog } from "@/components/large-document-warning-dialog"
 import { LabelText } from "@/components/page-primitives"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -52,9 +59,6 @@ const emptyForm: DocumentFormState = {
   file: null,
 }
 
-const MAX_DOCUMENT_SIZE = 8 * 1024 * 1024
-const FILE_TOO_LARGE_MESSAGE = "Fichier trop volumineux. Max 8 Mo."
-const PDF_COMPRESSOR_URL = "https://www.ilovepdf.com/fr/compresser_pdf"
 const DESTRUCTIVE_MESSAGE_CLASS =
   "rounded-lg border border-destructive/30 bg-destructive/10 p-3 " +
   "text-sm text-destructive"
@@ -364,9 +368,46 @@ function DocumentFormDialog({
   onOpenChange: (open: boolean) => void
   onSubmit: (event: FormEvent) => void
 }>) {
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const pendingInputRef = useRef<HTMLInputElement | null>(null)
+
+  function selectFile(file: File | null) {
+    if (file && requiresDocumentSizeConfirmation(file)) {
+      return
+    }
+
+    onFormChange({
+      ...form,
+      file,
+      name: file ? documentDisplayName(file.name) : "",
+    })
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <>
+      <LargeDocumentWarningDialog
+        file={pendingFile}
+        onCancel={() => {
+          if (pendingInputRef.current) {
+            pendingInputRef.current.value = ""
+          }
+          pendingInputRef.current = null
+          setPendingFile(null)
+        }}
+        onConfirm={() => {
+          if (pendingFile) {
+            onFormChange({
+              ...form,
+              file: pendingFile,
+              name: documentDisplayName(pendingFile.name),
+            })
+          }
+          pendingInputRef.current = null
+          setPendingFile(null)
+        }}
+      />
+      <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <DialogContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
@@ -391,11 +432,11 @@ function DocumentFormDialog({
                 disabled={isSaving}
                 onChange={(event) => {
                   const file = event.target.files?.[0] ?? null
-                  onFormChange({
-                    ...form,
-                    file,
-                    name: file ? documentDisplayName(file.name) : "",
-                  })
+                  if (file && requiresDocumentSizeConfirmation(file)) {
+                    pendingInputRef.current = event.target
+                    setPendingFile(file)
+                  }
+                  selectFile(file)
                 }}
               />
             </Field>
@@ -437,8 +478,9 @@ function DocumentFormDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
