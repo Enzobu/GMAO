@@ -104,7 +104,7 @@ Après avoir modifié une entité, dans le conteneur `apache` (base de dev à jo
 ```bash
 php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
-php bin/console doctrine:schema:validate
+php bin/console doctrine:schema:validate --skip-sync
 ```
 
 Relisez le SQL généré, il doit contenir uniquement ce que vous attendez (pas de
@@ -124,8 +124,13 @@ laisser la base à moitié modifiée, d'où la sauvegarde obligatoire.
 docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:status
 docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:migrate --dry-run
 docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:migrate
-docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:validate
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:validate --skip-sync
 ```
+
+`--skip-sync` : sur MariaDB 11.8, la partie « synchronisation » de
+`doctrine:schema:validate` signale à tort des différences (`CHANGE col col` au type
+identique, collation `uca1400`), y compris juste après un `schema:update`. Ne vous
+fiez pas à ce rapport ; la CI compare les définitions réelles des tables.
 
 Le code est déployé avant la migration : prévoir qu'une migration soit
 **rétrocompatible** (ancien code + nouveau schéma) ou la lancer immédiatement
