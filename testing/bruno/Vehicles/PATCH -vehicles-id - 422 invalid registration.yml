@@ -1,0 +1,36 @@
+info:
+  name: "PATCH /vehicles/{id} — 422 invalid registration"
+  type: http
+  seq: 19
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/vehicles/{{qaUserVehicleId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "registration": "nope"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 422", function () { expect(res.status).to.equal(422); });
+        test("violations.0.propertyPath = \"registration\"", function () { expect(g(res.getBody(), "violations.0.propertyPath")).to.deep.equal("registration"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,45 @@
+info:
+  name: "POST /parts — 201 create"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/parts"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partType": "/api/part_types/{{qaPartTypeId}}",
+        "quantity": 5,
+        "vehicles": [
+          "/api/vehicles/{{qaUserVehicleId}}"
+        ],
+        "note": "qa part"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("quantity = 5", function () { expect(g(res.getBody(), "quantity")).to.deep.equal(5); });
+        test("note = \"qa part\"", function () { expect(g(res.getBody(), "note")).to.deep.equal("qa part"); });
+        test("has vehicles.0.id", function () { expect(g(res.getBody(), "vehicles.0.id")).to.not.equal(undefined); });
+        bru.setVar("qaPartId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

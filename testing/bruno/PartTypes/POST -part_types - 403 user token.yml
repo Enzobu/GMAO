@@ -1,0 +1,34 @@
+info:
+  name: "POST /part_types — 403 user token"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/part_types"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "denied {{qaRun}}"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

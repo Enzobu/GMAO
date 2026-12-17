@@ -1,0 +1,36 @@
+info:
+  name: "PATCH /parts/{id} — 200 restore quantity"
+  type: http
+  seq: 14
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/parts/{{qaPartId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "quantity": 5
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("quantity = 5", function () { expect(g(res.getBody(), "quantity")).to.deep.equal(5); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

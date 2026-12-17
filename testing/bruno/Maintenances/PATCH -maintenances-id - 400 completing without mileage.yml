@@ -1,0 +1,37 @@
+info:
+  name: "PATCH /maintenances/{id} — 400 completing without mileage"
+  type: http
+  seq: 29
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/maintenances/{{qaMaintenanceId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "status": "completed",
+        "finishedAt": "2026-12-05T00:00:00+00:00"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 400", function () { expect(res.status).to.equal(400); });
+        test("detail contains \"kilométrage\"", function () { expect(String(g(res.getBody(), "detail"))).to.include("kilométrage"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

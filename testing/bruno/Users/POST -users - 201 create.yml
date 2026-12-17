@@ -1,0 +1,47 @@
+info:
+  name: "POST /users — 201 create"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "qa.{{qaRun}}@example.test",
+        "firstname": "qa",
+        "lastname": "tester",
+        "password": "{{qaPassword}}",
+        "roles": [
+          "ROLE_USER"
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("email contains \"@example.test\"", function () { expect(String(g(res.getBody(), "email"))).to.include("@example.test"); });
+        test("firstname = \"qa\"", function () { expect(g(res.getBody(), "firstname")).to.deep.equal("qa"); });
+        test("has no password", function () { expect(g(res.getBody(), "password")).to.equal(undefined); });
+        test("roles contains \"ROLE_USER\"", function () { expect(String(g(res.getBody(), "roles"))).to.include("ROLE_USER"); });
+        bru.setVar("qaUserId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

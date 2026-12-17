@@ -1,0 +1,47 @@
+info:
+  name: "POST /maintenances — 409 insufficient stock"
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenances"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaUserVehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
+        "isExternal": false,
+        "status": "completed",
+        "mileage": 910000,
+        "finishedAt": "2026-12-11T00:00:00+00:00",
+        "maintenanceParts": [
+          {
+            "part": "/api/parts/{{qaPartId}}",
+            "quantity": 99
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 409", function () { expect(res.status).to.equal(409); });
+        test("detail contains \"Stock insuffisant\"", function () { expect(String(g(res.getBody(), "detail"))).to.include("Stock insuffisant"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

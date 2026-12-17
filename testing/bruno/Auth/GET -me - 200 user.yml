@@ -1,0 +1,31 @@
+info:
+  name: "GET /me — 200 user"
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("roles contains \"ROLE_USER\"", function () { expect(String(g(res.getBody(), "roles"))).to.include("ROLE_USER"); });
+        test("has email", function () { expect(g(res.getBody(), "email")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

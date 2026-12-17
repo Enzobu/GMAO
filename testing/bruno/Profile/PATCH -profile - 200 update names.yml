@@ -1,0 +1,45 @@
+info:
+  name: "PATCH /profile — 200 update names"
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/profile"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "qa",
+        "lastname": "profile",
+        "address": {
+          "line1": "2 avenue du Soleil",
+          "postalCode": "34000",
+          "city": "Montpellier",
+          "country": "FR"
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("firstname = \"qa\"", function () { expect(g(res.getBody(), "firstname")).to.deep.equal("qa"); });
+        test("lastname = \"profile\"", function () { expect(g(res.getBody(), "lastname")).to.deep.equal("profile"); });
+        test("address.city = \"Montpellier\"", function () { expect(g(res.getBody(), "address.city")).to.deep.equal("Montpellier"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,41 @@
+info:
+  name: "POST /parts — 409 same part type already in stock for the vehicle"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/parts"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partType": "/api/part_types/{{qaPartTypeId}}",
+        "quantity": 5,
+        "vehicles": [
+          "/api/vehicles/{{qaUserVehicleId}}"
+        ],
+        "note": "qa part"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 409", function () { expect(res.status).to.equal(409); });
+        test("detail contains \"existe déjà en stock\"", function () { expect(String(g(res.getBody(), "detail"))).to.include("existe déjà en stock"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

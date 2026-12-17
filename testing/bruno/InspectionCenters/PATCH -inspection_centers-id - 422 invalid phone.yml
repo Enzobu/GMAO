@@ -1,0 +1,36 @@
+info:
+  name: "PATCH /inspection_centers/{id} — 422 invalid phone"
+  type: http
+  seq: 13
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/inspection_centers/{{qaCenterId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "phone": "02"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 422", function () { expect(res.status).to.equal(422); });
+        test("violations.0.propertyPath = \"phone\"", function () { expect(g(res.getBody(), "violations.0.propertyPath")).to.deep.equal("phone"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

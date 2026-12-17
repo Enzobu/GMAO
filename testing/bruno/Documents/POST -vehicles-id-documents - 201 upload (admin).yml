@@ -1,0 +1,48 @@
+info:
+  name: "POST /vehicles/{id}/documents — 201 upload (admin)"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles/{{qaVehicleId}}/documents"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value:
+          - ./fixtures/qa-document.txt
+      - name: name
+        type: text
+        value: "QA document"
+      - name: description
+        type: text
+        value: "qa description"
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("publicId matches ^[0-9a-f-]{36}$", function () { expect(String(g(res.getBody(), "publicId"))).to.match(new RegExp("^[0-9a-f-]{36}$")); });
+        test("name = \"QA document\"", function () { expect(g(res.getBody(), "name")).to.deep.equal("QA document"); });
+        test("originalFilename = \"qa-document.txt\"", function () { expect(g(res.getBody(), "originalFilename")).to.deep.equal("qa-document.txt"); });
+        test("mimeType = \"text/plain\"", function () { expect(g(res.getBody(), "mimeType")).to.deep.equal("text/plain"); });
+        test("extension = \"txt\"", function () { expect(g(res.getBody(), "extension")).to.deep.equal("txt"); });
+        test("size is number", function () { expect(typeof g(res.getBody(), "size")).to.equal("number"); });
+        bru.setVar("qaDocumentId", g(res.getBody(), "publicId"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

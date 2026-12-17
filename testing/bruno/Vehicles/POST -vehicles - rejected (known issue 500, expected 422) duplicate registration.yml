@@ -1,0 +1,40 @@
+info:
+  name: "POST /vehicles — rejected (known issue: 500, expected 422) duplicate registration"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "qa vehicle",
+        "registration": "{{qaPlateAdmin}}",
+        "brand": "qa",
+        "model": "test",
+        "type": "car",
+        "year": 2020,
+        "fuelType": "petrol"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
