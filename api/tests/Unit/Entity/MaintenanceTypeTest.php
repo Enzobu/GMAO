@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Maintenance;
 use App\Entity\MaintenanceType;
+use App\Tests\Unit\Support\UnitValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -67,5 +68,12 @@ final class MaintenanceTypeTest extends TestCase
 
         self::assertFalse($type->getMaintenances()->contains($maintenance));
         self::assertNull($maintenance->getMaintenanceType());
+    }
+
+    public function testRequiredFieldsAreValidated(): void
+    {
+        $violations = UnitValidator::create()->validate(new MaintenanceType());
+
+        self::assertEqualsCanonicalizing(['name'], array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($violations)));
     }
 }

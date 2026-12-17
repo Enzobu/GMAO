@@ -7,6 +7,7 @@ use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Address;
 use App\Entity\InspectionCenter;
 use App\Entity\VehicleInspection;
+use App\Tests\Unit\Support\UnitValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Validation;
@@ -107,5 +108,12 @@ final class InspectionCenterTest extends TestCase
         self::assertSame('Le téléphone doit respecter le format 04 85 74 85 96.', $violations[0]->getMessage());
         self::assertSame('123', (new InspectionCenter())->setPhone(' 123 ')->getPhone());
         self::assertNull((new InspectionCenter())->setPhone(' ')->getPhone());
+    }
+
+    public function testRequiredFieldsAreValidated(): void
+    {
+        $violations = UnitValidator::create()->validate(new InspectionCenter());
+
+        self::assertEqualsCanonicalizing(['name', 'address'], array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($violations)));
     }
 }

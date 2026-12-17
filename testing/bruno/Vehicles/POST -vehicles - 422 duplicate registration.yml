@@ -1,5 +1,5 @@
 info:
-  name: "POST /vehicles — rejected (known issue: 500, expected 422) duplicate registration"
+  name: "POST /vehicles — 422 duplicate registration"
   type: http
   seq: 10
 
@@ -31,7 +31,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

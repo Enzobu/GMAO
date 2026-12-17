@@ -28,6 +28,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
@@ -43,6 +44,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     processor: VehicleStateProcessor::class,
 )]
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
+#[UniqueEntity(fields: ['registration'], message: 'Cette plaque d’immatriculation existe déjà.')]
+#[UniqueEntity(fields: ['vin'], message: 'Ce VIN existe déjà.')]
 class Vehicle
 {
     #[ORM\Id]
@@ -53,19 +56,23 @@ class Vehicle
 
     #[ORM\Column(length: 255)]
     #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read'])]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     private ?string $name = null;
 
     #[ORM\Column(length: 20, unique: true)]
     #[Assert\Regex(pattern: '/^[A-Z]{2}-\d{3}-[A-Z]{2}$/', message: 'La plaque d’immatriculation doit respecter le format AA-123-AA.')]
     #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Assert\NotBlank(message: 'La plaque d’immatriculation est obligatoire.')]
     private ?string $registration = null;
 
     #[ORM\Column(length: 100)]
     #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Assert\NotBlank(message: 'La marque est obligatoire.')]
     private ?string $brand = null;
 
     #[ORM\Column(length: 150)]
     #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Assert\NotBlank(message: 'Le modèle est obligatoire.')]
     private ?string $model = null;
 
     #[ORM\Column(enumType: VehicleTypeEnum::class, nullable: true)]
