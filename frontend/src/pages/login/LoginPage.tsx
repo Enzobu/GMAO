@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { getMe, login } from "@/api/auth"
+import { loginErrorMessage } from "@/lib/login-error"
 import { useAuthStore } from "@/stores/auth-store"
 
 import { Button } from "@/components/ui/button"
@@ -42,8 +43,8 @@ export default function LoginPage() {
       navigate(loginRedirectPath(searchParams.get("redirect")), {
         replace: true,
       })
-    } catch {
-      setError("Identifiants invalides")
+    } catch (error) {
+      setError(loginErrorMessage(error))
     } finally {
       setLoading(false)
     }

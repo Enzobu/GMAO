@@ -68,3 +68,26 @@ Il appelle l'API Dokploy de production avec les secrets GitHub correspondants.
 - volumes documents et JWT présents ;
 - URL frontend/API/docs cohérentes ;
 - sauvegarde récente disponible.
+
+## Commandes sur le serveur de production
+
+Les commandes Symfony se lancent dans le conteneur `gmao-prod-apache`, **toujours
+avec `-u www-data`** (Apache tourne sous cet utilisateur) :
+
+```bash
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:update --dump-sql
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:update --force
+docker exec -u www-data gmao-prod-apache php bin/console cache:clear --env=prod
+```
+
+Sans `-u www-data`, `docker exec` s'exécute en root : les fichiers de
+`var/cache/prod` appartiennent alors à root, Apache ne peut plus y écrire et toutes
+les requêtes échouent en erreur 500 (`Permission denied`). La page de connexion
+peut alors afficher un faux « Identifiants invalides ».
+
+Réparation si le cache a été créé en root :
+
+```bash
+docker exec gmao-prod-apache chown -R www-data:www-data /var/www/var
+docker exec -u www-data gmao-prod-apache sh -c 'rm -rf /var/www/var/cache/prod && php bin/console cache:warmup --env=prod'
+```
