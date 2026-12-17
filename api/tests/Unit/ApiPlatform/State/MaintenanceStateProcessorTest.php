@@ -12,6 +12,7 @@ use App\Entity\Part;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Enum\MaintenanceStatusEnum;
+use App\Service\MaintenancePlanManager;
 use App\Service\VehicleManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -589,6 +590,7 @@ final class MaintenanceStateProcessorTest extends TestCase
         ?Security $security = null,
         ?VehicleManager $vehicleManager = null,
         ?RequestStack $requestStack = null,
+        ?MaintenancePlanManager $planManager = null,
     ): MaintenanceStateProcessor {
         $vehicleManager ??= $this->createMock(VehicleManager::class);
         $vehicleManager->method('buildEventMileageWarning')->willReturn(null);
@@ -603,6 +605,7 @@ final class MaintenanceStateProcessorTest extends TestCase
             $security ?? $this->adminSecurity(),
             $vehicleManager,
             $requestStack ?? new RequestStack(),
+            $planManager ?? $this->createMock(MaintenancePlanManager::class),
         );
     }
 

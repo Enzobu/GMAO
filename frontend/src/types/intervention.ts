@@ -51,7 +51,5 @@ export interface InterventionPayload {
   status: InterventionStatus
   isExternal: boolean
   notes?: string | null
-  nextDueMileage?: number | null
-  nextDueAt?: string | null
   maintenanceParts?: InterventionPartPayload[]
 }

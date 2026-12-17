@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{apiUrl}}{{apiPrefix}}/vehicles"
+  url: "{{baseUrl}}/vehicles"
   headers:
     - name: Content-Type
       value: application/json
@@ -13,7 +13,7 @@ http:
       value: application/json
   auth:
     type: bearer
-    token: "{{API_Token}}"
+    token: "{{adminAccessToken}}"
 
 settings:
   encodeUrl: true

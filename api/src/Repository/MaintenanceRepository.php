@@ -121,6 +121,25 @@ class MaintenanceRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+    public function findLatestCompletedByVehicleAndType(Vehicle $vehicle, MaintenanceType $type): ?Maintenance
+    {
+        return $this->createQueryBuilder('m')
+            ->andWhere('m.vehicle = :vehicle')
+            ->andWhere('m.maintenanceType = :type')
+            ->andWhere(self::IS_DELETED_CONDITION)
+            ->andWhere('m.status = :status')
+            ->andWhere('m.finishedAt IS NOT NULL')
+            ->setParameter('vehicle', $vehicle)
+            ->setParameter('type', $type)
+            ->setParameter('isDeleted', false)
+            ->setParameter('status', MaintenanceStatusEnum::Completed)
+            ->orderBy('m.finishedAt', 'DESC')
+            ->addOrderBy('m.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     /**
      * @return Maintenance[]
      */

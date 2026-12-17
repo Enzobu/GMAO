@@ -71,9 +71,10 @@ En local, l'API et la base tournent dans Docker. Le frontend et la documentation
 
 ```text
 .
-├── api/                      # API Symfony (sources, tests, Dockerfiles, collections Bruno)
+├── api/                      # API Symfony (sources, tests, Dockerfiles)
 ├── frontend/                 # Application React (Vite)
 ├── docs/                     # Documentation VitePress (utilisateur, admin, technique)
+├── testing/                  # Collections d'API Bruno et Postman
 ├── docker-compose.yml        # Stack de développement
 ├── docker-compose.prod.yml   # Stack de production
 ├── Makefile                  # Raccourcis Docker / Symfony
@@ -191,7 +192,7 @@ npm run build
 
 La CI (GitHub Actions, `.github/workflows/build.yml`) construit les images, lance les tests API avec couverture, puis l'analyse SonarQube.
 
-Des collections **Bruno** pour tester l'API à la main sont dans `api/bruno/`.
+Des collections **Bruno** et **Postman** pour tester l'API sont dans [`testing/`](testing/README.md).
 
 ## Déploiement
 

@@ -61,6 +61,9 @@ Il appelle l'API Dokploy de production avec les secrets GitHub correspondants.
 - CI verte ;
 - Quality Gate SonarQube validée ;
 - migrations Doctrine vérifiées ;
+- nouvelle table ou colonne : le schéma est mis à jour avec `doctrine:schema:update`
+  (pas de migrations versionnées pour l'instant) ; contrôlez le SQL avec
+  `--dump-sql` avant `--force` ;
 - variables d'environnement à jour ;
 - volumes documents et JWT présents ;
 - URL frontend/API/docs cohérentes ;
