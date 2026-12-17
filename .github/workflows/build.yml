@@ -168,7 +168,10 @@ jobs:
           test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 17
 
           $APACHE "$CONSOLE doctrine:schema:drop --full-database --force --env=test"
-          $APACHE "$CONSOLE doctrine:schema:update --force --env=test"
+          # Same server version as the real environments (MariaDB platform): the CI
+          # default (8.0) would generate MySQL-flavoured DDL, e.g. for JSON columns.
+          MARIADB_URL='mysql://gmao:gmao@database:3306/gmao_test?serverVersion=10.11.2-MariaDB'
+          $APACHE "DATABASE_URL='$MARIADB_URL' $CONSOLE doctrine:schema:update --force --env=test"
           $DB "$DUMP" > /tmp/schema-update.sql
           diff /tmp/schema-migrations.sql /tmp/schema-update.sql
 
