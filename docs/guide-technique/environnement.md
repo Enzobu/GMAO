@@ -17,10 +17,11 @@ Les variables importantes concernent notamment :
 Le Makefile sélectionne l'environnement avec la variable `ENV` :
 
 - par défaut (dev) : `.env.local`, piloté par `docker-compose.yml` ;
+- pré-production : `.env.preprod` avec `ENV=preprod`, piloté par `docker-compose.preprod.yml` ;
 - production : `.env.prod` avec `ENV=prod`, piloté par `docker-compose.prod.yml`.
 
-Les deux fichiers ne sont pas versionnés. Copiez le modèle correspondant
-(`.env.local.example` ou `.env.prod.example`) et renseignez les valeurs. Le
+Ces fichiers ne sont pas versionnés. Copiez le modèle correspondant
+(`.env.local.example`, `.env.preprod.example` ou `.env.prod.example`) et renseignez les valeurs. Le
 Makefile s'arrête avec un message explicite si le fichier est absent.
 
 Le dev et la prod partagent les mêmes noms de variables. N'utilisez jamais de

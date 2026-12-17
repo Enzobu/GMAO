@@ -65,7 +65,7 @@ Navigateur
   -> stockage des documents
 ```
 
-En local, l'API et la base tournent dans Docker. Le frontend et la documentation se lancent sur la machine avec `npm run dev`.
+En local, `make up` lance toute la stack dans Docker : API, base, phpMyAdmin, frontend (port `FRONT_PORT`, 5173 par défaut) et documentation (`DOCS_PORT`, 5174). Le frontend et la documentation peuvent aussi se lancer sur la machine avec `npm run dev`.
 
 ## Structure du dépôt
 
@@ -76,6 +76,7 @@ En local, l'API et la base tournent dans Docker. Le frontend et la documentation
 ├── docs/                     # Documentation VitePress (utilisateur, admin, technique)
 ├── testing/                  # Collections d'API Bruno et Postman
 ├── docker-compose.yml        # Stack de développement
+├── docker-compose.preprod.yml # Stack de pré-production (image API avec les fixtures)
 ├── docker-compose.prod.yml   # Stack de production
 ├── Makefile                  # Raccourcis Docker / Symfony
 ├── .env.local.example        # Modèle d'environnement de développement
@@ -165,7 +166,7 @@ npm run dev
 | `make exec` | Shell dans le conteneur `apache` |
 | `make mep` | Réinitialise la base + fixtures (dev uniquement) |
 
-Le Makefile cible l'environnement de développement par défaut. `ENV=prod` bascule sur `docker-compose.prod.yml` et `.env.prod`.
+Le Makefile cible l'environnement de développement par défaut. `ENV=prod` bascule sur `docker-compose.prod.yml` et `.env.prod` ; `ENV=preprod` sur `docker-compose.preprod.yml` et `.env.preprod`.
 
 ## Tests et qualité
 
