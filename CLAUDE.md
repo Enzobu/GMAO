@@ -171,12 +171,17 @@ Lancer tout ce qui existe et lister ce qui n'a pas pu l'être.
 
 - Commandes Symfony en production : toujours `docker exec -u www-data …`. Sans cela, le
   cache devient propriétaire `root` et l'API répond 500.
-- Pre-prod et prod utilisent `docker-compose.prod.yml` (image `api/Dockerfile.prod`, sans
-  dépendances de dev). La compose Dokploy pre-prod doit pointer sur ce fichier et sur la
-  branche `pre-prod`. Le dossier de données MariaDB doit appartenir à l'utilisateur `mysql`
-  de l'image.
-- `doctrine-fixtures-bundle` est absent de l'image de prod (`--no-dev`) : pas de fixtures
-  sur pre-prod tant que le ticket #111 n'est pas fait. Ne jamais charger de fixtures en prod.
+- Local : `docker-compose.yml` lance toute la stack (API, base, phpMyAdmin, front et docs en
+  dev avec hot reload).
+- Prod : `docker-compose.prod.yml` (image `api/Dockerfile.prod`, `--no-dev`). Pre-prod :
+  `docker-compose.preprod.yml` (même chose, `APP_ENV=prod`, mais l'image API est construite
+  avec les dépendances de dev via `COMPOSER_DEV_FLAG`). La compose Dokploy pre-prod doit
+  pointer sur ce fichier et sur la branche `pre-prod`. Le dossier de données MariaDB doit
+  appartenir à l'utilisateur `mysql` de l'image.
+- Fixtures : jamais automatiques ni en prod. Sur pre-prod, à la main :
+  `docker exec -u www-data -e APP_ENV=dev -e LOAD_DATAFIXTURES=all … doctrine:fixtures:load --append`
+  (voir `docs/guide-technique/deploiement.md`). Renseigner `FIXTURES_PASSWORD` sur tout
+  environnement exposé.
 - Ports en variables, bind mounts sous `/etc/dokploy_volumes`, aucun vrai `.env` commité.
 
 ## Sécurité
@@ -205,7 +210,6 @@ lancé soi-même.
 - Pas d'application mobile native : la PWA suffit (usage perso, Android, sans store).
 - Un entretien créé sans `isExternal` vaut `false`.
 - Les E2E deviendront bloquants après une série de runs stables (#112).
-- Pre-prod avec fixtures : image dédiée à faire plus tard (#111).
 
 ## Documentation
 
