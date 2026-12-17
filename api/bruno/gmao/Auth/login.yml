@@ -15,7 +15,7 @@ http:
     type: json
     data: |-
       {
-        "email": "palermo.enzo.ep@gmail.com",
+        "email": "admin@example.com",
         "password": "vR2gP5kykK"
       }
   auth: inherit

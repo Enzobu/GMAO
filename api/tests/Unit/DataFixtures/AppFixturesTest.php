@@ -56,12 +56,12 @@ final class AppFixturesTest extends TestCase
         /** @var User $user */
         $user = $persisted[1];
 
-        self::assertSame('palermo.enzo.ep@gmail.com', $admin->getEmail());
+        self::assertSame('admin@example.com', $admin->getEmail());
         self::assertSame(['ROLE_USER', 'ROLE_ADMIN'], $admin->getRoles());
-        self::assertSame('hashed-palermo.enzo.ep@gmail.com-vR2gP5kykK', $admin->getPassword());
-        self::assertSame('gio.alex.pa@gmail.com', $user->getEmail());
+        self::assertSame('hashed-admin@example.com-vR2gP5kykK', $admin->getPassword());
+        self::assertSame('user@example.com', $user->getEmail());
         self::assertSame(['ROLE_USER'], $user->getRoles());
-        self::assertSame('hashed-gio.alex.pa@gmail.com-vR2gP5kykK', $user->getPassword());
+        self::assertSame('hashed-user@example.com-vR2gP5kykK', $user->getPassword());
     }
 
     public function testLoadPersistsCompleteFixtureGraphWhenModeIsAll(): void

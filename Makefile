@@ -5,9 +5,9 @@
 SHELL := /bin/bash
 
 .PHONY: help build up down stop restart logs ps exec \
-        init-symfony init mep \
+        mep \
         pull rebuild recreate prune \
-        rm-symfony rm-containers prune
+        rm-containers
 
 # =====================
 # CONFIG
@@ -58,14 +58,11 @@ help:
 	@echo "  exec               Bash into apache container ($(ENV))"
 	@echo ""
 	@echo "Symfony:"
-	@echo "  init-symfony       Run ./init-symfony.sh ($(ENV))"
-	@echo "  init               build + up + init-symfony ($(ENV))"
 	@echo "  mep                Reset DB + fixtures (DEV ONLY)"
 	@echo ""
 	@echo "Cleanup:"
-	@echo "  rm-symfony         Remove Symfony files inside container ($(ENV))"
 	@echo "  rm-containers      down -v ($(ENV))"
-	@echo "  prune              docker system prune -f --volumes"
+	@echo "  prune              Remove dangling images (docker image prune -f)"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make up                (uses .env.local)"
@@ -103,11 +100,6 @@ exec:
 # SYMFONY
 # =====================
 
-init-symfony:
-	$(DOCKER_COMPOSE) exec apache sh -c "./init-symfony.sh"
-
-init: build up init-symfony
-
 mep:
 ifeq ($(ENV),prod)
 	@$(MAKE) pull rebuild recreate prune ENV=prod
@@ -138,29 +130,6 @@ prune:
 # =====================
 # CLEANUP
 # =====================
-
-rm-symfony:
-	$(DOCKER_COMPOSE) exec apache sh -c "\
-	rm -rf \
-	./assets \
-	./bin \
-	./config \
-	./migrations \
-	./public/index.php \
-	./src \
-	./templates \
-	./tests \
-	./translations \
-	./var \
-	./vendor \
-	./composer.json \
-	./composer.lock \
-	./symfony.lock \
-	./phpunit.xml.dist \
-	./.env \
-	./.env.test \
-	./.gitignore \
-	./importmap.php"
 
 rm-containers:
 	$(DOCKER_COMPOSE) down -v

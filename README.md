@@ -53,7 +53,7 @@ L'application distingue deux profils :
 | Base de données | MariaDB |
 | Documentation | VitePress |
 | Infra | Docker Compose, Apache, Dokploy |
-| Qualité / CI | PHPUnit, ESLint, GitHub Actions, SonarQube, Commitlint |
+| Qualité / CI | PHPUnit, Vitest, ESLint, GitHub Actions, SonarQube, Commitlint |
 
 ## Architecture
 
@@ -185,6 +185,7 @@ docker compose --env-file .env.local exec -T apache vendor/bin/phpunit --coverag
 ```bash
 cd frontend
 npm run lint
+npm test
 npm run build
 ```
 
@@ -215,7 +216,7 @@ La documentation complète est dans [`docs/`](docs/) (site VitePress) :
 - Branches : `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/` + un slug (ex. `feat/google-login`), créées depuis `dev`.
 - Pas de commit direct sur `main`, `dev` ni `pre-prod` : passez par une Pull Request vers `dev`.
 - Commits au format [Conventional Commits](https://www.conventionalcommits.org/) (vérifié par Commitlint), par exemple `feat(auth): add Google login`.
-- Avant de pousser : tests API, `npm run lint` et `npm run build` côté frontend.
+- Avant de pousser : tests API, `npm run lint`, `npm test` et `npm run build` côté frontend.
 - Flux de branches : `dev` → `pre-prod` → `main`.
 
 ## Dépannage
