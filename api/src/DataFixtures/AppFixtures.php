@@ -88,9 +88,9 @@ class AppFixtures extends Fixture
     private function loadUsers(ObjectManager $manager): array
     {
         $admin = (new User())
-            ->setFirstname('enzo')
-            ->setLastname('palermo')
-            ->setEmail('palermo.enzo.ep@gmail.com')
+            ->setFirstname('admin')
+            ->setLastname('demo')
+            ->setEmail('admin@example.com')
             ->setRoles(['ROLE_USER', 'ROLE_ADMIN'])
             ->setAddress(
                 (new Address())
@@ -104,9 +104,9 @@ class AppFixtures extends Fixture
         $admin->setPassword($this->passwordHasher->hashPassword($admin, "vR2gP5kykK"));
 
         $user = (new User())
-            ->setFirstname('alexandra')
-            ->setLastname('palermo')
-            ->setEmail('gio.alex.pa@gmail.com')
+            ->setFirstname('user')
+            ->setLastname('demo')
+            ->setEmail('user@example.com')
             ->setRoles(['ROLE_USER'])
             ->setAddress(
                 (new Address())
