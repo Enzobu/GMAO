@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { NavLink, Outlet, useLocation } from "react-router-dom"
+import { revokeSession } from "@/api/auth"
 import { Button } from "@/components/ui/button"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { GlobalSearch } from "@/components/global-search"
@@ -206,7 +207,8 @@ export default function AppLayout() {
                         "cursor-pointer text-red-500 focus:text-red-500",
                         "[&_svg]:text-red-500",
                       ].join(" ")}
-                      onClick={() => {
+                      onClick={async () => {
+                        await revokeSession()
                         logout()
                         globalThis.location.href = "/login"
                       }}

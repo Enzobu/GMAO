@@ -11,6 +11,8 @@ parameters:
     fixtures_password: '%env(default::FIXTURES_PASSWORD)%'
     mailer_sender: '%env(MAILER_SENDER)%'
     frontend_url: '%env(FRONTEND_URL)%'
+    # Refresh token lifetime in seconds (30 days).
+    refresh_token_ttl: 2592000
 
 services:
     # default configuration for services in *this* file

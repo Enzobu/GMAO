@@ -13,6 +13,14 @@ framework:
         cookie_secure: auto
         cookie_samesite: lax
 
+    rate_limiter:
+        # Refresh and logout, per client IP.
+        refresh:
+            policy: sliding_window
+            lock_factory: null
+            limit: 60
+            interval: '1 minute'
+
     #esi: true
     #fragments: true
 

@@ -14,7 +14,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  const setToken = useAuthStore((state) => state.setToken)
+  const setTokens = useAuthStore((state) => state.setTokens)
   const setUser = useAuthStore((state) => state.setUser)
 
   const [email, setEmail] = useState("")
@@ -34,7 +34,7 @@ export default function LoginPage() {
         password,
       })
 
-      setToken(response.token)
+      setTokens(response.token, response.refresh_token ?? null)
 
       const user = await getMe()
 
