@@ -1,0 +1,40 @@
+info:
+  name: "POST /maintenances — 201 planned on the admin vehicle"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenances"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaVehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
+        "isExternal": false,
+        "status": "todo",
+        "plannedAt": "2027-04-01T00:00:00+00:00"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        bru.setVar("qaAdminMaintenanceId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

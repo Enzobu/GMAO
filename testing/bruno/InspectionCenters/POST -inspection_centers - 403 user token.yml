@@ -1,0 +1,42 @@
+info:
+  name: "POST /inspection_centers — 403 user token"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/inspection_centers"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "denied {{qaRun}}",
+        "phone": "04 85 74 85 96",
+        "email": "qa.center@example.test",
+        "address": {
+          "line1": "1 rue QA",
+          "postalCode": "75001",
+          "city": "Paris",
+          "country": "FR"
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

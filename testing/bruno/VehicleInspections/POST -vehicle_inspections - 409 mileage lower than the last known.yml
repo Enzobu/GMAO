@@ -1,0 +1,41 @@
+info:
+  name: "POST /vehicle_inspections — 409 mileage lower than the last known"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicle_inspections"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaUserVehicleId}}",
+        "center": "/api/inspection_centers/{{qaCenterId}}",
+        "inspectionDate": "2026-12-12",
+        "validUntil": "2028-12-12",
+        "mileage": 10,
+        "result": "pass"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 409", function () { expect(res.status).to.equal(409); });
+        test("detail contains \"dernier kilométrage\"", function () { expect(String(g(res.getBody(), "detail"))).to.include("dernier kilométrage"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

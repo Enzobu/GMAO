@@ -1,0 +1,44 @@
+info:
+  name: "POST /vehicles — 201 create (user is the owner)"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "qa user vehicle",
+        "registration": "{{qaPlateUser}}",
+        "brand": "qa",
+        "model": "test",
+        "type": "car",
+        "year": 2020,
+        "fuelType": "petrol"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("status = \"active\"", function () { expect(g(res.getBody(), "status")).to.deep.equal("active"); });
+        test("user.email = \"user@example.com\"", function () { expect(g(res.getBody(), "user.email")).to.deep.equal("user@example.com"); });
+        bru.setVar("qaUserVehicleId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

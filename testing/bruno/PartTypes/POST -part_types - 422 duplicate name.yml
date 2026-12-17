@@ -1,0 +1,36 @@
+info:
+  name: "POST /part_types — 422 duplicate name"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/part_types"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "QA part type {{qaRun}}"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 422", function () { expect(res.status).to.equal(422); });
+        test("violations.0.propertyPath = \"name\"", function () { expect(g(res.getBody(), "violations.0.propertyPath")).to.deep.equal("name"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

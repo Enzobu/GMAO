@@ -1,0 +1,39 @@
+info:
+  name: "POST /parts — 403 user token"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/parts"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partType": "/api/part_types/{{qaPartTypeId}}",
+        "quantity": 5,
+        "vehicles": [
+          "/api/vehicles/{{qaUserVehicleId}}"
+        ],
+        "note": "qa part"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

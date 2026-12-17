@@ -1,0 +1,44 @@
+info:
+  name: "PATCH /profile — 200 restore the fixture names"
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/profile"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "firstname": "user",
+        "lastname": "demo",
+        "address": {
+          "line1": "2 avenue du Soleil",
+          "postalCode": "34000",
+          "city": "Montpellier",
+          "country": "FR"
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("firstname = \"user\"", function () { expect(g(res.getBody(), "firstname")).to.deep.equal("user"); });
+        test("lastname = \"demo\"", function () { expect(g(res.getBody(), "lastname")).to.deep.equal("demo"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
