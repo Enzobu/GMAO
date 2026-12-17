@@ -18,16 +18,27 @@ ENV ?= dev
 COMPOSE_DEV  = docker-compose.yml
 COMPOSE_PROD = docker-compose.prod.yml
 
-ENV_FILE_BASE = .env.local
+ENV_FILE_DEV  = .env.local
 ENV_FILE_PROD = .env.prod
 
 ifeq ($(ENV),prod)
 COMPOSE_FILE = $(COMPOSE_PROD)
-ENV_FILES    =  --env-file $(ENV_FILE_PROD)
+ENV_FILE     = $(ENV_FILE_PROD)
+ENV_EXAMPLE  = .env.prod.example
 else
 COMPOSE_FILE = $(COMPOSE_DEV)
-ENV_FILES    = --env-file $(ENV_FILE_BASE)
+ENV_FILE     = $(ENV_FILE_DEV)
+ENV_EXAMPLE  = .env.local.example
 endif
+
+# Fail early with a clear message instead of a cryptic Compose error.
+ifeq ($(wildcard $(ENV_FILE)),)
+ifneq ($(MAKECMDGOALS),help)
+$(error $(ENV_FILE) not found. Run: cp $(ENV_EXAMPLE) $(ENV_FILE) and fill in the values)
+endif
+endif
+
+ENV_FILES = --env-file $(ENV_FILE)
 
 DOCKER_COMPOSE = docker compose -f $(COMPOSE_FILE) $(ENV_FILES)
 
@@ -57,8 +68,8 @@ help:
 	@echo "  prune              docker system prune -f --volumes"
 	@echo ""
 	@echo "Examples:"
-	@echo "  make up"
-	@echo "  make up ENV=prod"
+	@echo "  make up                (uses .env.local)"
+	@echo "  make up ENV=prod       (uses .env.prod)"
 	@echo "  make logs ENV=prod"
 
 # =====================
