@@ -10,6 +10,7 @@ import {
 import { DetailMetric } from "@/components/detail-metric"
 import { DetailPageActions } from "@/components/detail-page-actions"
 import { DocumentsPanel } from "@/components/documents-panel"
+import { MaintenancePlansPanel } from "@/components/maintenance-plans-panel"
 import { DetailPagePlaceholder } from "@/components/loading-placeholders"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -72,6 +73,7 @@ export default function VehicleDetailPage() {
   const [isArchiveDownloading, setIsArchiveDownloading] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let ignore = false
@@ -103,7 +105,7 @@ export default function VehicleDetailPage() {
     return () => {
       ignore = true
     }
-  }, [id])
+  }, [id, reloadKey])
 
   const latestInsurance = useMemo(
     () => latestByDate(vehicle?.vehicleInsurances, "startDate"),
@@ -329,6 +331,12 @@ export default function VehicleDetailPage() {
           vehicleId={vehicle.id}
           maintenance={latestMaintenance}
           canEdit={canEdit}
+        />
+        <MaintenancePlansPanel
+          vehicleId={vehicle.id}
+          plans={vehicle.maintenancePlans ?? []}
+          canManage={canEdit}
+          onChanged={() => setReloadKey((key) => key + 1)}
         />
       </section>
 
