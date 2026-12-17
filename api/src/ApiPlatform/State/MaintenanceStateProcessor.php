@@ -8,6 +8,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Maintenance;
 use App\Entity\User;
 use App\Enum\MaintenanceStatusEnum;
+use App\Service\MaintenancePlanManager;
 use App\Service\VehicleManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\DBAL\LockMode;
@@ -25,6 +26,7 @@ final readonly class MaintenanceStateProcessor implements ProcessorInterface
         private Security $security,
         private VehicleManager $vehicleManager,
         private RequestStack $requestStack,
+        private MaintenancePlanManager $planManager,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?Maintenance
@@ -70,6 +72,10 @@ final readonly class MaintenanceStateProcessor implements ProcessorInterface
         }
 
         $this->entityManager->flush();
+
+        if ($this->planManager->syncFromMaintenance($data)) {
+            $this->entityManager->flush();
+        }
 
         if ($this->vehicleManager->syncAfterEventMileageChange($oldVehicle, $oldMileage, $data->getVehicle(), $this->getMileageContribution($data), $oldVehicleLastMileage)) {
             $this->entityManager->flush();

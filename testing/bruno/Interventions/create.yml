@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: "{{apiUrl}}{{apiPrefix}}/maintenances"
+  url: "{{baseUrl}}/maintenances"
   headers:
     - name: Content-Type
       value: application/json
@@ -15,8 +15,8 @@ http:
     type: json
     data: |-
       {
-        "vehicle": "{{apiPrefix}}/vehicles/1",
-        "maintenanceType": "{{apiPrefix}}/maintenance_types/1",
+        "vehicle": "/api/vehicles/1",
+        "maintenanceType": "/api/maintenance_types/1",
         "mileage": 75000,
         "plannedAt": "2026-05-27T18:03:00+00:00",
         "performedAt": "2026-05-27T18:03:00+00:00",
@@ -29,7 +29,7 @@ http:
       }
   auth:
     type: bearer
-    token: "{{API_Token}}"
+    token: "{{adminAccessToken}}"
 
 settings:
   encodeUrl: true

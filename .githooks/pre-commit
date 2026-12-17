@@ -1,6 +1,7 @@
 #!/bin/sh
 
-PROJECT_DIR="/home/enzo/Dev/01 01 04 - GMAO"
+# Resolve the repository root so the hook works from any clone location.
+PROJECT_DIR="$(git rev-parse --show-toplevel)"
 ENV_FILE="$PROJECT_DIR/.env.local"
 
 cd "$PROJECT_DIR" || {

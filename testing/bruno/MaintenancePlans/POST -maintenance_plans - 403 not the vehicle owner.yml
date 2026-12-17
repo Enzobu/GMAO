@@ -1,0 +1,36 @@
+info:
+  name: "POST /maintenance_plans — 403 not the vehicle owner"
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenance_plans"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{vehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{maintenanceTypeId}}",
+        "intervalMonths": 12
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

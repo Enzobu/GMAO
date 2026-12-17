@@ -57,8 +57,6 @@ Champs disponibles :
 - date prévue ;
 - date de début ;
 - date de fin, obligatoire si l'intervention est terminée ;
-- prochaine échéance kilométrique ;
-- prochaine échéance date ;
 - notes ;
 - pièces utilisées ;
 - documents, uniquement à la création.
@@ -139,7 +137,8 @@ La fiche intervention affiche :
 - les badges de statut et mode ;
 - le kilométrage ;
 - les dates ;
-- les prochaines échéances ;
+- les prochaines échéances, calculées automatiquement par le plan d'entretien
+  du véhicule lorsqu'il en existe un pour ce type (non modifiables) ;
 - les pièces utilisées ;
 - les notes ;
 - les documents associés.

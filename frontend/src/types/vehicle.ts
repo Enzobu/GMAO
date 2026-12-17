@@ -1,3 +1,5 @@
+import type { MaintenancePlan } from "@/types/maintenance-plan"
+
 export interface VehicleUser {
   id: number
   email: string
@@ -70,6 +72,7 @@ export interface Vehicle {
   vehicleInsurances?: VehicleInsurance[]
   vehicleInspections?: VehicleInspection[]
   maintenances?: VehicleMaintenance[]
+  maintenancePlans?: MaintenancePlan[]
   isDeleted?: boolean
   deleted?: boolean
 }
