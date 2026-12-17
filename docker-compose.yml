@@ -73,15 +73,17 @@ services:
         image: node:20-alpine
         container_name: ${DOCKER_PROJECT_NAME:-gmao}-front
         working_dir: /app
-        # node_modules stays in the container (anonymous volume) so host binaries
-        # never leak in; dependencies are installed on start.
+        # Run as the host user: files created in the mounted sources (node_modules)
+        # must not be owned by root, or `npm ci` on the host fails with EACCES.
+        # Dependencies are installed on start.
+        user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
         command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
         ports:
             - ${FRONT_PORT:-5173}:5173
         volumes:
             - ./frontend:/app
-            - /app/node_modules
         environment:
+            HOME: /tmp
             VITE_API_URL: ${VITE_API_URL}
             VITE_DOCS_URL: ${VITE_DOCS_URL}
         networks:
@@ -92,12 +94,14 @@ services:
         image: node:20-alpine
         container_name: ${DOCKER_PROJECT_NAME:-gmao}-documentation
         working_dir: /app
+        user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
         command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
         ports:
             - ${DOCS_PORT:-5174}:5173
         volumes:
             - ./docs:/app
-            - /app/node_modules
+        environment:
+            HOME: /tmp
         networks:
             - project_network
         restart: unless-stopped

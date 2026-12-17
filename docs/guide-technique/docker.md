@@ -34,7 +34,11 @@ En développement, les services principaux sont :
 - `documentation` : VitePress en mode dev (port `DOCS_PORT`, 5174 par défaut).
 
 Au démarrage, `front` et `documentation` lancent `npm ci` : le premier `make up`
-est plus long. Lancer `npm run dev` sur la machine reste possible (arrêtez alors
+est plus long. Les deux conteneurs tournent avec l'utilisateur de la machine
+(`LOCAL_UID` / `LOCAL_GID`, 1000 par défaut ; voir `id -u` et `id -g`) : le
+`node_modules` créé dans `frontend/` et `docs/` vous appartient et peut aussi servir
+à l'éditeur ou au lint sur la machine. Sous macOS ou Windows, préférez le
+`npm run dev` sur la machine (binaires natifs différents dans le conteneur). Lancer `npm run dev` sur la machine reste possible (arrêtez alors
 le conteneur correspondant pour libérer le port).
 
 Les données MariaDB sont conservées dans le volume `database_data`.
