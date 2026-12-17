@@ -157,8 +157,10 @@ jobs:
           path: api/vendor
           key: composer-${{ hashFiles('api/composer.lock') }}
 
+      # Only what the tests need: the dev front and docs containers would run npm as
+      # root in the checkout and leave a root-owned frontend/node_modules.
       - name: Start containers
-        run: $COMPOSE up -d --no-build
+        run: $COMPOSE up -d --no-build database apache
 
       - name: Wait for database
         run: |
