@@ -1,0 +1,41 @@
+info:
+  name: "POST /vehicle_inspections — 201 create throwaway on the admin vehicle (to delete)"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicle_inspections"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaVehicleId}}",
+        "center": "/api/inspection_centers/{{qaCenterId}}",
+        "inspectionDate": "2026-12-12",
+        "validUntil": "2028-12-12",
+        "mileage": 960000,
+        "result": "pass"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        bru.setVar("qaTmpInspectionId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,38 @@
+info:
+  name: "POST /maintenance_types — 201 create"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenance_types"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "QA type {{qaRun}}"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("has name", function () { expect(g(res.getBody(), "name")).to.not.equal(undefined); });
+        bru.setVar("qaTypeId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

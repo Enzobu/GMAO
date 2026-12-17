@@ -1,0 +1,43 @@
+info:
+  name: "POST /vehicles — 422 invalid registration format"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "qa vehicle",
+        "registration": "bad-plate",
+        "brand": "qa",
+        "model": "test",
+        "type": "car",
+        "year": 2020,
+        "fuelType": "petrol"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 422", function () { expect(res.status).to.equal(422); });
+        test("violations.0.propertyPath = \"registration\"", function () { expect(g(res.getBody(), "violations.0.propertyPath")).to.deep.equal("registration"); });
+        test("detail contains \"AA-123-AA\"", function () { expect(String(g(res.getBody(), "detail"))).to.include("AA-123-AA"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,41 @@
+info:
+  name: "POST /vehicles/{id}/documents — 201 upload throwaway (to delete)"
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles/{{qaVehicleId}}/documents"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value:
+          - ./fixtures/qa-document.txt
+      - name: name
+        type: text
+        value: "QA tmp document"
+      - name: description
+        type: text
+        value: "qa description"
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        bru.setVar("qaTmpDocumentId", g(res.getBody(), "publicId"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

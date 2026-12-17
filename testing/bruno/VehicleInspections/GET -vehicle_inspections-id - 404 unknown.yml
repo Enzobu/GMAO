@@ -1,0 +1,28 @@
+info:
+  name: "GET /vehicle_inspections/{id} — 404 unknown"
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/vehicle_inspections/0"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 404", function () { expect(res.status).to.equal(404); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

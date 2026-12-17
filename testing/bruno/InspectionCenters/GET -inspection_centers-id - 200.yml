@@ -1,0 +1,31 @@
+info:
+  name: "GET /inspection_centers/{id} — 200"
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/inspection_centers/{{qaCenterId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("has name", function () { expect(g(res.getBody(), "name")).to.not.equal(undefined); });
+        test("has address.line1", function () { expect(g(res.getBody(), "address.line1")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

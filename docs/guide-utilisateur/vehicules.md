@@ -139,6 +139,22 @@ Chaque plan affiche un statut :
 | Bientôt dû | Échéance dans moins de 30 jours ou à moins de 1 000 km. |
 | En retard | Date dépassée ou kilométrage actuel du véhicule supérieur à l'échéance. |
 
+### Rappels par e-mail
+
+Le propriétaire du véhicule reçoit un e-mail (envoyé chaque nuit) dans ces cas :
+
+- **1 semaine** puis **48 heures** avant l'échéance en date ;
+- **moins de 1 000 km** avant l'échéance en kilométrage (une seule fois par cycle) ;
+- **plan en retard** (date ou kilométrage dépassé), une seule fois par cycle.
+
+Un « cycle » est la période entre deux réalisations de l'entretien : une fois
+l'entretien refait, le plan peut de nouveau déclencher des rappels. Le
+kilométrage utilisé est le dernier kilométrage connu du véhicule : pensez à le
+mettre à jour pour recevoir l'alerte kilométrique à temps.
+
+Aucun e-mail n'est envoyé pour un plan supprimé, un véhicule qui n'est pas
+« Actif » ou un plan à initialiser.
+
 Quand une intervention d'un type couvert par un plan passe à **Terminé**, le
 plan est mis à jour automatiquement (date et kilométrage de la dernière
 réalisation). Terminer une intervention plus ancienne que la dernière

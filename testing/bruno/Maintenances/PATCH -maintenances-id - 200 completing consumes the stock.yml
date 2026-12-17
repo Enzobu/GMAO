@@ -1,0 +1,39 @@
+info:
+  name: "PATCH /maintenances/{id} — 200 completing consumes the stock"
+  type: http
+  seq: 20
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/maintenances/{{qaStockMaintenanceId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "status": "completed",
+        "mileage": 900000,
+        "finishedAt": "2026-12-10T00:00:00+00:00"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("status = \"completed\"", function () { expect(g(res.getBody(), "status")).to.deep.equal("completed"); });
+        test("vehicle.lastMileage = 900000", function () { expect(g(res.getBody(), "vehicle.lastMileage")).to.deep.equal(900000); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

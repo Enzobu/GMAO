@@ -1,0 +1,30 @@
+info:
+  name: "GET /parts/{id} — stock still 5 after planning"
+  type: http
+  seq: 19
+
+http:
+  method: GET
+  url: "{{baseUrl}}/parts/{{qaPartId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("quantity = 5", function () { expect(g(res.getBody(), "quantity")).to.deep.equal(5); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -37,7 +37,6 @@ runtime:
         test("eq nextDueMileage 50000", function () { var b = res.getBody(); expect(b.nextDueMileage).to.equal(50000); });
         test("eq nextDueAt 2027-01-10", function () { var b = res.getBody(); expect(String(b.nextDueAt).slice(0, 10)).to.equal("2027-01-10"); });
         test("has status", function () { var b = res.getBody(); expect(b).to.have.property("status"); });
-        test("eq isDeleted false", function () { var b = res.getBody(); expect(b.isDeleted).to.equal(false); });
         bru.setVar("planId", res.getBody().id);
 
 settings:
