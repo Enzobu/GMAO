@@ -140,7 +140,8 @@ Lancer tout ce qui existe et lister ce qui n'a pas pu l'être.
   utilisateur est un bug.
 - Signaler tout changement de contrat (forme des réponses, valeurs par défaut, statut HTTP).
 - Contrôleurs fins, logique dans les services ; ne pas exposer de données sensibles.
-- Le token d'accès dure 24 h aujourd'hui (`token_ttl`) ; un refresh token est prévu (#114).
+- Le token d'accès dure 1 h (`token_ttl`) ; le refresh token (30 jours, rotation, détection de
+  rejeu) est dans le `localStorage` et stocké hashé (table `refresh_token`, #114).
 
 ## Base de données
 
