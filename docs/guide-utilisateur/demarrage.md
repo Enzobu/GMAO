@@ -39,3 +39,17 @@ La barre latérale donne accès aux modules principaux :
 - Ajoutez les documents utiles dès la création d'une assurance, d'un contrôle,
   d'une intervention ou d'une ligne de stock.
 - Utilisez les notes pour conserver les informations métier non structurées.
+
+## Installer l'application sur un téléphone
+
+GMAO s'installe comme une application, sans passer par un store.
+
+1. Ouvrez GMAO dans Chrome sur Android.
+2. Ouvrez le menu de Chrome, puis choisissez **Installer l'application** (ou
+   **Ajouter à l'écran d'accueil**).
+3. Lancez GMAO depuis son icône : l'application s'ouvre en plein écran, sans
+   barre du navigateur.
+
+L'application se met à jour toute seule à chaque nouvelle version. Une connexion
+reste nécessaire : les données ne sont pas conservées hors ligne.
+

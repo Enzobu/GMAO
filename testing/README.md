@@ -147,6 +147,7 @@ la base avec les fixtures. Parcours couverts :
 | `login.spec.ts` | redirection d'un visiteur anonyme, identifiants invalides, connexion admin |
 | `vehicles.spec.ts` | création d'un véhicule, immatriculation en double (l'API doit répondre `422`) |
 | `vehicle-detail.spec.ts` | création d'un plan d'entretien, envoi d'un document |
+| `pwa.spec.ts` | manifeste valide et icônes accessibles, service worker qui ne met en cache que l'application (jamais l'API) |
 
 Chaque exécution crée ses propres données (immatriculation aléatoire) : les specs sont
 rejouables sans réinitialiser la base.
@@ -160,6 +161,9 @@ npx playwright install chromium     # une seule fois
 npm run dev                         # dans un autre terminal (http://127.0.0.1:5173)
 E2E_ADMIN_PASSWORD="<mot de passe admin>" npm run e2e
 ```
+
+Les tests PWA ne tournent que sur le front buildé (`npm run build && npm run preview`), avec
+`E2E_PWA=1` : le serveur de dev n'expose ni manifeste ni service worker.
 
 Variables : `E2E_ADMIN_PASSWORD` (obligatoire, jamais dans le dépôt), `E2E_ADMIN_EMAIL`
 (`admin@example.com` par défaut), `E2E_BASE_URL` (`http://127.0.0.1:5173` par défaut).
