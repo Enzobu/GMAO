@@ -34,10 +34,15 @@
                 </p>
 
                 <p style="margin:16px 0 0; color:#52525b; font-size:16px; line-height:1.6;">
+                  {% if reminder.message is defined %}
+                  Nous vous informons que {{ reminder.type }} de votre
+                  {{ reminder.vehicle.name|capitalize }} {{ reminder.message }}
+                  {% else %}
                   Nous vous rappelons que {{ reminder.type }} de votre
                   {{ reminder.vehicle.name|capitalize }} arrive à son échéance
                   dans {{ reminder.timeToDeadline }} (date d'échéance :
                   <strong style="color:#18181b;">{{ reminder.deadline }}</strong>).
+                  {% endif %}
                 </p>
               </td>
             </tr>

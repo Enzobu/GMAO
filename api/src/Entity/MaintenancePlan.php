@@ -109,6 +109,11 @@ class MaintenancePlan
         return $this->id;
     }
 
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
     public function getVehicle(): ?Vehicle
     {
         return $this->vehicle;

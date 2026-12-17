@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Command;
 use App\Command\DebugSendReminderCommand;
 use App\Command\SendReminderCommand;
 use App\Repository\MaintenanceRepository;
+use App\Repository\MaintenancePlanRepository;
 use App\Repository\ReminderNotificationRepository;
 use App\Repository\VehicleInspectionRepository;
 use App\Service\ReminderService;
@@ -44,11 +45,14 @@ final class SendReminderCommandTest extends TestCase
         $maintenances->method('findTodoScheduledForReminderDate')->willReturn([]);
         $inspections = $this->createMock(VehicleInspectionRepository::class);
         $inspections->method('findExpiringForReminderDate')->willReturn([]);
+        $plans = $this->createMock(MaintenancePlanRepository::class);
+        $plans->method('findActiveForReminders')->willReturn([]);
         $notifications = $this->createMock(ReminderNotificationRepository::class);
 
         return new ReminderService(
             $maintenances,
             $inspections,
+            $plans,
             $notifications,
             $this->createMock(EntityManagerInterface::class),
             $mailer ?? $this->createMock(MailerInterface::class),
