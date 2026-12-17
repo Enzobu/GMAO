@@ -105,7 +105,7 @@ CI, déploiement) et `testing/README.md`.
 - Les clés JWT de CI sont générées à chaque run ; ne pas utiliser les variables `*_CI` du
   dépôt. Les mots de passe des fixtures sont lus dans `api/src/DataFixtures/AppFixtures.php`
   (jamais recopiés dans un workflow ni dans le chat).
-- Les E2E ne bloquent pas encore le déploiement (`continue-on-error`, ticket #112).
+- Les E2E (Playwright) bloquent le déploiement : un échec fait échouer `Run tests` et donc `ci-required`.
 - Déploiements : secrets `DOKPLOY_PREPROD_API_KEY` / `DOKPLOY_PREPROD_COMPOSE_ID` et
   `DOKPLOY_PROD_API_KEY` / `DOKPLOY_PROD_COMPOSE_ID`, instances `dokploy-preprod` et `dokploy`.
 - Actions GitHub épinglées sur une version majeure (`@v4`) ou un SHA, jamais de secret en
@@ -204,7 +204,7 @@ lancé soi-même.
   signaler comme une faille.
 - Pas d'application mobile native : la PWA suffit (usage perso, Android, sans store).
 - Un entretien créé sans `isExternal` vaut `false`.
-- Les E2E deviendront bloquants après une série de runs stables (#112).
+- Les E2E sont bloquants depuis #112 (20 runs consécutifs verts mesurés avant).
 - Pre-prod avec fixtures : image dédiée à faire plus tard (#111).
 
 ## Documentation

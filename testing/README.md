@@ -169,6 +169,20 @@ Variables : `E2E_ADMIN_PASSWORD` (obligatoire, jamais dans le dépôt), `E2E_ADM
 (`admin@example.com` par défaut), `E2E_BASE_URL` (`http://127.0.0.1:5173` par défaut).
 En cas d'échec, captures d'écran et traces sont dans `frontend/test-results/`.
 
-En CI, les E2E tournent à la suite des collections d'API, sur le front buildé. Ils ne
-bloquent pas encore le déploiement : l'étape est en `continue-on-error` et affiche un
-avertissement si elle échoue. Elle deviendra bloquante après une série de runs stables.
+En CI, les E2E tournent à la suite des collections d'API, sur le front buildé, dans le job
+`Run tests`. Ils **bloquent** : un échec (installation, build, serveur ou test) fait échouer
+`Run tests`, donc `CI required checks`, et les déploiements pre-prod et prod ne partent pas.
+Playwright refait un essai par test en CI (`retries: 1`).
+
+Analyser un échec :
+
+1. Ouvrir le job `Run tests` de la PR, étape « Run E2E tests (Playwright) » : le test fautif et
+   l'assertion sont dans le log.
+2. Télécharger l'artifact `playwright-report` (rapport HTML, captures, traces), puis
+   `npx playwright show-report <dossier>` ou `npx playwright show-trace <trace.zip>`.
+3. Reproduire en local (voir plus haut). Un test qui passe au retry reste signalé « flaky » dans le
+   rapport : le corriger plutôt que de relancer le job.
+4. Relancer uniquement le job échoué depuis l'onglet Actions (« Re-run failed jobs ») pour écarter
+   un incident d'infrastructure (téléchargement du navigateur, par exemple).
+
+Ne jamais désactiver un test ni retirer l'étape pour débloquer une livraison.
