@@ -340,6 +340,8 @@ jobs:
         working-directory: frontend
         env:
           E2E_BASE_URL: http://localhost:8200
+          # Runs against the built app: also checks the PWA manifest and service worker.
+          E2E_PWA: '1'
         run: |
           export E2E_ADMIN_PASSWORD=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../api/src/DataFixtures/AppFixtures.php)
           echo "::add-mask::$E2E_ADMIN_PASSWORD"
