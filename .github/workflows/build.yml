@@ -148,8 +148,19 @@ jobs:
       - name: Install API dependencies
         run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 composer install --no-interaction --prefer-dist --no-progress'
 
-      - name: Update database schema
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console d:s:u --force -n --env=test'
+      - name: Apply database migrations
+        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test'
+
+      - name: Validate schema against entities
+        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --env=test'
+
+      - name: Check baseline is skipped on an existing database
+        run: |
+          # Simulates production: schema already there, migrations history missing.
+          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mysql -ugmao -pgmao gmao_test -e "DROP TABLE doctrine_migration_versions"'
+          docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test' | tee /tmp/baseline.log
+          grep -q "baseline skipped" /tmp/baseline.log
+          docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --env=test'
 
       - name: Run API tests
         run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover var/coverage/clover.xml'

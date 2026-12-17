@@ -223,7 +223,7 @@ La documentation complète est dans [`docs/`](docs/) (site VitePress) :
 ## Dépannage
 
 - **`make` s'arrête avec `.env.local not found`** : créez-le avec `cp .env.local.example .env.local`.
-- **Erreur de schéma lors des tests** : dans le conteneur, lancez `php bin/console d:s:u --force -n --env=test`.
+- **Erreur de schéma lors des tests** : dans le conteneur, lancez `php bin/console doctrine:migrations:migrate -n --env=test`.
 - **Connexion impossible (JWT)** : vérifiez que les clés existent dans `api/config/jwt`.
 - **Port déjà utilisé** : changez `APACHE_PORT` ou `PHPMYADMIN_PORT` dans `.env.local`.
 
