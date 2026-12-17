@@ -4,6 +4,7 @@ import { isAxiosError } from "axios"
 import { useNavigate, useParams } from "react-router-dom"
 
 import { getMaintenanceTypes } from "@/api/configuration"
+import { getViolations } from "@/lib/api-errors"
 import {
   createIntervention,
   getIntervention,
@@ -531,6 +532,12 @@ function toApiDateTime(value: string) {
 
 function errorMessage(error: unknown) {
   if (isAxiosError(error)) {
+    const violations = getViolations(error)
+
+    if (violations.length > 0) {
+      return violations.map(({ message }) => message).join(" ")
+    }
+
     const data = error.response?.data as
       | { detail?: string; description?: string; message?: string }
       | undefined
