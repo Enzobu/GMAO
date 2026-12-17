@@ -15,10 +15,12 @@ Le service API est exécuté dans le conteneur `apache`.
 
 ## Fichiers Compose
 
-- `docker-compose.yml` : environnement local ;
-- `docker-compose.prod.yml` : environnement production.
+- `docker-compose.yml` : environnement local (fichier env : `.env.local`) ;
+- `docker-compose.prod.yml` : environnement production (fichier env : `.env.prod`).
 
-Le choix se fait via `ENV` dans le Makefile.
+Le choix se fait via `ENV` dans le Makefile (`dev` par défaut). Le compose dev
+reprend la structure du compose prod : mêmes variables, même réseau, ports
+pilotés par `APACHE_PORT` et `PHPMYADMIN_PORT`.
 
 ## Services locaux
 
@@ -26,7 +28,12 @@ En développement, les services principaux sont :
 
 - `database` : MariaDB ;
 - `phpmyadmin` : interface base de données ;
-- `apache` : API Symfony.
+- `apache` : API Symfony (sources montées depuis `./api`).
+
+Le frontend et la documentation ne sont pas dans le compose dev : ils se lancent
+sur la machine avec `npm run dev` (voir l'installation locale).
+
+Les données MariaDB sont conservées dans le volume `database_data`.
 
 Ports par défaut visibles dans la configuration locale :
 
