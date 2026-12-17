@@ -1,11 +1,11 @@
 info:
-  name: "POST /maintenances — rejected (known issue: 500, expected 422) missing vehicle"
+  name: "POST /users — 422 invalid email"
   type: http
-  seq: 12
+  seq: 9
 
 http:
   method: POST
-  url: "{{baseUrl}}/maintenances"
+  url: "{{baseUrl}}/users"
   headers:
     - name: Content-Type
       value: application/json
@@ -15,9 +15,10 @@ http:
     type: json
     data: |-
       {
-        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
-        "isExternal": false,
-        "status": "todo"
+        "email": "not-an-email",
+        "firstname": "x",
+        "lastname": "y",
+        "password": "{{qaPassword}}"
       }
   auth:
     type: bearer
@@ -27,7 +28,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

@@ -108,28 +108,19 @@ newman run gmao.postman_collection.json -e gmao_local.postman_environment.json \
 `MaintenancePlans` (17 scénarios) : création, doublon 409, validation 422, 401, 403
 non-propriétaire, lecture, mise à jour, suppression logique.
 
-## Défauts d'API constatés (non corrigés ici)
+## Défauts d'API constatés
 
-Ce ticket ne modifie pas le comportement de l'API. Les scénarios suivants sont nommés
-« rejected (known issue: 500, expected 422) » et vérifient seulement que la requête est
-**rejetée** (statut ≥ 400) : l'API répond aujourd'hui `500` (violation de contrainte SQL)
-au lieu d'un `422`. À durcir le jour où l'API est corrigée.
-
-- `POST /users` : e-mail en double ou invalide.
-- `POST /vehicles` : corps vide ou immatriculation en double.
-- `POST /addresses` : champs obligatoires manquants.
-- `POST /inspection_centers` : adresse manquante.
-- `POST /maintenance_types` et `POST /part_types` : nom manquant.
-- `POST /vehicle_insurances` : assureur manquant.
-- `POST /maintenances` : véhicule manquant. Sans `isExternal`, la création échoue aussi
-  en `500` : la collection envoie toujours `isExternal: false`.
+Les créations invalides ou en doublon (e-mail, immatriculation, nom, champs obligatoires
+manquants, adresse du centre, assureur, véhicule d'un entretien) renvoient bien `422`
+et sont couvertes par des scénarios `422`. `isExternal` absent à la création d'un
+entretien vaut `false`.
 
 Autres comportements à connaître :
 
 - Tout utilisateur authentifié peut **lire** les véhicules, les documents et télécharger
   l'archive d'historique de n'importe quel véhicule (la lecture n'est pas limitée au
   propriétaire). Seules les écritures sont restreintes. Les scénarios le documentent.
-- Une validation `PATCH /inspection_centers` avec un téléphone non numérique (`abc`) est
+- `PATCH /inspection_centers` avec un téléphone non numérique (`abc`) est
   acceptée et le champ est silencieusement vidé ; les scénarios utilisent un format
   invalide qui déclenche le `422` (`02`).
 

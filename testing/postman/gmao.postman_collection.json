@@ -721,14 +721,14 @@
           }
         },
         {
-          "name": "POST /users — rejected (known issue: 500, expected 422) duplicate email",
+          "name": "POST /users — 422 duplicate email",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -776,14 +776,14 @@
           }
         },
         {
-          "name": "POST /users — rejected (known issue: 500, expected 422) invalid email",
+          "name": "POST /users — 422 invalid email",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -1574,14 +1574,14 @@
           }
         },
         {
-          "name": "POST /addresses — rejected (known issue: 500, expected 422) missing fields",
+          "name": "POST /addresses — 422 missing fields",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -2359,14 +2359,14 @@
           }
         },
         {
-          "name": "POST /vehicles — rejected (known issue: 500, expected 422) missing fields",
+          "name": "POST /vehicles — 422 missing fields",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -2414,14 +2414,14 @@
           }
         },
         {
-          "name": "POST /vehicles — rejected (known issue: 500, expected 422) duplicate registration",
+          "name": "POST /vehicles — 422 duplicate registration",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -3591,14 +3591,14 @@
           }
         },
         {
-          "name": "POST /maintenance_types — rejected (known issue: 500, expected 422) missing name",
+          "name": "POST /maintenance_types — 422 missing name",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -4555,14 +4555,14 @@
           }
         },
         {
-          "name": "POST /part_types — rejected (known issue: 500, expected 422) missing name",
+          "name": "POST /part_types — 422 missing name",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -6663,14 +6663,14 @@
           }
         },
         {
-          "name": "POST /inspection_centers — rejected (known issue: 500, expected 422) missing address",
+          "name": "POST /inspection_centers — 422 missing address",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -7920,14 +7920,14 @@
           }
         },
         {
-          "name": "POST /maintenances — rejected (known issue: 500, expected 422) missing vehicle",
+          "name": "POST /maintenances — 422 missing vehicle",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
@@ -11328,14 +11328,14 @@
           }
         },
         {
-          "name": "POST /vehicle_insurances — rejected (known issue: 500, expected 422) missing provider",
+          "name": "POST /vehicle_insurances — 422 missing provider",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status is an error (>= 400)\", function () { pm.expect(pm.response.code).to.be.at.least(400); });"
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
                 ]
               }
             }
