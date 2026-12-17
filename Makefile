@@ -109,7 +109,7 @@ else
 	symfony console sass:build && \
 	symfony console doctrine:database:drop --force && \
 	symfony console doctrine:database:create && \
-	symfony console doctrine:schema:update --force -n && \
+	symfony console doctrine:migrations:migrate -n && \
 	symfony console doctrine:fixtures:load -n && \
 	symfony console cache:clear"
 endif

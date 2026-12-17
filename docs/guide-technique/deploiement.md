@@ -60,10 +60,9 @@ Il appelle l'API Dokploy de production avec les secrets GitHub correspondants.
 
 - CI verte ;
 - Quality Gate SonarQube validée ;
-- migrations Doctrine vérifiées ;
-- nouvelle table ou colonne : le schéma est mis à jour avec `doctrine:schema:update`
-  (pas de migrations versionnées pour l'instant) ; contrôlez le SQL avec
-  `--dump-sql` avant `--force` ;
+- migrations Doctrine vérifiées (voir « Migrations de base de données ») ;
+- nouvelle table ou colonne : une migration versionnée est livrée avec le code,
+  jamais de `doctrine:schema:update` en production ;
 - variables d'environnement à jour ;
 - volumes documents et JWT présents ;
 - URL frontend/API/docs cohérentes ;
@@ -75,8 +74,8 @@ Les commandes Symfony se lancent dans le conteneur `gmao-prod-apache`, **toujour
 avec `-u www-data`** (Apache tourne sous cet utilisateur) :
 
 ```bash
-docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:update --dump-sql
-docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:update --force
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:status
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:migrate
 docker exec -u www-data gmao-prod-apache php bin/console cache:clear --env=prod
 ```
 
@@ -91,3 +90,61 @@ Réparation si le cache a été créé en root :
 docker exec gmao-prod-apache chown -R www-data:www-data /var/www/var
 docker exec -u www-data gmao-prod-apache sh -c 'rm -rf /var/www/var/cache/prod && php bin/console cache:warmup --env=prod'
 ```
+
+## Migrations de base de données
+
+Le schéma est géré par des migrations Doctrine versionnées (`api/migrations/`).
+La migration `Version20261217100000` est la **baseline** : le schéma de la 1.5.2.
+Ne modifiez jamais une migration déjà livrée, ajoutez-en une nouvelle.
+
+### Créer une migration (développement)
+
+Après avoir modifié une entité, dans le conteneur `apache` (base de dev à jour) :
+
+```bash
+php bin/console doctrine:migrations:diff
+php bin/console doctrine:migrations:migrate
+php bin/console doctrine:schema:validate --skip-sync
+```
+
+Relisez le SQL généré, il doit contenir uniquement ce que vous attendez (pas de
+`DROP` involontaire). Pour un changement destructif, procédez en plusieurs
+releases : ajouter (expand), migrer les données, puis supprimer (contract).
+Les DDL MariaDB ne sont pas transactionnels : une migration interrompue peut
+laisser la base à moitié modifiée, d'où la sauvegarde obligatoire.
+
+### Appliquer en préproduction / production
+
+1. **Sauvegarde** de la base, vérifiée (taille non nulle). La sauvegarde
+   automatique est désactivée en production : faites-la à la main.
+2. Déployer le code (merge sur `pre-prod`, ou tag en production).
+3. Lancer la migration, toujours en `www-data` :
+
+```bash
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:status
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:migrate --dry-run
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:migrations:migrate
+docker exec -u www-data gmao-prod-apache php bin/console doctrine:schema:validate --skip-sync
+```
+
+`--skip-sync` : sur MariaDB 11.8, la partie « synchronisation » de
+`doctrine:schema:validate` signale à tort des différences (`CHANGE col col` au type
+identique, collation `uca1400`), y compris juste après un `schema:update`. Ne vous
+fiez pas à ce rapport ; la CI compare les définitions réelles des tables.
+
+Le code est déployé avant la migration : prévoir qu'une migration soit
+**rétrocompatible** (ancien code + nouveau schéma) ou la lancer immédiatement
+après le déploiement.
+
+### Première utilisation sur une base existante
+
+La baseline ne modifie jamais une base qui a déjà le schéma : si les 17 tables
+existent, elle est ignorée (`baseline skipped`) et simplement enregistrée comme
+exécutée. Si seules certaines tables existent, elle s'arrête avec une erreur
+(base partiellement initialisée) : ne forcez rien, vérifiez le schéma à la main.
+
+### Retour arrière
+
+Les migrations ne sont pas réversibles par défaut (la baseline ne l'est jamais).
+Le retour arrière réaliste est la **restauration de la sauvegarde** faite avant la
+migration, avec le code de la version précédente.
