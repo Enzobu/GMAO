@@ -93,7 +93,9 @@ export function CustomSelect({
   return (
     <div className={cn("grid min-w-0 gap-1.5 text-sm font-medium", wrapperClassName)}>
       {label && <span id={labelId}><LabelText label={label} required={required} /></span>}
-      <PopoverPrimitive.Root open={open} onOpenChange={changeOpen}>
+      {/* modal: the menu is portaled outside any parent Dialog, whose scroll lock
+          would otherwise block touch/wheel scrolling of the options list. */}
+      <PopoverPrimitive.Root open={open} onOpenChange={changeOpen} modal>
         <PopoverPrimitive.Trigger asChild>
           <Button
             id={id ?? triggerId}
