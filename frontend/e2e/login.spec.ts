@@ -26,3 +26,15 @@ test.describe("Login", () => {
     await expect(page.getByText("Admin DEMO")).toBeVisible()
   })
 })
+
+test.describe("Page shell", () => {
+  // Browser auto-translation breaks React (removeChild errors) and rewrites labels
+  // ("Focus" became "Se concentrer"): the page must say it is French and not translatable.
+  test("declares a French, non translatable document", async ({ page }) => {
+    await page.goto("/login")
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr")
+    await expect(page.locator("html")).toHaveAttribute("translate", "no")
+    await expect(page.locator('meta[name="google"]')).toHaveAttribute("content", "notranslate")
+  })
+})
