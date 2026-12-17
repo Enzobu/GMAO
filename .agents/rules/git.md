@@ -16,6 +16,7 @@
   - `refactor/`
   - `docs/`
   - `ci/`
+  - `test/`
   - `chore/`
 
 Examples:
@@ -56,7 +57,7 @@ Examples:
 - Do not commit dependency lockfile changes unless dependencies were intentionally updated.
 
 ## Pull requests
-- PR titles should follow Conventional Commits.
+- PR titles should follow Conventional Commits and be in English; PR descriptions are written in French.
 - PR descriptions should include:
   - What changed
   - Why it changed

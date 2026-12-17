@@ -1,5 +1,7 @@
 # SonarQube rules
 
+The SonarQube job is currently disabled in `.github/workflows/build.yml` (the server is offline) and its steps are commented out. Do not re-enable it, remove it or rewrite it without being asked; `sonar-project.properties` stays as is.
+
 ## General
 
 - Preserve the existing SonarQube configuration unless explicitly requested.
