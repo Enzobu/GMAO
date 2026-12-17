@@ -70,3 +70,17 @@ Le pre-commit du dépôt lance :
 
 Les conteneurs Docker doivent être démarrés pour que le hook puisse exécuter les
 commandes API.
+
+## Collections d'API (Bruno et Postman)
+
+Les scénarios de la ressource `maintenance_plans` existent dans les deux
+outils, avec la même matrice (création, doublon, validation, 401, lecture,
+mise à jour, suppression logique) :
+
+- Bruno : `api/bruno/gmao/` (environnement `local`) ;
+- Postman : `api/postman/gmao.postman_collection.json` et
+  `api/postman/gmao_local.postman_environment.json`.
+
+Prérequis : API lancée (`make up`), base alimentée par `make mep`. Dans
+l'environnement Postman, renseignez `loginPassword` (mot de passe des fixtures).
+Le login récupère le token automatiquement ; ne commitez jamais de token.
