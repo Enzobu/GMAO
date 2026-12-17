@@ -1,11 +1,11 @@
 info:
-  name: "POST /inspection_centers — rejected (known issue: 500, expected 422) missing address"
+  name: "POST /part_types — 422 missing name"
   type: http
   seq: 8
 
 http:
   method: POST
-  url: "{{baseUrl}}/inspection_centers"
+  url: "{{baseUrl}}/part_types"
   headers:
     - name: Content-Type
       value: application/json
@@ -14,9 +14,7 @@ http:
   body:
     type: json
     data: |-
-      {
-        "name": "no address {{qaRun}}"
-      }
+      {}
   auth:
     type: bearer
     token: "{{adminAccessToken}}"
@@ -25,7 +23,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

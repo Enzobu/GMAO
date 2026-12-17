@@ -54,10 +54,12 @@ class VehicleInsurance
     #[ORM\ManyToOne(inversedBy: 'vehicleInsurances')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['vehicle_insurance:read', 'vehicle_insurance:write'])]
+    #[Assert\NotNull(message: 'Le véhicule est obligatoire.')]
     private ?Vehicle $vehicle = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['vehicle_insurance:read', 'vehicle_insurance:write', 'vehicle:read'])]
+    #[Assert\NotBlank(message: 'L’assureur est obligatoire.')]
     private string $providerName;
 
     #[ORM\Column(length: 255, nullable: true)]

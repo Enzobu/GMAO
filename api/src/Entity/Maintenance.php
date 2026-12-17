@@ -57,11 +57,13 @@ class Maintenance
     #[ORM\ManyToOne(inversedBy: 'maintenances')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['maintenance:read', 'maintenance:write'])]
+    #[Assert\NotNull(message: 'Le véhicule est obligatoire.')]
     private ?Vehicle $vehicle = null;
 
     #[ORM\ManyToOne(inversedBy: 'maintenances')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
+    #[Assert\NotNull(message: 'Le type d’entretien est obligatoire.')]
     private ?MaintenanceType $maintenanceType = null;
 
     #[ORM\Column(nullable: true)]
@@ -90,7 +92,7 @@ class Maintenance
 
     #[ORM\Column(options: ['default' => false])]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
-    private ?bool $isExternal = null;
+    private ?bool $isExternal = false;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]

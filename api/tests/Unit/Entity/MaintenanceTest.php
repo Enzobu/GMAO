@@ -101,7 +101,7 @@ final class MaintenanceTest extends TestCase
         $violations = Validation::createValidatorBuilder()
             ->enableAttributeMapping()
             ->getValidator()
-            ->validate((new Maintenance())
+            ->validate($this->validMaintenance()
                 ->setStartedAt(new \DateTimeImmutable('1799-12-31 23:59:59'))
                 ->setFinishedAt(new \DateTimeImmutable('2101-01-01'))
                 ->setPlannedAt(new \DateTimeImmutable('1799-12-31'))
@@ -116,9 +116,29 @@ final class MaintenanceTest extends TestCase
         $violations = Validation::createValidatorBuilder()
             ->enableAttributeMapping()
             ->getValidator()
-            ->validate((new Maintenance())->setMileage(-1)->setNextDueMileage(-1));
+            ->validate($this->validMaintenance()->setMileage(-1)->setNextDueMileage(-1));
 
         self::assertCount(2, $violations);
         self::assertSame(['mileage', 'nextDueMileage'], array_map(static fn ($violation): string => $violation->getPropertyPath(), iterator_to_array($violations)));
+    }
+
+    public function testVehicleAndTypeAreRequiredAndExternalDefaultsToFalse(): void
+    {
+        $maintenance = new Maintenance();
+        $violations = Validation::createValidatorBuilder()
+            ->enableAttributeMapping()
+            ->getValidator()
+            ->validate($maintenance);
+
+        self::assertEqualsCanonicalizing(
+            ['vehicle', 'maintenanceType'],
+            array_map(static fn ($violation): string => $violation->getPropertyPath(), iterator_to_array($violations)),
+        );
+        self::assertFalse($maintenance->isExternal());
+    }
+
+    private function validMaintenance(): Maintenance
+    {
+        return (new Maintenance())->setVehicle(new Vehicle())->setMaintenanceType(new MaintenanceType());
     }
 }

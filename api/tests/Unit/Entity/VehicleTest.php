@@ -14,8 +14,8 @@ use App\Enum\VehicleFuelTypeEnum;
 use App\Enum\VehicleStatusEnum;
 use App\Enum\VehicleTransmissionTypeEnum;
 use App\Enum\VehicleTypeEnum;
+use App\Tests\Unit\Support\UnitValidator;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Validator\Validation;
 
 final class VehicleTest extends TestCase
 {
@@ -174,10 +174,8 @@ final class VehicleTest extends TestCase
 
     public function testVinCannotExceedSeventeenCharacters(): void
     {
-        $violations = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator()
-            ->validate((new Vehicle())->setVin('123456789012345678'));
+        $violations = UnitValidator::create()
+            ->validate($this->validVehicle()->setVin('123456789012345678'));
 
         self::assertCount(1, $violations);
         self::assertSame('vin', $violations[0]->getPropertyPath());
@@ -194,15 +192,13 @@ final class VehicleTest extends TestCase
 
     public function testRegistrationIsFormattedAndValidated(): void
     {
-        $validator = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator();
+        $validator = UnitValidator::create();
 
-        $vehicle = (new Vehicle())->setRegistration('ab123cd');
+        $vehicle = $this->validVehicle()->setRegistration('ab123cd');
         self::assertSame('AB-123-CD', $vehicle->getRegistration());
         self::assertCount(0, $validator->validate($vehicle, null, ['Default']));
 
-        $violations = $validator->validate((new Vehicle())->setRegistration('A1-123-CD'));
+        $violations = $validator->validate($this->validVehicle()->setRegistration('A1-123-CD'));
 
         self::assertCount(1, $violations);
         self::assertSame('registration', $violations[0]->getPropertyPath());
@@ -211,12 +207,10 @@ final class VehicleTest extends TestCase
 
     public function testYearMustStayInAllowedRange(): void
     {
-        $validator = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator();
+        $validator = UnitValidator::create();
 
-        $tooOldViolations = $validator->validate((new Vehicle())->setYear(1799));
-        $tooRecentViolations = $validator->validate((new Vehicle())->setYear(2101));
+        $tooOldViolations = $validator->validate($this->validVehicle()->setYear(1799));
+        $tooRecentViolations = $validator->validate($this->validVehicle()->setYear(2101));
 
         self::assertCount(1, $tooOldViolations);
         self::assertSame('year', $tooOldViolations[0]->getPropertyPath());
@@ -227,10 +221,8 @@ final class VehicleTest extends TestCase
 
     public function testPurchaseDateMustStayInAllowedRange(): void
     {
-        $violations = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator()
-            ->validate((new Vehicle())->setPurchaseDate(new \DateTimeImmutable('1799-12-31')));
+        $violations = UnitValidator::create()
+            ->validate($this->validVehicle()->setPurchaseDate(new \DateTimeImmutable('1799-12-31')));
 
         self::assertCount(1, $violations);
         self::assertSame('purchaseDate', $violations[0]->getPropertyPath());
@@ -239,10 +231,8 @@ final class VehicleTest extends TestCase
 
     public function testLastMileageCannotBeNegative(): void
     {
-        $violations = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator()
-            ->validate((new Vehicle())->setLastMileage(-1));
+        $violations = UnitValidator::create()
+            ->validate($this->validVehicle()->setLastMileage(-1));
 
         self::assertCount(1, $violations);
         self::assertSame('lastMileage', $violations[0]->getPropertyPath());
@@ -251,13 +241,28 @@ final class VehicleTest extends TestCase
 
     public function testPurchasePriceCannotBeNegative(): void
     {
-        $violations = Validation::createValidatorBuilder()
-            ->enableAttributeMapping()
-            ->getValidator()
-            ->validate((new Vehicle())->setPurchasePrice('-1'));
+        $violations = UnitValidator::create()
+            ->validate($this->validVehicle()->setPurchasePrice('-1'));
 
         self::assertCount(1, $violations);
         self::assertSame('purchasePrice', $violations[0]->getPropertyPath());
         self::assertSame('Le prix d’achat ne peut pas être négatif.', $violations[0]->getMessage());
+    }
+
+    private function validVehicle(): Vehicle
+    {
+        return (new Vehicle())
+            ->setName('Camion A')
+            ->setRegistration('AB-123-CD')
+            ->setBrand('Renault')
+            ->setModel('Master')
+            ->setUser(new User());
+    }
+
+    public function testRequiredFieldsAreValidated(): void
+    {
+        $violations = UnitValidator::create()->validate(new Vehicle());
+
+        self::assertEqualsCanonicalizing(['name', 'registration', 'brand', 'model'], array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($violations)));
     }
 }

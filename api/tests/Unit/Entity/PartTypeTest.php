@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Part;
 use App\Entity\PartType;
+use App\Tests\Unit\Support\UnitValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -67,5 +68,12 @@ final class PartTypeTest extends TestCase
 
         self::assertFalse($type->getParts()->contains($part));
         self::assertNull($part->getPartType());
+    }
+
+    public function testRequiredFieldsAreValidated(): void
+    {
+        $violations = UnitValidator::create()->validate(new PartType());
+
+        self::assertEqualsCanonicalizing(['name'], array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($violations)));
     }
 }

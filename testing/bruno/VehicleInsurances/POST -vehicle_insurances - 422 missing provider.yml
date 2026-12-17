@@ -1,11 +1,11 @@
 info:
-  name: "POST /maintenance_types — rejected (known issue: 500, expected 422) missing name"
+  name: "POST /vehicle_insurances — 422 missing provider"
   type: http
-  seq: 8
+  seq: 9
 
 http:
   method: POST
-  url: "{{baseUrl}}/maintenance_types"
+  url: "{{baseUrl}}/vehicle_insurances"
   headers:
     - name: Content-Type
       value: application/json
@@ -14,7 +14,10 @@ http:
   body:
     type: json
     data: |-
-      {}
+      {
+        "vehicle": "/api/vehicles/{{qaVehicleId}}",
+        "paymentFrequency": "yearly"
+      }
   auth:
     type: bearer
     token: "{{adminAccessToken}}"
@@ -23,7 +26,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

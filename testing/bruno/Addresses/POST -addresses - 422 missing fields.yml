@@ -1,5 +1,5 @@
 info:
-  name: "POST /addresses — rejected (known issue: 500, expected 422) missing fields"
+  name: "POST /addresses — 422 missing fields"
   type: http
   seq: 6
 
@@ -25,7 +25,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

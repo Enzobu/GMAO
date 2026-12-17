@@ -1,7 +1,7 @@
 info:
-  name: "POST /users — rejected (known issue: 500, expected 422) invalid email"
+  name: "POST /users — 422 duplicate email"
   type: http
-  seq: 9
+  seq: 8
 
 http:
   method: POST
@@ -15,9 +15,9 @@ http:
     type: json
     data: |-
       {
-        "email": "not-an-email",
-        "firstname": "x",
-        "lastname": "y",
+        "email": "qa.{{qaRun}}@example.test",
+        "firstname": "dup",
+        "lastname": "dup",
         "password": "{{qaPassword}}"
       }
   auth:
@@ -28,7 +28,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true
