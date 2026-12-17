@@ -1,6 +1,6 @@
 # Tests d'API (Bruno et Postman) et E2E du front
 
-Deux collections équivalentes qui couvrent **toute l'API** (315 requêtes, 581 assertions
+Deux collections équivalentes qui couvrent **toute l'API** (325 requêtes, 604 assertions
 chacune), un environnement chacun (`gmao_local`) :
 
 ```text
@@ -34,6 +34,7 @@ avec le cas nominal et, selon la route, la validation (400/422), 401 (sans token
 | `vehicleId` / `maintenanceTypeId` | véhicule et type utilisés par le dossier `MaintenancePlans` (1 par défaut) |
 | `adminAccessToken` / `userAccessToken` | remplis par les requêtes de login, jamais écrits dans un fichier |
 | `qaRun`, `qaPlate*`, `qaPassword` | générés à chaque exécution par la première requête de `Auth` |
+| `qaRefresh*` | refresh tokens des scénarios de session (dossier `Auth`), en mémoire uniquement |
 | `qa*Id`, `qa*PublicId` | identifiants des ressources créées par les scénarios |
 
 Les tokens et les identifiants restent **en mémoire** pendant l'exécution (`bru.setVar`
@@ -86,7 +87,7 @@ newman run gmao.postman_collection.json -e gmao_local.postman_environment.json \
 
 | Dossier | Scénarios | Contenu |
 |---|---:|---|
-| Auth | 7 | login 200/401, `/me` (admin, user, sans token) |
+| Auth | 17 | login 200/401, `/me` (admin, user, sans token), refresh token (rotation, rejeu 401 qui coupe la session, inconnu 401, corps absent 422), déconnexion 204 puis refresh 401 |
 | Users | 19 | CRUD admin, 403/401, doublon, suppression logique |
 | Addresses | 12 | CRUD sans suppression, 403/401, validation |
 | Vehicles | 25 | CRUD, propriétaire/admin, plaque invalide, doublon, suppression logique |
@@ -131,8 +132,8 @@ réinitialisée avant chaque outil, puis rejouée sans réinitialisation :
 
 | Outil | Requêtes | Tests | Échecs |
 |---|---:|---:|---:|
-| Bruno CLI 4.4.0 | 315 | 581 | 0 |
-| Newman 6.2.3 | 315 | 581 | 0 |
+| Bruno CLI 4.4.0 | 325 | 604 | 0 |
+| Newman 6.2.3 | 325 | 604 | 0 |
 
 Non exécutées : les suites contre l'API **MariaDB** de `make up` (pas de démon Docker dans
 l'environnement où ces collections ont été écrites) et en CI.
@@ -145,6 +146,7 @@ la base avec les fixtures. Parcours couverts :
 | Spec | Parcours |
 |---|---|
 | `login.spec.ts` | redirection d'un visiteur anonyme, identifiants invalides, connexion admin |
+| `session.spec.ts` | session qui survit à l'expiration du JWT (refresh), retour à la connexion si le refresh token est révoqué, déconnexion qui révoque le jeton côté serveur |
 | `vehicles.spec.ts` | création d'un véhicule, immatriculation en double (l'API doit répondre `422`) |
 | `vehicle-detail.spec.ts` | création d'un plan d'entretien, envoi d'un document |
 | `pwa.spec.ts` | manifeste valide et icônes accessibles, service worker qui ne met en cache que l'application (jamais l'API) |
@@ -166,7 +168,8 @@ Les tests PWA ne tournent que sur le front buildé (`npm run build && npm run pr
 `E2E_PWA=1` : le serveur de dev n'expose ni manifeste ni service worker.
 
 Variables : `E2E_ADMIN_PASSWORD` (obligatoire, jamais dans le dépôt), `E2E_ADMIN_EMAIL`
-(`admin@example.com` par défaut), `E2E_BASE_URL` (`http://127.0.0.1:5173` par défaut).
+(`admin@example.com` par défaut), `E2E_BASE_URL` (`http://127.0.0.1:5173` par défaut),
+`E2E_API_URL` (`http://127.0.0.1:8000/api` par défaut, utilisé par `session.spec.ts`).
 En cas d'échec, captures d'écran et traces sont dans `frontend/test-results/`.
 
 En CI, les E2E tournent à la suite des collections d'API, sur le front buildé. Ils ne

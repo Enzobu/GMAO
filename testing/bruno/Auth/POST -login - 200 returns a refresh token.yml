@@ -1,0 +1,39 @@
+info:
+  name: "POST /login — 200 returns a refresh token"
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{baseUrl}}/login"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{adminEmail}}",
+        "password": "{{adminPassword}}"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("has token", function () { expect(g(res.getBody(), "token")).to.not.equal(undefined); });
+        test("refresh_token is string", function () { expect(typeof g(res.getBody(), "refresh_token")).to.equal("string"); });
+        test("refresh_token matches ^[0-9a-f]{64}$", function () { expect(String(g(res.getBody(), "refresh_token"))).to.match(new RegExp("^[0-9a-f]{64}$")); });
+        bru.setVar("qaRefreshFirst", g(res.getBody(), "refresh_token"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
