@@ -1,61 +1,79 @@
-name: gmao
+name: ${DOCKER_PROJECT_NAME:-gmao}
 
+# Local development stack. Mirrors docker-compose.prod.yml (same variables,
+# same service names) but mounts the sources and uses the dev Dockerfile.
+# The frontend and the docs run on the host with `npm run dev`.
 services:
-  ###> doctrine/doctrine-bundle ###
-  database:
-    image: mariadb:11.8.5-ubi9
-    container_name: gmao-database
-    environment:
-      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD:-root_password}
-      - MARIADB_USER=${MARIADB_USER}
-      - MARIADB_PASSWORD=${MARIADB_PASSWORD}
-      - MARIADB_DATABASE=${MARIADB_DATABASE}
-    volumes:
-      - database_data:/bitnami/mariadb
-    networks:
-      - gmao_network
-    expose:
-      - "3306"
-    restart: unless-stopped
-  ###< doctrine/doctrine-bundle ###
+    ###> doctrine/doctrine-bundle ###
+    database:
+        image: mariadb:11.8.5-ubi9
+        container_name: ${DOCKER_PROJECT_NAME:-gmao}-database
+        environment:
+            - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+            - MARIADB_USER=${MARIADB_USER}
+            - MARIADB_PASSWORD=${MARIADB_PASSWORD}
+            - MARIADB_DATABASE=${MARIADB_DATABASE}
+        volumes:
+            - database_data:/var/lib/mysql
+        networks:
+            - project_network
+        expose:
+            - 3306
+        restart: unless-stopped
+    ###< doctrine/doctrine-bundle ###
 
-  phpmyadmin:
-    image: phpmyadmin:5.2.3
-    container_name: gmao-phpmyadmin
-    ports:
-      - "8080:80"
-    environment:
-      - PMA_ARBITRARY=1
-      - PMA_HOST=database
-      - PMA_USER=${MARIADB_USER}
-      - PMA_PASSWORD=${MARIADB_PASSWORD}
-    depends_on:
-      - database
-    networks:
-      - gmao_network
-    restart: unless-stopped
+    phpmyadmin:
+        image: phpmyadmin:5.2.3
+        container_name: ${DOCKER_PROJECT_NAME:-gmao}-phpmyadmin
+        ports:
+            - ${PHPMYADMIN_PORT:-8080}:80
+        environment:
+            - PMA_ARBITRARY=1
+            - PMA_HOST=database
+            - PMA_USER=${MARIADB_USER}
+            - PMA_PASSWORD=${MARIADB_PASSWORD}
+        depends_on:
+            - database
+        networks:
+            - project_network
+        restart: unless-stopped
 
-  apache:
-    build:
-      context: ./api
-    container_name: gmao-apache
-    volumes:
-      - ./api:/var/www/
-      - ./api/docker/apache/apache.conf:/etc/apache2/sites-enabled/000-default.conf
-      - ./api/docker/apache/php.ini:/usr/local/etc/php/conf.d/php.custom.ini
-      - ./api/docker/apache/.htaccess:/var/www/public/.htaccess
-    ports:
-      - "8000:80"
-    depends_on:
-      - database
-    networks:
-      - gmao_network
-    restart: unless-stopped
+    apache:
+        build:
+            context: ./api
+        container_name: ${DOCKER_PROJECT_NAME:-gmao}-apache
+        ports:
+            - ${APACHE_PORT:-8000}:80
+        depends_on:
+            - database
+        volumes:
+            - ./api:/var/www/
+            - ./api/docker/apache/apache.conf:/etc/apache2/sites-enabled/000-default.conf
+            - ./api/docker/apache/php.ini:/usr/local/etc/php/conf.d/php.custom.ini
+            - ./api/docker/apache/.htaccess:/var/www/public/.htaccess
+        environment:
+            APP_ENV: ${APP_ENV:-dev}
+            APP_SECRET: ${APP_SECRET}
+            DATABASE_URL: ${DATABASE_URL}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+            MAILER_DSN: ${MAILER_DSN}
+            MAILER_SENDER: ${MAILER_SENDER}
+            MAILER_FROM_DISPLAY_NAME: ${MAILER_FROM_DISPLAY_NAME}
+            DOCUMENT_DIRECTORY: ${DOCUMENT_DIRECTORY}
+            JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+            JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+            JWT_PASSPHRASE: ${JWT_PASSPHRASE}
+            CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN}
+            FRONTEND_URL: ${FRONTEND_URL}
+        networks:
+            - project_network
+        restart: unless-stopped
 
 networks:
-  gmao_network:
-    driver: bridge
+    project_network:
+        name: ${DOCKER_PROJECT_NAME:-gmao}-network
+        driver: bridge
 
 volumes:
-  database_data:
-    driver: local
+    database_data:
+        driver: local
