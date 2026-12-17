@@ -2,41 +2,32 @@ name: Build
 
 on:
   push:
+    # Branch pushes only on the long-lived branches: work branches are covered by
+    # their pull request, so a PR no longer runs the whole workflow twice.
     branches:
-      - '**'
+      - dev
+      - pre-prod
+      - main
     tags:
       - '*.*.*'
   pull_request:
 
+# A new push to a pull request cancels the run in progress. Never cancel pushes
+# on long-lived branches or tags: they may end in a deployment.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  docker-build:
-    name: Build Docker images
+  frontend:
+    name: Lint and test frontend
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          fetch-depth: 0
 
-      - name: Create CI env file
-        run: |
-          cat > .env << EOF
-          DOCKER_PROJECT_NAME=gmao-ci
-          APP_ENV=test
-          APP_SECRET=test-secret
-          DATABASE_URL=mysql://gmao:gmao@database:3306/gmao_test?serverVersion=8.0
-          MARIADB_DATABASE=gmao_test
-          MARIADB_USER=gmao
-          MARIADB_PASSWORD=gmao
-          MARIADB_ROOT_PASSWORD=root
-          APACHE_PORT=8080
-          FRONTEND_PORT=3000
-          TRUSTED_PROXIES=127.0.0.1
-          VITE_API_URL=http://localhost:8080
-          EOF
-
-      - name: Setup Node.js for frontend lint
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,13 +41,55 @@ jobs:
           npm run lint
           npm test
 
-      - name: Build Docker images
-        run: docker compose -f docker-compose.prod.yml build
+  # Checks that the production images still build. Independent from the tests,
+  # so both jobs run in parallel; layers are cached between runs.
+  docker-build:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          file: ./api/Dockerfile.prod
+          push: false
+          cache-from: type=gha,scope=prod-api
+          cache-to: type=gha,scope=prod-api,mode=max
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile.prod
+          build-args: |
+            VITE_API_URL=http://localhost:8080
+          push: false
+          cache-from: type=gha,scope=prod-frontend
+          cache-to: type=gha,scope=prod-frontend,mode=max
+
+      - name: Build documentation image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docs
+          file: ./docs/Dockerfile.prod
+          push: false
+          cache-from: type=gha,scope=prod-docs
+          cache-to: type=gha,scope=prod-docs,mode=max
 
   tests:
     name: Run tests
     runs-on: ubuntu-latest
-    needs: docker-build
+
+    env:
+      DOCKER_PROJECT_NAME: gmao-ci
+      COMPOSE: docker compose -f docker-compose.yml --env-file .env.local
 
     steps:
       - name: Checkout
@@ -64,7 +97,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Create CI env file
+      # Throwaway keypair for this run only: nothing is stored in the repository
+      # or in the repository variables.
+      - name: Generate JWT keypair
+        run: |
+          mkdir -p api/config/jwt
+          JWT_PASSPHRASE=$(openssl rand -hex 16)
+          echo "::add-mask::$JWT_PASSPHRASE"
+          echo "JWT_PASSPHRASE=$JWT_PASSPHRASE" >> "$GITHUB_ENV"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -aes256 -pass "pass:$JWT_PASSPHRASE" -out api/config/jwt/private.pem
+          openssl pkey -in api/config/jwt/private.pem -passin "pass:$JWT_PASSPHRASE" -pubout -out api/config/jwt/public.pem
+
+      - name: Create CI env files
         run: |
           cat > .env.local << EOF
           DOCKER_PROJECT_NAME=gmao-ci
@@ -81,55 +125,43 @@ jobs:
           FRONT_PROD_PORT=8200
           TRUSTED_PROXIES=127.0.0.1
           VITE_API_URL=http://localhost:8000
-          MAILER_DSN=${{ vars.MAILER_DSN_CI }}
+          MAILER_DSN=null://null
           MAILER_SENDER=no-reply@enzo-palermo.com
           MAILER_FROM_DISPLAY_NAME="Enzo Palermo"
-          DOCUMENT_DIRECTORY=${{ vars.DOCUMENT_DIRECTORY_CI }}
-          JWT_SECRET_KEY=${{ vars.JWT_SECRET_KEY_CI }}
-          JWT_PUBLIC_KEY=${{ vars.JWT_PUBLIC_KEY_CI }}
-          JWT_PASSPHRASE=${{ vars.JWT_PASSPHRASE_CI }}
+          DOCUMENT_DIRECTORY=var/storage/documents
+          JWT_SECRET_KEY=/var/www/config/jwt/private.pem
+          JWT_PUBLIC_KEY=/var/www/config/jwt/public.pem
+          JWT_PASSPHRASE=$JWT_PASSPHRASE
           CORS_ALLOW_ORIGIN=http://localhost:8200
           FRONTEND_URL=http://localhost:8200
           EOF
+          cp .env.local api/.env.test.local
 
-      - name: Create project env file
-        run: |
-          cat > ./api/.env.test.local << EOF
-          DOCKER_PROJECT_NAME=gmao-ci
-          APP_ENV=test
-          APP_SECRET=test-secret
-          DATABASE_URL=mysql://gmao:gmao@database:3306/gmao?serverVersion=8.0
-          MARIADB_DATABASE=gmao_test
-          MARIADB_USER=gmao
-          MARIADB_PASSWORD=gmao
-          MARIADB_ROOT_PASSWORD=root
-          APACHE_PORT=8000
-          PHPMYADMIN_PORT=8080
-          FRONTEND_PORT=3000
-          FRONT_PROD_PORT=8200
-          TRUSTED_PROXIES=127.0.0.1
-          VITE_API_URL=http://localhost:8000
-          MAILER_DSN=${{ vars.MAILER_DSN_CI }}
-          MAILER_SENDER=no-reply@enzo-palermo.com
-          MAILER_FROM_DISPLAY_NAME="Enzo Palermo"
-          DOCUMENT_DIRECTORY=${{ vars.DOCUMENT_DIRECTORY_CI }}
-          JWT_SECRET_KEY=${{ vars.JWT_SECRET_KEY_CI }}
-          JWT_PUBLIC_KEY=${{ vars.JWT_PUBLIC_KEY_CI }}
-          JWT_PASSPHRASE=${{ vars.JWT_PASSPHRASE_CI }}
-          CORS_ALLOW_ORIGIN=http://localhost:8200
-          FRONTEND_URL=http://localhost:8200
-          EOF
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker images
-        run: docker compose -f docker-compose.yml --env-file .env.local build
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          tags: gmao-ci-apache
+          load: true
+          cache-from: type=gha,scope=dev-api
+          cache-to: type=gha,scope=dev-api,mode=max
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: api/vendor
+          key: composer-${{ hashFiles('api/composer.lock') }}
 
       - name: Start containers
-        run: docker compose -f docker-compose.yml --env-file .env.local up -d
+        run: $COMPOSE up -d --no-build
 
       - name: Wait for database
         run: |
           for i in {1..30}; do
-            if docker compose -f docker-compose.yml --env-file .env.local exec -T database mysqladmin ping -h localhost -uroot -proot --silent; then
+            if $COMPOSE exec -T database mysqladmin ping -h localhost -uroot -proot --silent; then
               echo "Database is ready"
               exit 0
             fi
@@ -139,28 +171,28 @@ jobs:
           done
 
           echo "Database is not ready"
-          docker compose -f docker-compose.yml --env-file .env.local logs database
+          $COMPOSE logs database
           exit 1
 
       - name: debug
         run: docker compose --env-file .env.local logs
 
       - name: Install API dependencies
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 composer install --no-interaction --prefer-dist --no-progress'
+        run: $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 composer install --no-interaction --prefer-dist --no-progress'
 
       - name: Apply database migrations
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test'
+        run: $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test'
 
       - name: Validate entity mapping
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --skip-sync --env=test'
+        run: $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --skip-sync --env=test'
 
       # doctrine:schema:validate (sync part) reports false positives on MariaDB 11.8
       # (same-type CHANGE statements, uca1400 collation), even right after schema:update.
       # So we compare the real table definitions instead.
       - name: Check migrations build the same schema as schema:update
         run: |
-          APACHE="docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c"
-          DB="docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c"
+          APACHE="$COMPOSE exec -T apache sh -c"
+          DB="$COMPOSE exec -T database sh -c"
           CONSOLE="APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console"
           DUMP='mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test'
 
@@ -182,25 +214,25 @@ jobs:
       - name: Check baseline is skipped on an existing database
         run: |
           # Simulates production: schema already there, migrations history missing.
-          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mariadb -ugmao -pgmao gmao_test -e "DROP TABLE doctrine_migration_versions"'
-          docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test' | tee /tmp/baseline.log
+          $COMPOSE exec -T database sh -c 'mariadb -ugmao -pgmao gmao_test -e "DROP TABLE doctrine_migration_versions"'
+          $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test' | tee /tmp/baseline.log
           grep -q "baseline skipped" /tmp/baseline.log
-          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test' > /tmp/schema-after-skip.sql
+          $COMPOSE exec -T database sh -c 'mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test' > /tmp/schema-after-skip.sql
           diff /tmp/schema-migrations.sql /tmp/schema-after-skip.sql
 
       - name: Run API tests
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover var/coverage/clover.xml'
+        run: $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover var/coverage/clover.xml'
 
       - name: Load fixtures into disposable CI database
         run: |
-          docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c '
+          $COMPOSE exec -T apache sh -c '
             APP_ENV=test LOAD_DATAFIXTURES=all TRUSTED_PROXIES=127.0.0.1 \
               php bin/console doctrine:fixtures:load --no-interaction --env=test
           '
 
       - name: Verify stock fixture data in MariaDB
         run: |
-          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c '
+          $COMPOSE exec -T database sh -c '
             mysql -ugmao -pgmao gmao_test -N -e "
               SELECT IF(
                 (SELECT COUNT(*) FROM part_type) > 0
@@ -212,6 +244,48 @@ jobs:
               );
             " | grep -Fx "Fixture validation OK"
           '
+
+      - name: Prepare API for HTTP requests
+        run: |
+          # PHPUnit ran as root and created the cache; Apache runs as www-data.
+          $COMPOSE exec -T apache sh -c 'mkdir -p var/storage/documents && chown -R www-data:www-data var && chmod -R 775 var'
+          for i in {1..20}; do
+            if curl -s -o /dev/null http://localhost:8000/api; then exit 0; fi
+            sleep 2
+          done
+          $COMPOSE logs apache
+          exit 1
+
+      - name: Setup Node.js for API collections
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Bruno CLI and Newman
+        run: npm install --prefix /tmp/runners @usebruno/cli@4.4.0 newman@6.2.3
+
+      # The fixture accounts share one password committed in the fixtures; read it
+      # from there instead of copying it into the workflow.
+      - name: Run Bruno collection
+        working-directory: testing/bruno
+        run: |
+          ADMIN_PW=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          USER_PW=$(grep -oP 'hashPassword\(\$user, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          echo "::add-mask::$ADMIN_PW"
+          echo "::add-mask::$USER_PW"
+          /tmp/runners/node_modules/.bin/bru run --env gmao_local --env-var adminPassword="$ADMIN_PW" --env-var userPassword="$USER_PW"
+
+      - name: Reload fixtures before Newman
+        run: $COMPOSE exec -T apache sh -c 'APP_ENV=test LOAD_DATAFIXTURES=all TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:fixtures:load --no-interaction --env=test'
+
+      - name: Run Postman collection with Newman
+        working-directory: testing/postman
+        run: |
+          ADMIN_PW=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          USER_PW=$(grep -oP 'hashPassword\(\$user, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          echo "::add-mask::$ADMIN_PW"
+          echo "::add-mask::$USER_PW"
+          /tmp/runners/node_modules/.bin/newman run gmao.postman_collection.json -e gmao_local.postman_environment.json --working-dir . --env-var adminPassword="$ADMIN_PW" --env-var userPassword="$USER_PW"
 
       - name: Fix Clover paths for SonarQube
         run: |
@@ -225,11 +299,11 @@ jobs:
 
       - name: Show Docker logs on failure
         if: failure()
-        run: docker compose -f docker-compose.yml --env-file .env.local logs
+        run: $COMPOSE logs
 
       - name: Stop containers
         if: always()
-        run: docker compose -f docker-compose.yml --env-file .env.local down -v
+        run: $COMPOSE down -v
 
   # SonarQube disabled: the server is currently offline.
   # Uncomment this job and restore the deploy dependencies when available.
@@ -269,10 +343,26 @@ jobs:
 #           echo "" >> $GITHUB_STEP_SUMMARY
 #           echo "[Voir l'analyse SonarQube](${{ vars.SONAR_HOST_URL }}/dashboard?id=Enzobu_GMAO_81882c00-d927-4c30-85f8-a0a5a8983d34&codeScope=overall)" >> $GITHUB_STEP_SUMMARY
 
+  # Single check that gathers the others: deployments depend on it, and it is the
+  # only status a branch protection rule would need to require.
+  ci-required:
+    name: CI required checks
+    runs-on: ubuntu-latest
+    needs: [frontend, docker-build, tests]
+    if: always()
+
+    steps:
+      - name: Check results
+        run: |
+          echo "frontend=${{ needs.frontend.result }} docker-build=${{ needs.docker-build.result }} tests=${{ needs.tests.result }}"
+          test "${{ needs.frontend.result }}" = success
+          test "${{ needs.docker-build.result }}" = success
+          test "${{ needs.tests.result }}" = success
+
   deploy-pre-prod:
     name: Deploy pre-prod
     runs-on: ubuntu-latest
-    needs: tests
+    needs: ci-required
     if: github.ref == 'refs/heads/pre-prod'
 
     steps:
@@ -294,7 +384,7 @@ jobs:
   deploy-prod:
     name: Deploy prod
     runs-on: ubuntu-latest
-    needs: tests
+    needs: ci-required
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
 
     steps:
