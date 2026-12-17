@@ -265,10 +265,12 @@ jobs:
           $COMPOSE logs apache
           exit 1
 
-      - name: Setup Node.js for API collections
+      - name: Setup Node.js for API collections and E2E
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install Bruno CLI and Newman
         run: npm install --prefix /tmp/runners @usebruno/cli@4.4.0 newman@6.2.3
@@ -304,6 +306,57 @@ jobs:
           echo "::add-mask::$ADMIN_PW"
           echo "::add-mask::$USER_PW"
           /tmp/runners/node_modules/.bin/newman run gmao.postman_collection.json -e gmao_local.postman_environment.json --working-dir . --env-var adminPassword="$ADMIN_PW" --env-var userPassword="$USER_PW"
+
+      # E2E tests run against the same stack, after the API collections (the fixture data is still there).
+      # They do not block the pipeline yet: continue-on-error is removed once they
+      # have proved stable over a series of runs.
+      - name: Install frontend dependencies and Playwright browser
+        id: e2e-setup
+        continue-on-error: true
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build and serve the frontend
+        id: e2e-serve
+        if: steps.e2e-setup.outcome == 'success'
+        continue-on-error: true
+        working-directory: frontend
+        run: |
+          VITE_API_URL=http://localhost:8000/api npm run build
+          nohup npx vite preview --host localhost --port 8200 > /tmp/vite-preview.log 2>&1 &
+          for i in {1..20}; do
+            if curl -s -o /dev/null http://localhost:8200/login; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/vite-preview.log
+          exit 1
+
+      - name: Run E2E tests (Playwright)
+        id: e2e
+        if: steps.e2e-serve.outcome == 'success'
+        continue-on-error: true
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:8200
+        run: |
+          export E2E_ADMIN_PASSWORD=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../api/src/DataFixtures/AppFixtures.php)
+          echo "::add-mask::$E2E_ADMIN_PASSWORD"
+          npx playwright test
+
+      - name: Upload Playwright report
+        if: steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+
+      - name: Warn when E2E did not pass
+        if: steps.e2e.outcome != 'success'
+        run: echo "::warning::E2E tests did not pass (setup=${{ steps.e2e-setup.outcome }}, serve=${{ steps.e2e-serve.outcome }}, run=${{ steps.e2e.outcome }}). Not blocking yet."
 
       - name: Show Docker logs on failure
         if: failure()
