@@ -14,6 +14,7 @@ Après un changement frontend, lancez au minimum :
 
 ```bash
 cd frontend
+npm test
 npm run build
 ```
 
@@ -61,8 +62,12 @@ Lancez :
 ```bash
 cd frontend
 npm run lint
+npm test
 npm run build
 ```
+
+Les tests frontend utilisent Vitest et Testing Library. Les fichiers de test
+sont placés à côté du code testé (`*.test.ts` / `*.test.tsx`).
 
 ## Commits
 
