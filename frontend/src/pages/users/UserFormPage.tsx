@@ -8,6 +8,7 @@ import { FormActions } from "@/components/form-actions"
 import { FormPagePlaceholder } from "@/components/loading-placeholders"
 import { ErrorMessage, Field, PageHeader } from "@/components/page-primitives"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { saveErrorMessage } from "@/lib/api-errors"
 import {
   createDocumentFileInput,
   FILE_TOO_LARGE_MESSAGE,
@@ -105,8 +106,8 @@ export default function UserFormPage() {
       }
 
       navigate(`/users/${saved.id}`)
-    } catch {
-      setError(SAVE_ERROR)
+    } catch (error_) {
+      setError(saveErrorMessage(error_, SAVE_ERROR))
     } finally {
       setIsSaving(false)
     }

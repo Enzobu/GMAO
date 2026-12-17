@@ -17,14 +17,20 @@ ENV ?= dev
 
 COMPOSE_DEV  = docker-compose.yml
 COMPOSE_PROD = docker-compose.prod.yml
+COMPOSE_PREPROD = docker-compose.preprod.yml
 
 ENV_FILE_DEV  = .env.local
 ENV_FILE_PROD = .env.prod
+ENV_FILE_PREPROD = .env.preprod
 
 ifeq ($(ENV),prod)
 COMPOSE_FILE = $(COMPOSE_PROD)
 ENV_FILE     = $(ENV_FILE_PROD)
 ENV_EXAMPLE  = .env.prod.example
+else ifeq ($(ENV),preprod)
+COMPOSE_FILE = $(COMPOSE_PREPROD)
+ENV_FILE     = $(ENV_FILE_PREPROD)
+ENV_EXAMPLE  = .env.preprod.example
 else
 COMPOSE_FILE = $(COMPOSE_DEV)
 ENV_FILE     = $(ENV_FILE_DEV)
@@ -67,6 +73,7 @@ help:
 	@echo "Examples:"
 	@echo "  make up                (uses .env.local)"
 	@echo "  make up ENV=prod       (uses .env.prod)"
+	@echo "  make up ENV=preprod    (uses .env.preprod)"
 	@echo "  make logs ENV=prod"
 
 # =====================
@@ -101,8 +108,8 @@ exec:
 # =====================
 
 mep:
-ifeq ($(ENV),prod)
-	@$(MAKE) pull rebuild recreate prune ENV=prod
+ifneq ($(ENV),dev)
+	@$(MAKE) pull rebuild recreate prune ENV=$(ENV)
 else
 	$(DOCKER_COMPOSE) exec apache bash -c "\
 	composer install && \

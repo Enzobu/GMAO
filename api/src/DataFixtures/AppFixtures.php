@@ -119,6 +119,13 @@ class AppFixtures extends Fixture
 
         $user->setPassword($this->passwordHasher->hashPassword($user, "vR2gP5kykK"));
 
+        $override = (string) $this->params->get('fixtures_password');
+
+        if ($override !== '') {
+            $admin->setPassword($this->passwordHasher->hashPassword($admin, $override));
+            $user->setPassword($this->passwordHasher->hashPassword($user, $override));
+        }
+
         $manager->persist($admin);
         $manager->persist($user);
         $manager->flush();

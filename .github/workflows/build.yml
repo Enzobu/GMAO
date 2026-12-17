@@ -196,7 +196,7 @@ jobs:
           DUMP='mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test'
 
           $DB "$DUMP" > /tmp/schema-migrations.sql
-          test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 17
+          test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 18
 
           $APACHE "$CONSOLE doctrine:schema:drop --full-database --force --env=test"
           # Same server version as the real environments (MariaDB platform): the CI

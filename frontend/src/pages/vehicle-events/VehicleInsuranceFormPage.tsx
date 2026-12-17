@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 
+import { saveErrorMessage } from "@/lib/api-errors"
 import {
   closeVehicleInsurance,
   createVehicleInsurance,
@@ -189,10 +190,11 @@ export default function VehicleInsuranceFormPage() {
       }
 
       navigate(`/vehicles/${vehicleId}/insurances/${saved.id}`)
-    } catch {
-      setError(
+    } catch (error_) {
+      setError(saveErrorMessage(
+        error_,
         "Impossible d’enregistrer l’assurance. Vérifiez les champs saisis."
-      )
+      ))
     } finally {
       setIsSaving(false)
     }

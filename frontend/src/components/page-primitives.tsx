@@ -88,11 +88,13 @@ export function Field({
   value,
   onChange,
   required,
+  error,
   ...props
 }: Readonly<{
   label: string
   value: string
   onChange: (value: string) => void
+  error?: string
 } & Omit<ComponentProps<typeof Input>, "value" | "onChange">>) {
   return (
     <label className="grid gap-1.5 text-sm font-medium">
@@ -101,8 +103,14 @@ export function Field({
         value={value}
         required={required}
         onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
         {...props}
       />
+      {error && (
+        <span role="alert" className="text-sm font-normal text-destructive">
+          {error}
+        </span>
+      )}
     </label>
   )
 }

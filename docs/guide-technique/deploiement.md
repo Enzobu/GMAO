@@ -50,6 +50,39 @@ Le job `deploy-pre-prod` est exécuté lorsque la branche `pre-prod` est déploy
 Il appelle l'API Dokploy de l'environnement de pré-production avec les secrets
 GitHub correspondants.
 
+La compose Dokploy de pré-production doit pointer sur **`docker-compose.preprod.yml`**
+et sur la branche `pre-prod`. Ce fichier reprend les services de la production
+(`APP_ENV=prod`, mêmes volumes, mêmes images front et documentation), mais construit
+l'API avec les dépendances de dev (argument de build `COMPOSER_DEV_FLAG` vide), ce
+qui fournit `doctrine:fixtures:load`. La production, elle, garde `--no-dev`.
+
+Variables propres à la pré-production (voir `.env.preprod.example`) :
+
+- `LOAD_DATAFIXTURES` : `none` par défaut ; `all` ou `user_only` seulement pour une
+  exécution manuelle des fixtures ;
+- `FIXTURES_PASSWORD` : mot de passe des comptes de démonstration. **À renseigner**
+  dès que la pré-production est joignable depuis Internet : sans cela, les fixtures
+  utilisent le mot de passe par défaut, lisible dans le dépôt.
+
+### Première mise en route
+
+1. Le dossier de données MariaDB doit appartenir à l'utilisateur `mysql` de l'image
+   (uid affiché par `docker run --rm --entrypoint id mariadb:11.8.5-ubi9 mysql`) :
+   `chown -R <uid>:<uid> /etc/dokploy_volumes/GMAO/database_data`.
+2. Déployer, puis appliquer les migrations (rien ne migre tout seul) :
+   `docker exec -u www-data <projet>-apache php bin/console doctrine:migrations:migrate -n`.
+3. Charger les fixtures **à la demande**. L'application reste en `prod` ; seule cette
+   commande tourne en `dev`, ce qui active le bundle de fixtures :
+
+```bash
+docker exec -u www-data -e APP_ENV=dev -e LOAD_DATAFIXTURES=all <projet>-apache \
+  php bin/console doctrine:fixtures:load --append -n
+```
+
+`--append` évite de purger la base. Sans lui, la commande vide toutes les tables :
+ne l'utilisez jamais sur une base qui contient des données à garder. Ne chargez
+jamais de fixtures en production (le bundle n'y est de toute façon pas installé).
+
 ## Production
 
 Le job `deploy-prod` est exécuté lors d'un push de tag.

@@ -23,6 +23,7 @@ final readonly class PasswordResetService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ParameterBagInterface $parameters,
+        private RefreshTokenManager $refreshTokens,
     ) {}
 
     /** @return array{message:string} */
@@ -66,6 +67,9 @@ final readonly class PasswordResetService
         $resetPasswordHelper->removeResetRequest($token);
         $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
         $this->entityManager->flush();
+
+        // A new password cuts every open session, wherever it was started.
+        $this->refreshTokens->revokeAllForUser($user);
 
         return ['message' => 'Votre mot de passe a été réinitialisé.'];
     }

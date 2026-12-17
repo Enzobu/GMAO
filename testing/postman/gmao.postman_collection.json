@@ -351,6 +351,514 @@
               }
             }
           }
+        },
+        {
+          "name": "POST /login — 200 returns a refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"has token\", function () { pm.expect(g(pm.response.json(), \"token\")).to.not.equal(undefined); });",
+                  "pm.test(\"refresh_token is string\", function () { pm.expect(typeof g(pm.response.json(), \"refresh_token\")).to.equal(\"string\"); });",
+                  "pm.test(\"refresh_token matches ^[0-9a-f]{64}$\", function () { pm.expect(String(g(pm.response.json(), \"refresh_token\"))).to.match(new RegExp(\"^[0-9a-f]{64}$\")); });",
+                  "pm.environment.set(\"qaRefreshFirst\", g(pm.response.json(), \"refresh_token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 200 rotates the refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"token is string\", function () { pm.expect(typeof g(pm.response.json(), \"token\")).to.equal(\"string\"); });",
+                  "pm.test(\"refresh_token is string\", function () { pm.expect(typeof g(pm.response.json(), \"refresh_token\")).to.equal(\"string\"); });",
+                  "pm.test(\"refresh_token matches ^[0-9a-f]{64}$\", function () { pm.expect(String(g(pm.response.json(), \"refresh_token\"))).to.match(new RegExp(\"^[0-9a-f]{64}$\")); });",
+                  "pm.environment.set(\"qaRefreshSecond\", g(pm.response.json(), \"refresh_token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{qaRefreshFirst}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 401 reused refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });",
+                  "pm.test(\"code = 401\", function () { pm.expect(g(pm.response.json(), \"code\")).to.deep.equal(401); });",
+                  "pm.test(\"has no token\", function () { pm.expect(g(pm.response.json(), \"token\")).to.equal(undefined); });",
+                  "pm.test(\"has no refresh_token\", function () { pm.expect(g(pm.response.json(), \"refresh_token\")).to.equal(undefined); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{qaRefreshFirst}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 401 session cut after a replay",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });",
+                  "pm.test(\"has no token\", function () { pm.expect(g(pm.response.json(), \"token\")).to.equal(undefined); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{qaRefreshSecond}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 401 unknown refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });",
+                  "pm.test(\"code = 401\", function () { pm.expect(g(pm.response.json(), \"code\")).to.deep.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"unknown-refresh-token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 422 missing refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /login — 200 second session for logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"refresh_token is string\", function () { pm.expect(typeof g(pm.response.json(), \"refresh_token\")).to.equal(\"string\"); });",
+                  "pm.environment.set(\"qaRefreshLogout\", g(pm.response.json(), \"refresh_token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /logout — 204 revokes the session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });",
+                  "pm.test(\"empty body\", function () { pm.expect(String(pm.response.text() || \"\")).to.equal(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{qaRefreshLogout}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /token/refresh — 401 after logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{qaRefreshLogout}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /logout — 422 missing refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

@@ -7,6 +7,7 @@ import {
   requestProfilePasswordReset,
   updateProfile,
 } from "@/api/profile"
+import { saveErrorMessage } from "@/lib/api-errors"
 import { useAuthStore } from "@/stores/auth-store"
 import { capitalizeFirstLetter } from "@/lib/text-format"
 import type { Profile, UpdateProfilePayload } from "@/types/profile"
@@ -96,8 +97,11 @@ export default function ProfilePage() {
       setProfile(updatedProfile)
       setUser(user)
       setMessage("Profil mis à jour.")
-    } catch {
-      setError("Impossible d’enregistrer les modifications.")
+    } catch (error_) {
+      setError(saveErrorMessage(
+        error_,
+        "Impossible d’enregistrer les modifications.",
+      ))
     } finally {
       setSaving(false)
     }

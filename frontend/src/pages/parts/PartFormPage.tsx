@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { CustomSelect } from "@/components/ui/custom-select"
 import { Textarea } from "@/components/ui/textarea"
+import { saveErrorMessage } from "@/lib/api-errors"
 import type { ConfigurationItem } from "@/types/configuration"
 import type { Part, PartPayload } from "@/types/part"
 import type { Vehicle } from "@/types/vehicle"
@@ -125,8 +126,8 @@ export default function PartFormPage() {
       }
 
       navigate(`/parts/${saved.id}`)
-    } catch {
-      setError(SAVE_ERROR)
+    } catch (error_) {
+      setError(saveErrorMessage(error_, SAVE_ERROR))
     } finally {
       setIsSaving(false)
     }

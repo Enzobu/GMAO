@@ -30,7 +30,10 @@ test.describe("Vehicles", () => {
     await page.getByRole("button", { name: "Enregistrer" }).click()
     expect((await response).status()).toBe(422)
 
-    await expect(page.getByText("Impossible d’enregistrer le véhicule.")).toBeVisible()
+    // The API message is shown under the registration field.
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Cette plaque d’immatriculation existe déjà." }),
+    ).toBeVisible()
     await expect(page).toHaveURL(/\/vehicles\/new$/)
   })
 })
