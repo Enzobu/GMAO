@@ -1,0 +1,36 @@
+info:
+  name: "PATCH /maintenance_plans/{id} — 200 update intervals"
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}{{apiPrefix}}/maintenance_plans/{{planId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "intervalMileage": 15000
+      }
+  auth:
+    type: bearer
+    token: "{{API_Token}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("eq intervalMileage 15000", function () { var b = res.getBody(); expect(b.intervalMileage).to.equal(15000); });
+        test("eq nextDueMileage 55000", function () { var b = res.getBody(); expect(b.nextDueMileage).to.equal(55000); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

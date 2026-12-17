@@ -1,0 +1,29 @@
+info:
+  name: "GET /maintenance_plans — 200 list"
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{apiUrl}}{{apiPrefix}}/maintenance_plans"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{API_Token}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("list", function () { var b = res.getBody(); var items = Array.isArray(b) ? b : (b.member || b["hydra:member"] || []); expect(items).to.be.an("array"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
