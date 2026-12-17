@@ -7,6 +7,9 @@ use App\Entity\ReminderNotification;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
+use App\Entity\MaintenancePlan;
+use App\Enum\MaintenancePlanStatusEnum;
+use App\Repository\MaintenancePlanRepository;
 use App\Repository\MaintenanceRepository;
 use App\Repository\ReminderNotificationRepository;
 use App\Repository\VehicleInspectionRepository;
@@ -19,6 +22,11 @@ final readonly class ReminderService
 {
     private const TYPE_MAINTENANCE = 'maintenance';
     private const TYPE_INSPECTION = 'inspection';
+    // Plans: one target type per kind of reminder so each has its own anti-duplicate key.
+    private const TYPE_PLAN_DATE = 'maintenance_plan';
+    private const TYPE_PLAN_MILEAGE = 'maintenance_plan_mileage';
+    private const TYPE_PLAN_OVERDUE = 'maintenance_plan_overdue';
+    private const LABEL_PLAN_OVERDUE = 'en retard';
     private const LABEL_ONE_WEEK = '1 semaine';
     private const LABEL_TWO_DAYS = '48 heures';
     private const OFFSET_ONE_WEEK = '+7 days';
@@ -27,6 +35,7 @@ final readonly class ReminderService
     public function __construct(
         private MaintenanceRepository $maintenances,
         private VehicleInspectionRepository $inspections,
+        private MaintenancePlanRepository $plans,
         private ReminderNotificationRepository $notifications,
         private EntityManagerInterface $entityManager,
         private MailerInterface $mailer,
@@ -84,7 +93,7 @@ final readonly class ReminderService
             ];
         }
 
-        return $reminders;
+        return [...$reminders, ...$this->planReminders($today)];
     }
 
     /** @return list<array{date:\DateTimeImmutable,label:string}> */
@@ -182,6 +191,156 @@ final readonly class ReminderService
         return $reminders;
     }
 
+    /**
+     * Preventive maintenance plans. A late plan gets one single reminder (overdue),
+     * otherwise the date windows (1 week / 48 h) and the mileage threshold apply.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function planReminders(\DateTimeImmutable $today): array
+    {
+        $day = $today->setTime(0, 0);
+        $reminders = [];
+
+        foreach ($this->plans->findActiveForReminders() as $plan) {
+            $vehicle = $plan->getVehicle();
+
+            if ($vehicle === null || $plan->getId() === null) {
+                continue;
+            }
+
+            // A new realisation moves lastDoneAt: that is what makes a plan notifiable again.
+            $cycle = ($plan->getLastDoneAt() ?? $plan->getCreatedAt())->setTime(0, 0);
+
+            if ($plan->computeStatus($day) === MaintenancePlanStatusEnum::Overdue) {
+                $reminders = [...$reminders, ...$this->planReminder(
+                    $plan,
+                    $vehicle,
+                    self::TYPE_PLAN_OVERDUE,
+                    $cycle,
+                    self::LABEL_PLAN_OVERDUE,
+                    $this->overdueMessage($plan, $vehicle, $day),
+                    'Rappel GMAO - entretien en retard',
+                )];
+
+                continue;
+            }
+
+            $nextDueAt = $plan->getNextDueAt()?->setTime(0, 0);
+
+            foreach ($this->windows($day) as $window) {
+                if ($nextDueAt === null || $nextDueAt != $window['date']) {
+                    continue;
+                }
+
+                $reminders = [...$reminders, ...$this->planReminder(
+                    $plan,
+                    $vehicle,
+                    self::TYPE_PLAN_DATE,
+                    $nextDueAt,
+                    $window['label'],
+                    null,
+                    null,
+                )];
+            }
+
+            $remaining = $this->remainingMileage($plan, $vehicle);
+
+            if ($remaining !== null && $remaining <= MaintenancePlan::DUE_SOON_MILEAGE) {
+                $reminders = [...$reminders, ...$this->planReminder(
+                    $plan,
+                    $vehicle,
+                    self::TYPE_PLAN_MILEAGE,
+                    $cycle,
+                    sprintf('%d km', MaintenancePlan::DUE_SOON_MILEAGE),
+                    sprintf(
+                        'arrive à son échéance kilométrique : il reste %s km avant les %s km prévus (kilométrage actuel : %s km).',
+                        $this->km(max(0, $remaining)),
+                        $this->km((int) $plan->getNextDueMileage()),
+                        $this->km((int) $vehicle->getLastMileage()),
+                    ),
+                    'Rappel GMAO - entretien bientôt dû (kilométrage)',
+                )];
+            }
+        }
+
+        return $reminders;
+    }
+
+    /**
+     * @return list<array<string, mixed>> empty or a single reminder
+     */
+    private function planReminder(
+        MaintenancePlan $plan,
+        Vehicle $vehicle,
+        string $targetType,
+        \DateTimeImmutable $deadline,
+        string $timeToDeadline,
+        ?string $message,
+        ?string $subject,
+    ): array {
+        $planId = (int) $plan->getId();
+
+        if ($this->wasSent($targetType, $planId, $deadline, $timeToDeadline)) {
+            return [];
+        }
+
+        $reminder = $this->reminder(
+            target: [$targetType, $planId],
+            vehicle: $vehicle,
+            type: sprintf("l'entretien préventif « %s »", $plan->getMaintenanceType()?->getName()),
+            deadline: $deadline,
+            timeToDeadline: $timeToDeadline,
+            cta: ['du véhicule', $this->frontendPath(sprintf('/vehicles/%d', $vehicle->getId()))],
+        );
+
+        if ($message !== null) {
+            $reminder['message'] = $message;
+        }
+
+        if ($subject !== null) {
+            $reminder['subject'] = $subject;
+        }
+
+        return [$reminder];
+    }
+
+    /** Kilometres left before the plan is due, null when it cannot be computed. */
+    private function remainingMileage(MaintenancePlan $plan, Vehicle $vehicle): ?int
+    {
+        $due = $plan->getNextDueMileage();
+        $current = $vehicle->getLastMileage();
+
+        return $due === null || $current === null ? null : $due - $current;
+    }
+
+    private function overdueMessage(MaintenancePlan $plan, Vehicle $vehicle, \DateTimeImmutable $day): string
+    {
+        $reasons = [];
+        $nextDueAt = $plan->getNextDueAt();
+
+        if ($nextDueAt !== null && $nextDueAt->setTime(0, 0) < $day) {
+            $reasons[] = sprintf("l'échéance du %s est dépassée", $nextDueAt->format('d-m-Y'));
+        }
+
+        $remaining = $this->remainingMileage($plan, $vehicle);
+
+        if ($remaining !== null && $remaining < 0) {
+            $reasons[] = sprintf(
+                'le kilométrage prévu (%s km) est dépassé (kilométrage actuel : %s km)',
+                $this->km((int) $plan->getNextDueMileage()),
+                $this->km((int) $vehicle->getLastMileage()),
+            );
+        }
+
+        return 'est en retard : '.implode(' et ', $reasons).'.';
+    }
+
+    private function km(int $value): string
+    {
+        return number_format($value, 0, ',', ' ');
+    }
+
     private function wasSent(
         string $type,
         ?int $id,
@@ -246,7 +405,7 @@ final readonly class ReminderService
         return (new TemplatedEmail())
             ->from(new EmailAddress('no-reply@enzo-palermo.com', 'Enzo PALERMO'))
             ->to($recipient)
-            ->subject(sprintf('Rappel GMAO - échéance dans %s', $reminder['timeToDeadline']))
+            ->subject($reminder['subject'] ?? sprintf('Rappel GMAO - échéance dans %s', $reminder['timeToDeadline']))
             ->htmlTemplate('reminder/email.html.twig')
             ->context([
                 'reminder' => $this->publicReminder($reminder),
