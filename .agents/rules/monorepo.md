@@ -1,9 +1,7 @@
 # Monorepo rules
 
-- Respect app and package boundaries.
-- Do not duplicate shared types between apps.
-- Put shared contracts, DTOs, schemas, and types in the existing shared package when appropriate.
-- Do not create circular dependencies between packages.
-- Run commands from the correct workspace.
-- Prefer workspace-level commands when the change affects multiple packages.
-- Mention which app or package is affected by a change.
+- The repository holds independent apps: `api/` (PHP), `frontend/` (TypeScript), `docs/` and `testing/`. There is no shared package.
+- The contract between `api/` and `frontend/` is the HTTP API: keep the frontend types in `frontend/src/types` and the Bruno and Postman collections aligned with it.
+- Respect app boundaries: no imports across apps.
+- Run commands from the right folder (`cd frontend && npm ...`, API commands inside the `apache` container).
+- Mention which app is affected by a change.
