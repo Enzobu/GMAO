@@ -1,4 +1,4 @@
-# Tests d'API (Bruno et Postman)
+# Tests d'API (Bruno et Postman) et E2E du front
 
 Deux collections équivalentes qui couvrent **toute l'API** (315 requêtes, 581 assertions
 chacune), un environnement chacun (`gmao_local`) :
@@ -136,3 +136,35 @@ réinitialisée avant chaque outil, puis rejouée sans réinitialisation :
 
 Non exécutées : les suites contre l'API **MariaDB** de `make up` (pas de démon Docker dans
 l'environnement où ces collections ont été écrites) et en CI.
+
+## Tests E2E du front (Playwright)
+
+Les specs sont dans `frontend/e2e/`. Elles pilotent le vrai front contre la vraie API et
+la base avec les fixtures. Parcours couverts :
+
+| Spec | Parcours |
+|---|---|
+| `login.spec.ts` | redirection d'un visiteur anonyme, identifiants invalides, connexion admin |
+| `vehicles.spec.ts` | création d'un véhicule, immatriculation en double (l'API doit répondre `422`) |
+| `vehicle-detail.spec.ts` | création d'un plan d'entretien, envoi d'un document |
+
+Chaque exécution crée ses propres données (immatriculation aléatoire) : les specs sont
+rejouables sans réinitialiser la base.
+
+Lancement local (API et base avec fixtures démarrées, puis le front) :
+
+```bash
+cd frontend
+npm ci
+npx playwright install chromium     # une seule fois
+npm run dev                         # dans un autre terminal (http://127.0.0.1:5173)
+E2E_ADMIN_PASSWORD="<mot de passe admin>" npm run e2e
+```
+
+Variables : `E2E_ADMIN_PASSWORD` (obligatoire, jamais dans le dépôt), `E2E_ADMIN_EMAIL`
+(`admin@example.com` par défaut), `E2E_BASE_URL` (`http://127.0.0.1:5173` par défaut).
+En cas d'échec, captures d'écran et traces sont dans `frontend/test-results/`.
+
+En CI, les E2E tournent à la suite des collections d'API, sur le front buildé. Ils ne
+bloquent pas encore le déploiement : l'étape est en `continue-on-error` et affiche un
+avertissement si elle échoue. Elle deviendra bloquante après une série de runs stables.
