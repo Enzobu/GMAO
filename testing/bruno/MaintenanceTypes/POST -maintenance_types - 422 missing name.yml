@@ -1,11 +1,11 @@
 info:
-  name: "POST /part_types — rejected (known issue: 500, expected 422) missing name"
+  name: "POST /maintenance_types — 422 missing name"
   type: http
   seq: 8
 
 http:
   method: POST
-  url: "{{baseUrl}}/part_types"
+  url: "{{baseUrl}}/maintenance_types"
   headers:
     - name: Content-Type
       value: application/json
@@ -23,7 +23,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+        test("status is 422", function () { expect(res.status).to.equal(422); });
 
 settings:
   encodeUrl: true

@@ -52,6 +52,7 @@ class InspectionCenter
 
     #[ORM\Column(length: 255, unique: true)]
     #[Groups(['inspection_center:read', 'inspection_center:write', 'vehicle_inspection:read', 'vehicle:read'])]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     private ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -66,6 +67,7 @@ class InspectionCenter
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['inspection_center:read', 'inspection_center:write'])]
+    #[Assert\NotNull(message: 'L’adresse est obligatoire.')]
     private ?Address $address = null;
 
     /**

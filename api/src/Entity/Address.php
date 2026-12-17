@@ -40,6 +40,7 @@ class Address
 
     #[ORM\Column(length: 255)]
     #[Groups(['address:read', 'address:write', 'user:read', 'user:write', 'inspection_center:read', 'inspection_center:write'])]
+    #[Assert\NotBlank(message: 'L’adresse est obligatoire.')]
     private ?string $line1 = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -49,14 +50,17 @@ class Address
     #[ORM\Column(length: 255)]
     #[Assert\Regex(pattern: '/^\d{5}$/', message: 'Le code postal doit contenir 5 chiffres.')]
     #[Groups(['address:read', 'address:write', 'user:read', 'user:write', 'inspection_center:read', 'inspection_center:write'])]
+    #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
     private ?string $postalCode = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['address:read', 'address:write', 'user:read', 'user:write', 'inspection_center:read', 'inspection_center:write'])]
+    #[Assert\NotBlank(message: 'La ville est obligatoire.')]
     private ?string $city = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['address:read', 'address:write', 'user:read', 'user:write', 'inspection_center:read', 'inspection_center:write'])]
+    #[Assert\NotBlank(message: 'Le pays est obligatoire.')]
     private ?string $country = null;
 
     public function getId(): ?int

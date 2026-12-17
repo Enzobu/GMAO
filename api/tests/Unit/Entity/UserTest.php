@@ -6,6 +6,7 @@ use App\Entity\Document;
 use App\Entity\Address;
 use App\Entity\User;
 use App\Entity\Vehicle;
+use App\Tests\Unit\Support\UnitValidator;
 use PHPUnit\Framework\TestCase;
 
 final class UserTest extends TestCase
@@ -88,5 +89,16 @@ final class UserTest extends TestCase
         self::assertFalse($user->isDeleted());
         $user->setIsDeleted(true);
         self::assertTrue($user->isDeleted());
+    }
+
+    public function testRequiredFieldsAndEmailFormatAreValidated(): void
+    {
+        $validator = UnitValidator::create();
+
+        self::assertEqualsCanonicalizing(['email', 'firstname', 'lastname'], array_map(static fn ($v): string => $v->getPropertyPath(), iterator_to_array($validator->validate(new User()))));
+
+        $violations = $validator->validate((new User())->setEmail('not-an-email')->setFirstname('A')->setLastname('B'));
+        self::assertCount(1, $violations);
+        self::assertSame('email', $violations[0]->getPropertyPath());
     }
 }
