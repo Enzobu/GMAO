@@ -1,0 +1,32 @@
+info:
+  name: "GET /maintenance_parts/{id} — 200"
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/maintenance_parts/{{qaMaintenancePartLineId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("quantity = 1", function () { expect(g(res.getBody(), "quantity")).to.deep.equal(1); });
+        test("has part.id", function () { expect(g(res.getBody(), "part.id")).to.not.equal(undefined); });
+        test("has maintenance.id", function () { expect(g(res.getBody(), "maintenance.id")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

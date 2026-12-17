@@ -1,0 +1,45 @@
+info:
+  name: "POST /maintenances — 201 planned (owner)"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenances"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaUserVehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
+        "isExternal": false,
+        "status": "todo",
+        "plannedAt": "2027-03-01T00:00:00+00:00"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("status = \"todo\"", function () { expect(g(res.getBody(), "status")).to.deep.equal("todo"); });
+        test("has vehicle.id", function () { expect(g(res.getBody(), "vehicle.id")).to.not.equal(undefined); });
+        test("has maintenanceType.id", function () { expect(g(res.getBody(), "maintenanceType.id")).to.not.equal(undefined); });
+        test("has no mileage", function () { expect(g(res.getBody(), "mileage")).to.equal(undefined); });
+        bru.setVar("qaMaintenanceId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,37 @@
+info:
+  name: "PATCH /vehicles/{id} — 200 owner updates own vehicle"
+  type: http
+  seq: 15
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/vehicles/{{qaUserVehicleId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "model": "updated"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("model = \"updated\"", function () { expect(g(res.getBody(), "model")).to.deep.equal("updated"); });
+        test("brand = \"qa\"", function () { expect(g(res.getBody(), "brand")).to.deep.equal("qa"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

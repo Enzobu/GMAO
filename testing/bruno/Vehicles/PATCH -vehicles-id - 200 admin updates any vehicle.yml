@@ -1,0 +1,36 @@
+info:
+  name: "PATCH /vehicles/{id} — 200 admin updates any vehicle"
+  type: http
+  seq: 16
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/vehicles/{{qaUserVehicleId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "engine": "qa engine"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("engine = \"qa engine\"", function () { expect(g(res.getBody(), "engine")).to.deep.equal("qa engine"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

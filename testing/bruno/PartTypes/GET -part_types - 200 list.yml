@@ -1,0 +1,33 @@
+info:
+  name: "GET /part_types — 200 list"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/part_types"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("body is array", function () { expect(Array.isArray(g(res.getBody(), ""))).to.equal(true); });
+        test("body has at least 1 item(s)", function () { expect(g(res.getBody(), "").length).to.be.at.least(1); });
+        test("0.id is number", function () { expect(typeof g(res.getBody(), "0.id")).to.equal("number"); });
+        test("has 0.name", function () { expect(g(res.getBody(), "0.name")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

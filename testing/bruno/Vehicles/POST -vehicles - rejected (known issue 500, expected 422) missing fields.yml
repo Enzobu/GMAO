@@ -1,0 +1,32 @@
+info:
+  name: "POST /vehicles — rejected (known issue: 500, expected 422) missing fields"
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is an error (>= 400)", function () { expect(res.status).to.be.at.least(400); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

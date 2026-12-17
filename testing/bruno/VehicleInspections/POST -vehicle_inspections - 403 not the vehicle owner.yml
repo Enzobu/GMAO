@@ -1,0 +1,39 @@
+info:
+  name: "POST /vehicle_inspections — 403 not the vehicle owner"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicle_inspections"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaVehicleId}}",
+        "center": "/api/inspection_centers/{{qaCenterId}}",
+        "inspectionDate": "2026-12-12",
+        "validUntil": "2028-12-12",
+        "mileage": 950000,
+        "result": "pass"
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

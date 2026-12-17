@@ -1,0 +1,38 @@
+info:
+  name: "POST /vehicles/{id}/documents — 401 without token"
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles/{{qaVehicleId}}/documents"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value:
+          - ./fixtures/qa-document.txt
+      - name: name
+        type: text
+        value: "anon"
+      - name: description
+        type: text
+        value: "qa description"
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 401", function () { expect(res.status).to.equal(401); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

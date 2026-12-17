@@ -1,0 +1,33 @@
+info:
+  name: "GET /vehicles/{id} — 200"
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/vehicles/{{qaVehicleId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("has registration", function () { expect(g(res.getBody(), "registration")).to.not.equal(undefined); });
+        test("brand = \"qa\"", function () { expect(g(res.getBody(), "brand")).to.deep.equal("qa"); });
+        test("has vehicleInsurances", function () { expect(g(res.getBody(), "vehicleInsurances")).to.not.equal(undefined); });
+        test("has maintenances", function () { expect(g(res.getBody(), "maintenances")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

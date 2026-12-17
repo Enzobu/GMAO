@@ -1,0 +1,45 @@
+info:
+  name: "GET /me — 200 admin (also generates the test data names)"
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/me"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        var rnd = function (n) { var s = ""; for (var i = 0; i < n; i++) { s += Math.floor(Math.random() * 10); } return s; };
+        var L = function () { return String.fromCharCode(65 + Math.floor(Math.random() * 26)); };
+        var plate = function () { return L() + L() + "-" + rnd(3) + "-" + L() + L(); };
+        bru.setVar("qaRun", Date.now().toString(36));
+        bru.setVar("qaPlateAdmin", plate());
+        bru.setVar("qaPlateUser", plate());
+        bru.setVar("qaPlateTmp", plate());
+        bru.setVar("qaPlateDup", plate());
+        bru.setVar("qaPassword", "Qa!" + Date.now().toString(36) + "-" + rnd(6));
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("has email", function () { expect(g(res.getBody(), "email")).to.not.equal(undefined); });
+        test("roles contains \"ROLE_ADMIN\"", function () { expect(String(g(res.getBody(), "roles"))).to.include("ROLE_ADMIN"); });
+        test("has displayName", function () { expect(g(res.getBody(), "displayName")).to.not.equal(undefined); });
+        test("has initials", function () { expect(g(res.getBody(), "initials")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

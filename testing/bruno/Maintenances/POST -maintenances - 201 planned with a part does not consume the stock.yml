@@ -1,0 +1,48 @@
+info:
+  name: "POST /maintenances — 201 planned with a part does not consume the stock"
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenances"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaUserVehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
+        "isExternal": false,
+        "status": "todo",
+        "maintenanceParts": [
+          {
+            "part": "/api/parts/{{qaPartId}}",
+            "quantity": 2
+          }
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("maintenanceParts.0.quantity = 2", function () { expect(g(res.getBody(), "maintenanceParts.0.quantity")).to.deep.equal(2); });
+        test("maintenanceParts.0.id is number", function () { expect(typeof g(res.getBody(), "maintenanceParts.0.id")).to.equal("number"); });
+        bru.setVar("qaStockMaintenanceId", g(res.getBody(), "id"));
+        bru.setVar("qaMaintenancePartId", g(res.getBody(), "maintenanceParts.0.id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

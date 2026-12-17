@@ -1,0 +1,38 @@
+info:
+  name: "POST /parts — 401 without token"
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/parts"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "partType": "/api/part_types/{{qaPartTypeId}}",
+        "quantity": 5,
+        "vehicles": [
+          "/api/vehicles/{{qaUserVehicleId}}"
+        ],
+        "note": "qa part"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 401", function () { expect(res.status).to.equal(401); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

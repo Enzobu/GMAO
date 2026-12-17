@@ -1,0 +1,39 @@
+info:
+  name: "POST /vehicles/{id}/documents — 403 not the vehicle owner"
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/vehicles/{{qaVehicleId}}/documents"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value:
+          - ./fixtures/qa-document.txt
+      - name: name
+        type: text
+        value: "denied"
+      - name: description
+        type: text
+        value: "qa description"
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
