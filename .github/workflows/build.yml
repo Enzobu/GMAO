@@ -148,8 +148,45 @@ jobs:
       - name: Install API dependencies
         run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 composer install --no-interaction --prefer-dist --no-progress'
 
-      - name: Update database schema
-        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console d:s:u --force -n --env=test'
+      - name: Apply database migrations
+        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test'
+
+      - name: Validate entity mapping
+        run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --skip-sync --env=test'
+
+      # doctrine:schema:validate (sync part) reports false positives on MariaDB 11.8
+      # (same-type CHANGE statements, uca1400 collation), even right after schema:update.
+      # So we compare the real table definitions instead.
+      - name: Check migrations build the same schema as schema:update
+        run: |
+          APACHE="docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c"
+          DB="docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c"
+          CONSOLE="APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console"
+          DUMP='mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test'
+
+          $DB "$DUMP" > /tmp/schema-migrations.sql
+          test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 17
+
+          $APACHE "$CONSOLE doctrine:schema:drop --full-database --force --env=test"
+          # Same server version as the real environments (MariaDB platform): the CI
+          # default (8.0) would generate MySQL-flavoured DDL, e.g. for JSON columns.
+          MARIADB_URL='mysql://gmao:gmao@database:3306/gmao?serverVersion=10.11.2-MariaDB'
+          $APACHE "DATABASE_URL='$MARIADB_URL' $CONSOLE doctrine:schema:update --force --env=test"
+          $DB "$DUMP" > /tmp/schema-update.sql
+          diff /tmp/schema-migrations.sql /tmp/schema-update.sql
+
+          # Back to a database built by the migrations.
+          $APACHE "$CONSOLE doctrine:schema:drop --full-database --force --env=test"
+          $APACHE "$CONSOLE doctrine:migrations:migrate --no-interaction --env=test"
+
+      - name: Check baseline is skipped on an existing database
+        run: |
+          # Simulates production: schema already there, migrations history missing.
+          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mariadb -ugmao -pgmao gmao_test -e "DROP TABLE doctrine_migration_versions"'
+          docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:migrations:migrate --no-interaction --env=test' | tee /tmp/baseline.log
+          grep -q "baseline skipped" /tmp/baseline.log
+          docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test' > /tmp/schema-after-skip.sql
+          diff /tmp/schema-migrations.sql /tmp/schema-after-skip.sql
 
       - name: Run API tests
         run: docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover var/coverage/clover.xml'
