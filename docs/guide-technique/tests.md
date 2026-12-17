@@ -16,14 +16,14 @@ docker compose -f docker-compose.yml --env-file .env.local exec apache bin/phpun
 
 ## Préparation du schéma de test
 
-La CI met à jour le schéma de test avant PHPUnit :
+La CI applique les migrations Doctrine sur la base de test avant PHPUnit :
 
 ```bash
-php bin/console d:s:u --force -n --env=test
+php bin/console doctrine:migrations:migrate -n --env=test
 ```
 
 En local, exécutez cette commande dans le conteneur `apache` si les tests
-échouent à cause du schéma.
+échouent à cause du schéma. La CI vérifie aussi `doctrine:schema:validate`.
 
 ## Couverture
 
