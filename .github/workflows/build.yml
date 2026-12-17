@@ -156,6 +156,10 @@ jobs:
           docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:validate --env=test' || {
             echo "Schema differences (SQL needed to sync the database with the entities):"
             docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:update --dump-sql --env=test'
+            echo "=== DIAG collation ==="
+            docker compose -f docker-compose.yml --env-file .env.local exec -T database sh -c 'mysql -ugmao -pgmao gmao_test -e "SELECT @@character_set_server, @@collation_server, @@character_set_database, @@collation_database; SHOW CREATE TABLE address\\G; SELECT column_name, character_set_name, collation_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=\"address\";"'
+            echo "=== DIAG old way (schema:update on dropped db) ==="
+            docker compose -f docker-compose.yml --env-file .env.local exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 php bin/console doctrine:schema:drop --full-database --force --env=test && php bin/console doctrine:schema:update --force --env=test && php bin/console doctrine:schema:validate --env=test' || true
             exit 1
           }
 
