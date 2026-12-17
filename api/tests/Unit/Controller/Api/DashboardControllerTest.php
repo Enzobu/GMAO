@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Controller\Api;
 use ArrayObject;
 use App\Controller\Api\DashboardController;
 use App\Entity\Maintenance;
+use App\Entity\MaintenancePlan;
 use App\Entity\MaintenanceType;
 use App\Entity\User;
 use App\Entity\Vehicle;
@@ -73,6 +74,7 @@ final class DashboardControllerTest extends TestCase
             ['scalar' => '9'],
             ['result' => [$vehicle, new Vehicle()]],
             ['column' => [1]],
+            ['result' => []],
             ['result' => [
                 ['finishedAt' => $today->modify('-1 month')],
                 ['finishedAt' => null],
@@ -117,6 +119,52 @@ final class DashboardControllerTest extends TestCase
         self::assertQueryConditionContains(
             $queryBuilderCalls,
             'newerInspection.inspectionDate > vi.inspectionDate',
+        );
+    }
+
+    public function testVehicleWithAnOverdueMaintenancePlanIsNotUpToDate(): void
+    {
+        $today = new \DateTimeImmutable('today');
+        $lateVehicle = (new Vehicle())->setLastMileage(70000);
+        $this->setId($lateVehicle, 2);
+        $healthyVehicle = (new Vehicle())->setLastMileage(10000);
+        $this->setId($healthyVehicle, 3);
+
+        $overduePlan = (new MaintenancePlan())
+            ->setVehicle($lateVehicle)
+            ->setIntervalMileage(10000)
+            ->setLastDoneMileage(50000)
+            ->setLastDoneAt($today->modify('-1 month'));
+        $upToDatePlan = (new MaintenancePlan())
+            ->setVehicle($healthyVehicle)
+            ->setIntervalMileage(10000)
+            ->setLastDoneMileage(5000)
+            ->setLastDoneAt($today->modify('-1 month'));
+
+        $entityManager = $this->entityManagerForResults([
+            ['result' => []],
+            ['result' => []],
+            ['result' => []],
+            ['result' => []],
+            ['result' => []],
+            ['result' => []],
+            ['scalar' => '2'],
+            ['scalar' => '0'],
+            ['result' => [$lateVehicle, $healthyVehicle]],
+            ['column' => []],
+            ['result' => [$overduePlan, $upToDatePlan]],
+            ['result' => []],
+        ]);
+
+        $response = $this->controller(new User(), $entityManager)(new Request([
+            'year' => $today->format('Y'),
+        ]));
+        $payload = json_decode($response->getContent(), true);
+
+        // No late intervention: only the vehicle whose plan is overdue counts as late.
+        self::assertSame(
+            ['percentage' => 50, 'upToDateVehicles' => 1, 'totalVehicles' => 2],
+            $payload['stats']['maintenanceHealth'],
         );
     }
 
@@ -288,5 +336,11 @@ final class DashboardControllerTest extends TestCase
         $checker->method('isGranted')->with('ROLE_ADMIN')->willReturn($isAdmin);
 
         return $checker;
+    }
+
+    private function setId(object $object, int $id): void
+    {
+        $property = new \ReflectionProperty($object, 'id');
+        $property->setValue($object, $id);
     }
 }
