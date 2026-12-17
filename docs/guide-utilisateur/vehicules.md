@@ -96,6 +96,7 @@ La fiche véhicule regroupe :
 - dernière assurance ;
 - dernier contrôle technique ;
 - dernière intervention réalisée ;
+- plans d'entretien ;
 - documents associés.
 
 Depuis cette fiche, vous pouvez accéder aux listes détaillées :
@@ -106,6 +107,46 @@ Depuis cette fiche, vous pouvez accéder aux listes détaillées :
 - **Ajouter une intervention** si vous avez les droits.
 
 ![Fiche véhicule](/images/captures/vehicule-detail.png)
+
+## Plans d'entretien
+
+Un plan d'entretien décrit un entretien récurrent du véhicule, par exemple
+« vidange tous les 10 000 km ou 12 mois » ou « liquide de frein tous les
+24 mois ». Les plans se gèrent depuis la fiche véhicule, dans le bloc
+**Plans d'entretien**, par le propriétaire du véhicule ou un administrateur.
+
+Pour ajouter un plan, cliquez sur **Ajouter un plan** et renseignez :
+
+- le type d'entretien (un seul plan par type et par véhicule) ;
+- un intervalle en kilomètres, en mois, ou les deux : l'échéance est atteinte
+  dès que l'un des deux est dépassé ;
+- facultatif : la date et le kilométrage de la dernière réalisation. S'ils ne
+  sont pas renseignés, ils sont repris de la dernière intervention terminée du
+  même type, si elle existe.
+
+La prochaine échéance est calculée automatiquement :
+
+- date : dernière réalisation + intervalle en mois ;
+- kilométrage : kilométrage de la dernière réalisation + intervalle en
+  kilomètres.
+
+Chaque plan affiche un statut :
+
+| Statut | Signification |
+|---|---|
+| À initialiser | Aucune dernière réalisation connue : l'échéance ne peut pas être calculée. |
+| À jour | L'échéance est loin. |
+| Bientôt dû | Échéance dans moins de 30 jours ou à moins de 1 000 km. |
+| En retard | Date dépassée ou kilométrage actuel du véhicule supérieur à l'échéance. |
+
+Quand une intervention d'un type couvert par un plan passe à **Terminé**, le
+plan est mis à jour automatiquement (date et kilométrage de la dernière
+réalisation). Terminer une intervention plus ancienne que la dernière
+réalisation connue ne fait jamais reculer le plan.
+
+Un véhicule ayant au moins un plan en retard n'est plus compté comme « à jour »
+sur le tableau de bord. La suppression d'un plan le masque sans effacer de
+données.
 
 ## Télécharger l'historique
 

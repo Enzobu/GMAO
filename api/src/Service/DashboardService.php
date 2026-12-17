@@ -3,10 +3,12 @@
 namespace App\Service;
 
 use App\Entity\Maintenance;
+use App\Entity\MaintenancePlan;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
 use App\Entity\VehicleInsurance;
+use App\Enum\MaintenancePlanStatusEnum;
 use App\Enum\MaintenanceStatusEnum;
 use App\Enum\VehicleStatusEnum;
 use Doctrine\ORM\EntityManagerInterface;
@@ -146,11 +148,17 @@ final readonly class DashboardService
             ->andWhere(self::MAINTENANCE_NOT_DELETED_CONDITION)
             ->andWhere(self::VEHICLE_NOT_DELETED_CONDITION)
             ->andWhere(self::ACTIVE_VEHICLE_STATUS_CONDITION)
-            ->andWhere('(
+            ->andWhere(sprintf('(
                 m.status IN (:openStatuses) AND m.plannedAt IS NOT NULL AND m.plannedAt < :today
             ) OR (
                 m.status = :completedStatus AND m.nextDueAt IS NOT NULL AND m.nextDueAt < :today
-            )')
+                AND NOT EXISTS (
+                    SELECT 1 FROM %s coveringPlan
+                    WHERE coveringPlan.vehicle = m.vehicle
+                    AND coveringPlan.maintenanceType = m.maintenanceType
+                    AND coveringPlan.isDeleted = false
+                )
+            )', MaintenancePlan::class))
             ->setParameter('status', VehicleStatusEnum::Active)
             ->setParameter('openStatuses', [MaintenanceStatusEnum::ToDo->value, MaintenanceStatusEnum::InProgress->value])
             ->setParameter('completedStatus', MaintenanceStatusEnum::Completed->value)
@@ -158,7 +166,14 @@ final readonly class DashboardService
 
         $this->restrictVehicleToCurrentUser($overdueVehicleIdsQb, 'v', $user);
 
-        $overdueVehicles = count($overdueVehicleIdsQb->getQuery()->getSingleColumnResult());
+        // Plans own the due dates of the maintenance types they cover, so a stale
+        // "next due" copied on an old intervention no longer flags the vehicle.
+        $overdueVehicleIds = array_unique([
+            ...$overdueVehicleIdsQb->getQuery()->getSingleColumnResult(),
+            ...$this->getVehicleIdsWithOverduePlans($user, $now),
+        ]);
+
+        $overdueVehicles = count($overdueVehicleIds);
         $upToDateVehicles = max(0, $totalVehicles - $overdueVehicles);
 
         return [
@@ -166,6 +181,33 @@ final readonly class DashboardService
             'upToDateVehicles' => $upToDateVehicles,
             'totalVehicles' => $totalVehicles,
         ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function getVehicleIdsWithOverduePlans(User $user, \DateTimeImmutable $now): array
+    {
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('p', 'v')
+            ->from(MaintenancePlan::class, 'p')
+            ->join('p.vehicle', 'v')
+            ->andWhere('p.isDeleted = false')
+            ->andWhere(self::VEHICLE_NOT_DELETED_CONDITION)
+            ->andWhere(self::ACTIVE_VEHICLE_STATUS_CONDITION)
+            ->setParameter('status', VehicleStatusEnum::Active);
+
+        $this->restrictVehicleToCurrentUser($qb, 'v', $user);
+
+        $vehicleIds = [];
+
+        foreach ($qb->getQuery()->getResult() as $plan) {
+            if ($plan instanceof MaintenancePlan && $plan->computeStatus($now) === MaintenancePlanStatusEnum::Overdue) {
+                $vehicleIds[] = (int) $plan->getVehicle()?->getId();
+            }
+        }
+
+        return $vehicleIds;
     }
 
     /**

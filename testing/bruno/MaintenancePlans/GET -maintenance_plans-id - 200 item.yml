@@ -1,0 +1,32 @@
+info:
+  name: "GET /maintenance_plans/{id} — 200 item"
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/maintenance_plans/{{planId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("eq id {{planId}}", function () { var b = res.getBody(); expect(String(b.id)).to.equal(String(bru.getVar("planId"))); });
+        test("has nextDueAt", function () { var b = res.getBody(); expect(b).to.have.property("nextDueAt"); });
+        test("has nextDueMileage", function () { var b = res.getBody(); expect(b).to.have.property("nextDueMileage"); });
+        test("has status", function () { var b = res.getBody(); expect(b).to.have.property("status"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

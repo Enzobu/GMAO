@@ -1,0 +1,16 @@
+name: gmao_local
+variables:
+  - name: baseUrl
+    value: http://localhost:8000/api
+  - name: adminEmail
+    value: admin@example.com
+  - name: adminPassword
+    value: ""
+  - name: userEmail
+    value: user@example.com
+  - name: userPassword
+    value: ""
+  - name: vehicleId
+    value: "1"
+  - name: maintenanceTypeId
+    value: "1"

@@ -393,22 +393,20 @@ export default function InterventionFormPage() {
               disabled={!canEdit || !isCompleted}
               required={isCompleted}
             />
+            {/* Filled automatically from the vehicle maintenance plan on completion. */}
             <Field
-              label="Prochaine échéance km"
+              label="Prochaine échéance km (automatique)"
               type="number"
-              min="0"
               value={form.nextDueMileage}
-              onChange={(value) => updateField("nextDueMileage", value)}
-              disabled={!canEdit}
+              onChange={() => undefined}
+              disabled
             />
             <Field
-              label="Prochaine échéance date"
+              label="Prochaine échéance date (automatique)"
               type="datetime-local"
-              min={MIN_INPUT_DATETIME}
-              max={MAX_INPUT_DATETIME}
               value={form.nextDueAt}
-              onChange={(value) => updateField("nextDueAt", value)}
-              disabled={!canEdit}
+              onChange={() => undefined}
+              disabled
             />
             <label className="grid gap-1.5 text-sm font-medium md:col-span-2">
               <span>Notes</span>
@@ -500,8 +498,6 @@ function formToPayload(
     status: form.status,
     isExternal: form.isExternal === "true",
     notes: form.notes || null,
-    nextDueMileage: form.nextDueMileage ? Number(form.nextDueMileage) : null,
-    nextDueAt: toApiDateTime(form.nextDueAt),
     maintenanceParts: form.parts
       .filter((line) => line.partId)
       .map((line) => ({

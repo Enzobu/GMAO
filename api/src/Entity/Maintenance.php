@@ -98,12 +98,12 @@ class Maintenance
 
     #[ORM\Column(nullable: true)]
     #[Assert\PositiveOrZero(message: 'Le kilométrage ne peut pas être négatif.')]
-    #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
+    #[Groups(['maintenance:read', 'vehicle:read'])]
     private ?int $nextDueMileage = null;
 
     #[ORM\Column(nullable: true)]
     #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATETIME_MAX)]
-    #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
+    #[Groups(['maintenance:read', 'vehicle:read'])]
     private ?\DateTimeImmutable $nextDueAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]

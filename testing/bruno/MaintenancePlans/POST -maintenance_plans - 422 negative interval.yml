@@ -1,0 +1,36 @@
+info:
+  name: "POST /maintenance_plans — 422 negative interval"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenance_plans"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{vehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{maintenanceTypeId}}",
+        "intervalMileage": -5
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 422", function () { expect(res.status).to.equal(422); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

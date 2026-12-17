@@ -70,3 +70,9 @@ Le pre-commit du dépôt lance :
 
 Les conteneurs Docker doivent être démarrés pour que le hook puisse exécuter les
 commandes API.
+
+## Collections d'API (Bruno et Postman)
+
+Les collections Bruno et Postman sont dans `testing/`. Leur utilisation
+(prérequis, variables, exécution) est décrite dans
+[`testing/README.md`](https://github.com/Enzobu/GMAO/blob/dev/testing/README.md).

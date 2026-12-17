@@ -13,6 +13,14 @@ Cette page décrit l'installation d'un environnement de développement.
 Les fichiers `.env*` réels contiennent des valeurs sensibles. Ne les copiez pas
 dans la documentation et ne les partagez pas.
 
+## Configurer l'environnement
+
+```bash
+cp .env.local.example .env.local
+```
+
+Renseignez ensuite les valeurs de développement dans `.env.local`.
+
 ## Démarrer l'API et la base
 
 Depuis la racine du projet :

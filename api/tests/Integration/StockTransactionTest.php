@@ -9,6 +9,7 @@ use App\Entity\MaintenancePart;
 use App\Entity\Part;
 use App\Entity\PartType;
 use App\Enum\MaintenanceStatusEnum;
+use App\Service\MaintenancePlanManager;
 use App\Service\VehicleManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -60,6 +61,7 @@ final class StockTransactionTest extends KernelTestCase
                 $security,
                 $vehicleManager,
                 new RequestStack(),
+                $this->createMock(MaintenancePlanManager::class),
             );
 
             try {

@@ -32,6 +32,7 @@ Les principales ressources API sont :
 - stock ;
 - types de pièces ;
 - types d'entretiens ;
+- plans d'entretien (`/api/maintenance_plans`) ;
 - centres de contrôle technique ;
 - documents ;
 - adresses.
@@ -66,6 +67,25 @@ Exemples de responsabilités :
 - formatage ou enrichissement avant persistance.
 
 Avant de modifier une entité exposée, vérifiez toujours son processor.
+
+## Plans d'entretien
+
+`MaintenancePlan` décrit un entretien récurrent par véhicule et par type
+d'entretien (intervalle en km et/ou en mois, dernière réalisation).
+
+- Lecture : utilisateurs connectés. Création, modification et suppression :
+  propriétaire du véhicule ou administrateur (vérifié par le processor).
+- La suppression est logique (`isDeleted`). L'unicité d'un plan actif par
+  véhicule et par type est vérifiée par le processor (409 en cas de doublon) :
+  une contrainte SQL unique empêcherait de recréer un plan après suppression.
+- Le véhicule et le type ne sont modifiables qu'à la création.
+- `nextDueAt`, `nextDueMileage` et `status` sont calculés à la lecture. Le
+  statut est « bientôt dû » à 30 jours ou 1 000 km (constantes de l'entité).
+- `MaintenancePlanManager` met à jour le plan quand une intervention du même
+  type est terminée (jamais en arrière dans le temps) et recopie les échéances
+  sur l'intervention. Ces champs (`nextDueAt`, `nextDueMileage`) sont en
+  lecture seule sur l'API des interventions.
+- Le dashboard compte un véhicule comme en retard si un de ses plans l'est.
 
 ## Pagination et formats
 

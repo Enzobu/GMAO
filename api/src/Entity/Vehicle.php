@@ -48,11 +48,11 @@ class Vehicle
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['vehicle:read', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read'])]
     private ?string $name = null;
 
     #[ORM\Column(length: 20, unique: true)]
@@ -157,12 +157,20 @@ class Vehicle
     #[Groups(['vehicle:read'])]
     private Collection $maintenances;
 
+    /**
+     * @var Collection<int, MaintenancePlan>
+     */
+    #[ORM\OneToMany(targetEntity: MaintenancePlan::class, mappedBy: 'vehicle')]
+    #[Groups(['vehicle:read'])]
+    private Collection $maintenancePlans;
+
     public function __construct()
     {
         $this->vehicleInsurances = new ArrayCollection();
         $this->vehicleInspections = new ArrayCollection();
         $this->documents = new ArrayCollection();
         $this->parts = new ArrayCollection();
+        $this->maintenancePlans = new ArrayCollection();
         $this->maintenances = new ArrayCollection();
     }
 
@@ -511,6 +519,14 @@ class Vehicle
     public function getMaintenances(): Collection
     {
         return $this->maintenances->filter(static fn (Maintenance $maintenance): bool => !$maintenance->isDeleted());
+    }
+
+    /**
+     * @return Collection<int, MaintenancePlan>
+     */
+    public function getMaintenancePlans(): Collection
+    {
+        return $this->maintenancePlans->filter(static fn (MaintenancePlan $plan): bool => !$plan->isDeleted());
     }
 
     public function addMaintenance(Maintenance $maintenance): static

@@ -1,4 +1,4 @@
-FROM php:8.3.11-apache
+FROM php:8.4-apache
 
 WORKDIR /var/www
 ENV DEBIAN_FRONTEND=noninteractive
@@ -7,7 +7,7 @@ ARG WWW_ROOT="/var/www"
 ENV WWW_ROOT=$WWW_ROOT
 
 # Updating packages and installing dependencies in a single layer with cache cleaning
-RUN apt-get update -y --allow-insecure-repositories && \
+RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
     git \
     libfreetype6-dev \
