@@ -107,6 +107,8 @@ jobs:
           echo "JWT_PASSPHRASE=$JWT_PASSPHRASE" >> "$GITHUB_ENV"
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -aes256 -pass "pass:$JWT_PASSPHRASE" -out api/config/jwt/private.pem
           openssl pkey -in api/config/jwt/private.pem -passin "pass:$JWT_PASSPHRASE" -pubout -out api/config/jwt/public.pem
+          # Apache runs as www-data inside the container and must read the keys.
+          chmod 644 api/config/jwt/*.pem
 
       - name: Create CI env files
         run: |
@@ -173,9 +175,6 @@ jobs:
           echo "Database is not ready"
           $COMPOSE logs database
           exit 1
-
-      - name: debug
-        run: docker compose --env-file .env.local logs
 
       - name: Install API dependencies
         run: $COMPOSE exec -T apache sh -c 'APP_ENV=test TRUSTED_PROXIES=127.0.0.1 composer install --no-interaction --prefer-dist --no-progress'
@@ -299,7 +298,9 @@ jobs:
 
       - name: Show Docker logs on failure
         if: failure()
-        run: $COMPOSE logs
+        run: |
+          $COMPOSE logs
+          tail -n 60 api/var/log/test.log || true
 
       - name: Stop containers
         if: always()
