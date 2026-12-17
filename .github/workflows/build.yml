@@ -280,8 +280,8 @@ jobs:
       - name: Run Bruno collection
         working-directory: testing/bruno
         run: |
-          ADMIN_PW=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
-          USER_PW=$(grep -oP 'hashPassword\(\$user, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          ADMIN_PW=$(grep -oP "fixtures_default_password: '\K[^']+" ../../api/config/services.yaml)
+          USER_PW=$(grep -oP "fixtures_default_password: '\K[^']+" ../../api/config/services.yaml)
           echo "::add-mask::$ADMIN_PW"
           echo "::add-mask::$USER_PW"
           /tmp/runners/node_modules/.bin/bru run --env gmao_local --env-var adminPassword="$ADMIN_PW" --env-var userPassword="$USER_PW"
@@ -301,8 +301,8 @@ jobs:
       - name: Run Postman collection with Newman
         working-directory: testing/postman
         run: |
-          ADMIN_PW=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
-          USER_PW=$(grep -oP 'hashPassword\(\$user, "\K[^"]+' ../../api/src/DataFixtures/AppFixtures.php)
+          ADMIN_PW=$(grep -oP "fixtures_default_password: '\K[^']+" ../../api/config/services.yaml)
+          USER_PW=$(grep -oP "fixtures_default_password: '\K[^']+" ../../api/config/services.yaml)
           echo "::add-mask::$ADMIN_PW"
           echo "::add-mask::$USER_PW"
           /tmp/runners/node_modules/.bin/newman run gmao.postman_collection.json -e gmao_local.postman_environment.json --working-dir . --env-var adminPassword="$ADMIN_PW" --env-var userPassword="$USER_PW"
@@ -343,7 +343,7 @@ jobs:
           # Runs against the built app: also checks the PWA manifest and service worker.
           E2E_PWA: '1'
         run: |
-          export E2E_ADMIN_PASSWORD=$(grep -oP 'hashPassword\(\$admin, "\K[^"]+' ../api/src/DataFixtures/AppFixtures.php)
+          export E2E_ADMIN_PASSWORD=$(grep -oP "fixtures_default_password: '\K[^']+" ../api/config/services.yaml)
           echo "::add-mask::$E2E_ADMIN_PASSWORD"
           npx playwright test
 

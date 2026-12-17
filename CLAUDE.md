@@ -103,7 +103,7 @@ CI, déploiement) et `testing/README.md`.
   (PHPUnit, schéma, fixtures, Bruno, Newman, E2E Playwright). `ci-required` agrège les
   jobs ; les déploiements en dépendent.
 - Les clés JWT de CI sont générées à chaque run ; ne pas utiliser les variables `*_CI` du
-  dépôt. Les mots de passe des fixtures sont lus dans `api/src/DataFixtures/AppFixtures.php`
+  dépôt. Les mots de passe des fixtures sont lus dans `api/config/services.yaml` (`fixtures_default_password`)
   (jamais recopiés dans un workflow ni dans le chat).
 - Les E2E ne bloquent pas encore le déploiement (`continue-on-error`, ticket #112).
 - Déploiements : secrets `DOKPLOY_PREPROD_API_KEY` / `DOKPLOY_PREPROD_COMPOSE_ID` et
