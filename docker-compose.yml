@@ -1,8 +1,8 @@
 name: ${DOCKER_PROJECT_NAME:-gmao}
 
-# Local development stack. Mirrors docker-compose.prod.yml (same variables,
-# same service names) but mounts the sources and uses the dev Dockerfile.
-# The frontend and the docs run on the host with `npm run dev`.
+# Local development stack: API, database, phpMyAdmin, frontend and docs, all with
+# the sources mounted (hot reload for the frontend and the docs). Same service
+# names as docker-compose.prod.yml. Pre-prod and prod use their own compose files.
 services:
     ###> doctrine/doctrine-bundle ###
     database:
@@ -65,6 +65,39 @@ services:
             JWT_PASSPHRASE: ${JWT_PASSPHRASE}
             CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN}
             FRONTEND_URL: ${FRONTEND_URL}
+        networks:
+            - project_network
+        restart: unless-stopped
+
+    front:
+        image: node:20-alpine
+        container_name: ${DOCKER_PROJECT_NAME:-gmao}-front
+        working_dir: /app
+        # node_modules stays in the container (anonymous volume) so host binaries
+        # never leak in; dependencies are installed on start.
+        command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+        ports:
+            - ${FRONT_PORT:-5173}:5173
+        volumes:
+            - ./frontend:/app
+            - /app/node_modules
+        environment:
+            VITE_API_URL: ${VITE_API_URL}
+            VITE_DOCS_URL: ${VITE_DOCS_URL}
+        networks:
+            - project_network
+        restart: unless-stopped
+
+    documentation:
+        image: node:20-alpine
+        container_name: ${DOCKER_PROJECT_NAME:-gmao}-documentation
+        working_dir: /app
+        command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+        ports:
+            - ${DOCS_PORT:-5174}:5173
+        volumes:
+            - ./docs:/app
+            - /app/node_modules
         networks:
             - project_network
         restart: unless-stopped

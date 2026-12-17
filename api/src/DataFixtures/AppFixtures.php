@@ -87,6 +87,8 @@ class AppFixtures extends Fixture
      */
     private function loadUsers(ObjectManager $manager): array
     {
+        $password = (string) $this->params->get('fixtures_password');
+
         $admin = (new User())
             ->setFirstname('admin')
             ->setLastname('demo')
@@ -101,7 +103,7 @@ class AppFixtures extends Fixture
             )
         ;
 
-        $admin->setPassword($this->passwordHasher->hashPassword($admin, "vR2gP5kykK"));
+        $admin->setPassword($this->passwordHasher->hashPassword($admin, $password));
 
         $user = (new User())
             ->setFirstname('user')
@@ -117,7 +119,7 @@ class AppFixtures extends Fixture
             )
         ;
 
-        $user->setPassword($this->passwordHasher->hashPassword($user, "vR2gP5kykK"));
+        $user->setPassword($this->passwordHasher->hashPassword($user, $password));
 
         $manager->persist($admin);
         $manager->persist($user);

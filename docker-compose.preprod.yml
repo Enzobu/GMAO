@@ -1,0 +1,46 @@
+name: ${DOCKER_PROJECT_NAME}
+
+# Pre-production stack. Same services, images and volumes as production
+# (docker-compose.prod.yml, APP_ENV=prod), except that the API image also
+# installs the dev dependencies so the Doctrine fixtures can be loaded on demand
+# (see docs/guide-technique/deploiement.md). Fixtures are never loaded
+# automatically. Do not use this file in production.
+services:
+    database:
+        extends:
+            file: docker-compose.prod.yml
+            service: database
+
+    phpmyadmin:
+        extends:
+            file: docker-compose.prod.yml
+            service: phpmyadmin
+
+    apache:
+        extends:
+            file: docker-compose.prod.yml
+            service: apache
+        image: ${DOCKER_PROJECT_NAME}-apache:preprod
+        build:
+            context: ./api
+            dockerfile: ./Dockerfile.prod
+            args:
+                COMPOSER_DEV_FLAG: ""
+        environment:
+            LOAD_DATAFIXTURES: ${LOAD_DATAFIXTURES:-none}
+            FIXTURES_PASSWORD: ${FIXTURES_PASSWORD:-}
+
+    front:
+        extends:
+            file: docker-compose.prod.yml
+            service: front
+
+    documentation:
+        extends:
+            file: docker-compose.prod.yml
+            service: documentation
+
+networks:
+    project_network:
+        name: ${DOCKER_PROJECT_NAME}-network
+        driver: bridge

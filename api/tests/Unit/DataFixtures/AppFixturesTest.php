@@ -64,6 +64,17 @@ final class AppFixturesTest extends TestCase
         self::assertSame('hashed-user@example.com-vR2gP5kykK', $user->getPassword());
     }
 
+    public function testLoadHashesTheConfiguredFixturesPassword(): void
+    {
+        $persisted = [];
+        $manager = $this->createCollectingManager($persisted);
+
+        $this->createFixtures('user_only', 'custom-secret')->load($manager);
+
+        self::assertSame('hashed-admin@example.com-custom-secret', $persisted[0]->getPassword());
+        self::assertSame('hashed-user@example.com-custom-secret', $persisted[1]->getPassword());
+    }
+
     public function testLoadPersistsCompleteFixtureGraphWhenModeIsAll(): void
     {
         $persisted = [];
@@ -217,13 +228,13 @@ final class AppFixturesTest extends TestCase
         self::assertNull($repair->getNextDueAt());
     }
 
-    private function createFixtures(string $mode): AppFixtures
+    private function createFixtures(string $mode, string $password = 'vR2gP5kykK'): AppFixtures
     {
         $params = $this->createMock(ContainerBagInterface::class);
-        $params->expects(self::once())
-            ->method('get')
-            ->with('laod_datafixtures')
-            ->willReturn($mode);
+        $params->method('get')->willReturnMap([
+            ['laod_datafixtures', $mode],
+            ['fixtures_password', $password],
+        ]);
 
         $passwordHasher = $this->createMock(UserPasswordHasherInterface::class);
         $passwordHasher->method('hashPassword')
