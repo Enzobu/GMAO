@@ -13,11 +13,11 @@
 
 ## Docker Compose
 
-- Prefer named volumes for persistent data.
-- Use bind mounts mainly for local development.
+- Production persists data with bind mounts under `/etc/dokploy_volumes/GMAO/...` (the folder must belong to the user of the image, e.g. `mysql` for MariaDB). The local `docker-compose.yml` uses a named volume for the database.
+- Pre-prod and prod use `docker-compose.prod.yml` (`api/Dockerfile.prod`, no dev dependencies); the local stack uses `docker-compose.yml`.
 - Use clear service names.
 - Keep containers single-purpose.
-- Avoid using `container_name` unless there is a real need.
+- Keep `container_name`: documentation and server commands rely on it (`docker exec -u www-data gmao-prod-apache ...`).
 - Add healthchecks for databases and critical services when useful.
 - Use `depends_on` carefully; do not assume it waits for app readiness unless healthchecks are configured.
 

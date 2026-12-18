@@ -6,8 +6,13 @@
 parameters:
     documents_directory: '%kernel.project_dir%/%env(resolve:DOCUMENT_DIRECTORY)%'
     laod_datafixtures: '%env(LOAD_DATAFIXTURES)%'
+    # Replaces the default password of the fixture accounts when FIXTURES_PASSWORD is set
+    # (do it on any exposed environment).
+    fixtures_password: '%env(default::FIXTURES_PASSWORD)%'
     mailer_sender: '%env(MAILER_SENDER)%'
     frontend_url: '%env(FRONTEND_URL)%'
+    # Refresh token lifetime in seconds (30 days).
+    refresh_token_ttl: 2592000
 
 services:
     # default configuration for services in *this* file

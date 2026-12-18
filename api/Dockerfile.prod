@@ -13,10 +13,14 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Production keeps the default (--no-dev). docker-compose.preprod.yml passes an
+# empty value to install the dev dependencies (fixtures bundle) on pre-prod.
+ARG COMPOSER_DEV_FLAG=--no-dev
+
 COPY composer.json composer.lock symfony.lock ./
 
 RUN composer install \
-    --no-dev \
+    ${COMPOSER_DEV_FLAG} \
     --no-interaction \
     --no-progress \
     --prefer-dist \
@@ -27,7 +31,7 @@ RUN composer install \
 COPY . .
 
 RUN composer dump-autoload \
-    --no-dev \
+    ${COMPOSER_DEV_FLAG} \
     --optimize \
     --classmap-authoritative
 

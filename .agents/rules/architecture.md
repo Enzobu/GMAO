@@ -24,10 +24,7 @@
 
 ## Monorepo
 
-- Respect package and app boundaries.
-- Do not create cross-package imports that break the existing dependency direction.
-- Put shared contracts, types, or utilities in the existing shared package when appropriate.
-- Avoid duplicating types between frontend and backend when shared contracts exist.
+- See `monorepo.md`: independent apps, no shared package; the HTTP API is the contract.
 
 ## Maintainability
 

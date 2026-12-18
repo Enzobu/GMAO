@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Controller\Api;
 use App\Controller\Api\ResetPasswordController;
 use App\Entity\User;
 use App\Service\PasswordResetService;
+use App\Service\RefreshTokenManager;
 use App\Tests\Unit\Controller\ControllerTestContainer;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -94,8 +95,10 @@ final class ResetPasswordControllerTest extends TestCase
         $hasher->expects(self::once())->method('hashPassword')->with($user, 'long-enough')->willReturn('hashed');
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::once())->method('flush');
+        $refreshTokens = $this->createMock(RefreshTokenManager::class);
+        $refreshTokens->expects(self::once())->method('revokeAllForUser')->with($user);
 
-        $response = $this->controller($em)->reset(
+        $response = $this->controller($em, $refreshTokens)->reset(
             'token',
             new Request(content: json_encode(['password' => 'long-enough'])),
             $helper,
@@ -189,13 +192,14 @@ final class ResetPasswordControllerTest extends TestCase
         self::assertSame(200, $response->getStatusCode());
     }
 
-    private function controller(?EntityManagerInterface $em = null): ResetPasswordController
+    private function controller(?EntityManagerInterface $em = null, ?RefreshTokenManager $refreshTokens = null): ResetPasswordController
     {
         $parameterBag = $this->createMock(ParameterBagInterface::class);
         $parameterBag->method('get')->with('frontend_url')->willReturn('https://front.example');
         $controller = new ResetPasswordController(new PasswordResetService(
             $em ?? $this->createMock(EntityManagerInterface::class),
             $parameterBag,
+            $refreshTokens ?? $this->createMock(RefreshTokenManager::class),
         ));
         $controller->setContainer(new ControllerTestContainer([]));
 

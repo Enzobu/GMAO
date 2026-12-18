@@ -13,6 +13,12 @@ security:
             pattern: ^/(_(profiler|wdt)|css|images|js|assets)/
             security: false
 
+        # Refresh and logout are authenticated by the refresh token itself: no JWT
+        # check, so an expired access token sent along cannot make them fail.
+        refresh:
+            pattern: ^/api/(token/refresh|logout)$
+            security: false
+
         login:
             pattern: ^/api/login
             stateless: true
