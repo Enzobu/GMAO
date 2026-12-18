@@ -15947,7 +15947,10 @@
                   "pm.test(\"stats.alerts is number\", function () { pm.expect(typeof g(pm.response.json(), \"stats.alerts\")).to.equal(\"number\"); });",
                   "pm.test(\"has stats.maintenanceHealth.percentage\", function () { pm.expect(g(pm.response.json(), \"stats.maintenanceHealth.percentage\")).to.not.equal(undefined); });",
                   "pm.test(\"maintenanceHistory has at least 12 item(s)\", function () { pm.expect(g(pm.response.json(), \"maintenanceHistory\").length).to.be.at.least(12); });",
-                  "pm.test(\"upcoming is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"upcoming\"))).to.equal(true); });"
+                  "pm.test(\"upcoming is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"upcoming\"))).to.equal(true); });",
+                  "pm.test(\"recentActivity.0.id is number\", function () { pm.expect(typeof g(pm.response.json(), \"recentActivity.0.id\")).to.equal(\"number\"); });",
+                  "pm.test(\"recentActivity.0.vehicleId is number\", function () { pm.expect(typeof g(pm.response.json(), \"recentActivity.0.vehicleId\")).to.equal(\"number\"); });",
+                  "pm.test(\"has recentActivity.0.type\", function () { pm.expect(g(pm.response.json(), \"recentActivity.0.type\")).to.not.equal(undefined); });"
                 ]
               }
             }

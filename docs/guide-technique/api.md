@@ -86,6 +86,8 @@ d'entretien (intervalle en km et/ou en mois, dernière réalisation).
   sur l'intervention. Ces champs (`nextDueAt`, `nextDueMileage`) sont en
   lecture seule sur l'API des interventions.
 - Le dashboard compte un véhicule comme en retard si un de ses plans l'est.
+- Chaque élément de `upcoming` et `recentActivity` porte `id` et `vehicleId` : le front
+  s'en sert pour ouvrir la fiche (intervention, contrôle technique ou assurance).
 
 ## Pagination et formats
 

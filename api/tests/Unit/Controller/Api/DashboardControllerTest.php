@@ -62,6 +62,11 @@ final class DashboardControllerTest extends TestCase
             ->setValidUntil($today->modify('+5 days'))
             ->setInspectionDate($today->modify('-1 day'));
 
+        $this->setId($vehicle, 7);
+        $this->setId($plannedToday, 11);
+        $this->setId($insurance, 12);
+        $this->setId($inspection, 13);
+
         $queryBuilderCalls = new ArrayObject();
         $entityManager = $this->entityManagerForResults([
             ['result' => [$plannedToday, $plannedWithoutRelations]],
@@ -106,6 +111,17 @@ final class DashboardControllerTest extends TestCase
         self::assertSame('maintenance', $payload['upcoming'][2]['type']);
         self::assertSame('Prévu aujourd\'hui', $payload['upcoming'][2]['meta']);
         self::assertSame('Expire dans 5 j', $payload['upcoming'][3]['meta']);
+
+        // Ids used by the front to link each item to its page.
+        self::assertSame(['id' => null, 'vehicleId' => null], [
+            'id' => $payload['upcoming'][0]['id'],
+            'vehicleId' => $payload['upcoming'][0]['vehicleId'],
+        ]);
+        self::assertSame([12, 7], [$payload['upcoming'][1]['id'], $payload['upcoming'][1]['vehicleId']]);
+        self::assertSame([11, 7], [$payload['upcoming'][2]['id'], $payload['upcoming'][2]['vehicleId']]);
+        self::assertSame([13, 7], [$payload['upcoming'][3]['id'], $payload['upcoming'][3]['vehicleId']]);
+        self::assertSame([13, 7], [$payload['recentActivity'][0]['id'], $payload['recentActivity'][0]['vehicleId']]);
+        self::assertSame([12, 7], [$payload['recentActivity'][1]['id'], $payload['recentActivity'][1]['vehicleId']]);
 
         self::assertSame('inspection', $payload['recentActivity'][0]['type']);
         self::assertSame('insurance', $payload['recentActivity'][1]['type']);

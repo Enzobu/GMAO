@@ -17,6 +17,8 @@ export interface DashboardUpcomingItem {
   severity: DashboardItemSeverity
   title: string
   subtitle: string
+  id: number | null
+  vehicleId: number | null
   date: string
   meta: string
 }
@@ -25,6 +27,8 @@ export interface DashboardRecentActivityItem {
   type: DashboardItemType
   title: string
   subtitle: string
+  id: number | null
+  vehicleId: number | null
   date: string
   meta: string
 }
