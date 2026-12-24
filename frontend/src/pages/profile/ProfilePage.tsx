@@ -126,7 +126,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight">
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
           Profil
         </h1>
 
@@ -138,7 +138,7 @@ export default function ProfilePage() {
       {message && (
         <div
           className={[
-            "rounded-2xl border border-primary/30 bg-primary/10 p-4",
+            "rounded-lg border border-primary/30 bg-accent p-4",
             "text-sm text-primary",
           ].join(" ")}
         >
@@ -149,8 +149,8 @@ export default function ProfilePage() {
       {error && (
         <div
           className={[
-            "rounded-2xl border border-red-500/40 bg-red-500/10 p-4",
-            "text-sm text-red-500",
+            "rounded-lg border border-destructive/40 bg-destructive-soft p-4",
+            "text-sm text-destructive",
           ].join(" ")}
         >
           {error}
@@ -159,7 +159,7 @@ export default function ProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="grid gap-6 xl:grid-cols-2">
-          <Card className="rounded-3xl border-border bg-card shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <UserRound className="h-5 w-5 text-primary" />
@@ -204,7 +204,7 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-3xl border-border bg-card shadow-sm">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary" />
@@ -284,7 +284,7 @@ export default function ProfilePage() {
         </div>
       </form>
 
-      <Card className="rounded-3xl border-border bg-card shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-3">
             <KeyRound className="h-5 w-5 text-primary" />

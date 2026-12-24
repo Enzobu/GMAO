@@ -19,10 +19,9 @@ import {
 } from "@/lib/part-utils"
 
 const LOW_STOCK_BADGE_CLASS =
-  "border-amber-500/30 bg-amber-500/10 text-amber-700 " +
-  "dark:text-amber-300"
+  "border-warning/30 bg-warning-soft text-warning "
 const DESTRUCTIVE_MESSAGE_CLASS =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4 " +
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4 " +
   "text-sm text-destructive"
 
 export default function PartDetailPage() {

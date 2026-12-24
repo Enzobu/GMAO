@@ -120,7 +120,7 @@ const panelHeaderClassName =
   + "sm:justify-between"
 
 const destructiveMessageClassName =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm "
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-3 text-sm "
   + "text-destructive"
 
 const emptySearchClassName =

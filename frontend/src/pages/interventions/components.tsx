@@ -37,8 +37,7 @@ export function InterventionBadges({
         <Badge
           variant="outline"
           className={
-            "border-amber-500/30 bg-amber-500/10 text-amber-700 "
-              + "dark:text-amber-300"
+            "border-warning/30 bg-warning-soft text-warning "
           }
         >
           Lecture seule
@@ -62,7 +61,7 @@ export function InterventionCard({
   return (
     <Card
       className={
-        "relative border border-foreground/10 ring-0 transition-colors "
+        "relative ring-0 transition-colors "
           + "hover:border-primary/35 hover:bg-muted/30"
       }
     >

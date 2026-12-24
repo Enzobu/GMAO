@@ -37,7 +37,7 @@ type SortValue = "name" | "quantity-asc" | "quantity-desc" | "updated-desc"
 type StockFilter = "all" | "ok" | "low" | "out"
 
 const DESTRUCTIVE_MESSAGE_CLASS =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4 " +
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4 " +
   "text-sm text-destructive"
 
 export default function PartsPage() {
