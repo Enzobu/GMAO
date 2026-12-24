@@ -91,6 +91,11 @@ contrôles techniques.
 
 ## Fiche véhicule
 
+Sur un grand écran, toutes les sections de la fiche sont affichées les unes sous
+les autres. Sur téléphone et tablette, elles sont réparties en onglets
+(**Général**, **Assurance et CT**, **Interventions**, **Documents**) ; l'onglet
+choisi est conservé si vous rechargez la page.
+
 La fiche véhicule regroupe :
 
 - identité : nom, marque, modèle, immatriculation, type et statut ;
