@@ -24,7 +24,9 @@ export function ListPageHeader({
   return (
     <div className={PAGE_HEADER_CLASS}>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
+          {title}
+        </h1>
         <p className="text-sm text-muted-foreground">{countLabel}</p>
       </div>
       {addTo && addLabel && (
