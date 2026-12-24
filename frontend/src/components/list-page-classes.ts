@@ -14,12 +14,12 @@ export const RESOURCE_META_CLASS = [
 ].join(" ")
 
 export const FILTER_GRID_CLASS = [
-  "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+  "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-3",
   "xl:grid-cols-5",
 ].join(" ")
 
 export const FILTER_GRID_WIDE_CLASS = [
-  "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+  "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-3",
   "xl:grid-cols-6",
 ].join(" ")
 
