@@ -18,9 +18,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import {
   VehicleTabPanel,
+  VehicleSwipeArea,
   VehicleTabsBar,
 } from "@/components/vehicle-tabs-bar"
-import { parseVehicleTab, VEHICLE_TAB_PARAM } from "@/lib/vehicle-tabs"
+import {
+  parseVehicleTab,
+  VEHICLE_TAB_PARAM,
+  type VehicleTabId,
+} from "@/lib/vehicle-tabs"
 import { useAuthStore } from "@/stores/auth-store"
 import type {
   Vehicle,
@@ -71,6 +76,17 @@ export default function VehicleDetailPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = parseVehicleTab(searchParams.get(VEHICLE_TAB_PARAM))
+
+  function changeTab(tab: VehicleTabId) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set(VEHICLE_TAB_PARAM, tab)
+        return next
+      },
+      { replace: true },
+    )
+  }
   const currentUser = useAuthStore((state) => state.user)
   const isAdmin = currentUser?.roles.includes("ROLE_ADMIN") ?? false
   const [vehicle, setVehicle] = useState<Vehicle | null>(null)
@@ -266,20 +282,9 @@ export default function VehicleDetailPage() {
 
       {archiveError && <div className={ALERT_CLASS}>{archiveError}</div>}
 
-      <VehicleTabsBar
-        active={activeTab}
-        onChange={(tab) => {
-          setSearchParams(
-            (current) => {
-              const next = new URLSearchParams(current)
-              next.set(VEHICLE_TAB_PARAM, tab)
-              return next
-            },
-            { replace: true },
-          )
-        }}
-      />
+      <VehicleTabsBar active={activeTab} onChange={changeTab} />
 
+      <VehicleSwipeArea active={activeTab} onChange={changeTab}>
       <VehicleTabPanel id="general" active={activeTab}>
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Informations générales</h2>
@@ -382,6 +387,7 @@ export default function VehicleDetailPage() {
           emptyLabel="Aucun document disponible pour ce véhicule."
         />
       </VehicleTabPanel>
+      </VehicleSwipeArea>
     </div>
   )
 }
