@@ -1,7 +1,7 @@
 info:
   name: "DELETE /maintenance_types/{id} — 204 clean up the maintenance type"
   type: http
-  seq: 11
+  seq: 12
 
 http:
   method: DELETE
