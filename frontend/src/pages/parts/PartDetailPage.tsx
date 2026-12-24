@@ -106,7 +106,7 @@ export default function PartDetailPage() {
       >
         <div className="space-y-2">
           <div className="text-sm text-muted-foreground">Stock</div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {partName(part)}
           </h1>
           <div className="flex flex-wrap items-center gap-2">

@@ -43,7 +43,7 @@ import {
 } from "./components"
 
 const EVENT_CARD_CLASS = [
-  "relative ring-0 transition-colors",
+  "relative gap-3 py-3 ring-0 transition-colors",
   "hover:border-primary/35 hover:bg-muted/30",
 ].join(" ")
 
