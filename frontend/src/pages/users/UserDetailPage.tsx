@@ -213,7 +213,7 @@ function PageHeader({
   return (
     <div className={PAGE_HEADER_CLASS}>
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
           {userDisplayName(user)}
         </h1>
         <div className="flex flex-wrap gap-2">

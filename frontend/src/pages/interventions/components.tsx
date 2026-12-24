@@ -61,20 +61,20 @@ export function InterventionCard({
   return (
     <Card
       className={
-        "relative ring-0 transition-colors "
+        "relative gap-0 py-0 ring-0 transition-colors "
           + "hover:border-primary/35 hover:bg-muted/30"
       }
     >
       <Link to={to} className="absolute inset-0 z-10 rounded-xl" />
-      <CardContent className="space-y-4 p-5">
+      <CardContent className="space-y-3 p-4">
         <div
           className={
             "flex flex-col gap-3 sm:flex-row sm:items-start "
               + "sm:justify-between"
           }
         >
-          <div className="space-y-2">
-            <div className="text-lg font-semibold">
+          <div className="space-y-1.5">
+            <div className="text-base font-semibold">
               {intervention.maintenanceType?.name ?? "Intervention"}
             </div>
             <InterventionBadges

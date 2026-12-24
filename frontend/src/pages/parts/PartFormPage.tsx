@@ -172,7 +172,7 @@ export default function PartFormPage() {
         }
       >
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {isEditing ? "Modifier le stock" : "Ajouter un stock"}
           </h1>
           <p className="text-sm text-muted-foreground">
