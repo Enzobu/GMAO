@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 
+import { getFieldErrors, getViolations } from "@/lib/api-errors"
 import {
   createVehicle,
   getUsers,
@@ -59,6 +60,9 @@ const SAVE_ERROR = [
   "Vérifiez les champs saisis.",
 ].join(" ")
 
+// API fields whose violation is displayed under the matching input.
+const INLINE_ERROR_FIELDS = ["registration"]
+
 type VehicleFormState = typeof emptyForm
 
 export default function VehicleFormPage() {
@@ -74,6 +78,7 @@ export default function VehicleFormPage() {
   const [isLoading, setIsLoading] = useState(isEditing)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (error) {
@@ -131,6 +136,7 @@ export default function VehicleFormPage() {
 
     setIsSaving(true)
     setError(null)
+    setFieldErrors({})
 
     try {
       const payload = formToPayload(form, isAdmin)
@@ -139,8 +145,14 @@ export default function VehicleFormPage() {
         : await createVehicle(payload)
 
       navigate(`/vehicles/${saved.id}`)
-    } catch {
-      setError(SAVE_ERROR)
+    } catch (error_) {
+      setFieldErrors(getFieldErrors(error_))
+      // Violations shown under their input are not repeated in the banner.
+      const otherMessages = getViolations(error_)
+        .filter(({ propertyPath }) => !INLINE_ERROR_FIELDS.includes(propertyPath))
+        .map(({ message }) => message)
+
+      setError(otherMessages.length > 0 ? otherMessages.join(" ") : SAVE_ERROR)
     } finally {
       setIsSaving(false)
     }
@@ -208,6 +220,7 @@ export default function VehicleFormPage() {
               value={form.registration}
               maxLength={REGISTRATION_MAX_LENGTH}
               onChange={updateRegistration}
+              error={fieldErrors.registration}
               required
               disabled={!canEdit}
             />

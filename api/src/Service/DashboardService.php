@@ -283,6 +283,8 @@ final readonly class DashboardService
                 type: 'maintenance',
                 title: sprintf('Entretien %s', $maintenance->getMaintenanceType()?->getName() ?? 'prévu'),
                 subtitle: $maintenance->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $maintenance->getId(),
+                vehicleId: $maintenance->getVehicle()?->getId(),
                 date: $maintenance->getPlannedAt(),
                 now: $now,
                 overdueLabel: 'En retard',
@@ -315,6 +317,8 @@ final readonly class DashboardService
                 type: 'insurance',
                 title: sprintf('Assurance %s', $insurance->getProviderName()),
                 subtitle: $insurance->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $insurance->getId(),
+                vehicleId: $insurance->getVehicle()?->getId(),
                 date: $insurance->getEndDate(),
                 now: $now,
                 overdueLabel: 'Expirée',
@@ -348,6 +352,8 @@ final readonly class DashboardService
                 type: 'inspection',
                 title: 'Contrôle technique',
                 subtitle: $inspection->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $inspection->getId(),
+                vehicleId: $inspection->getVehicle()?->getId(),
                 date: $inspection->getValidUntil(),
                 now: $now,
                 overdueLabel: 'Expiré',
@@ -379,6 +385,8 @@ final readonly class DashboardService
                 type: 'maintenance',
                 title: sprintf('Entretien %s réalisé', $maintenance->getMaintenanceType()?->getName() ?? ''),
                 subtitle: $maintenance->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $maintenance->getId(),
+                vehicleId: $maintenance->getVehicle()?->getId(),
                 date: $maintenance->getFinishedAt(),
             ),
             $qb->getQuery()->getResult(),
@@ -406,6 +414,8 @@ final readonly class DashboardService
                 type: 'insurance',
                 title: sprintf('Assurance %s ajoutée', $insurance->getProviderName()),
                 subtitle: $insurance->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $insurance->getId(),
+                vehicleId: $insurance->getVehicle()?->getId(),
                 date: $insurance->getCreatedAt(),
             ),
             $qb->getQuery()->getResult(),
@@ -433,6 +443,8 @@ final readonly class DashboardService
                 type: 'inspection',
                 title: 'Contrôle technique ajouté',
                 subtitle: $inspection->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+                id: $inspection->getId(),
+                vehicleId: $inspection->getVehicle()?->getId(),
                 date: $inspection->getInspectionDate(),
             ),
             $qb->getQuery()->getResult(),
@@ -440,12 +452,14 @@ final readonly class DashboardService
     }
 
     /**
-     * @return array{type:string,severity:string,priority:int,title:string,subtitle:string,date:string,meta:string}
+     * @return array{type:string,severity:string,priority:int,title:string,subtitle:string,id:?int,vehicleId:?int,date:string,meta:string}
      */
     private function buildDashboardItem(
         string $type,
         string $title,
         string $subtitle,
+        ?int $id,
+        ?int $vehicleId,
         ?\DateTimeImmutable $date,
         \DateTimeImmutable $now,
         string $overdueLabel,
@@ -460,20 +474,24 @@ final readonly class DashboardService
             'priority' => $isOverdue ? 0 : 1,
             'title' => $title,
             'subtitle' => $subtitle,
+            'id' => $id,
+            'vehicleId' => $vehicleId,
             'date' => $this->formatDate($date),
             'meta' => $this->formatRelativeDueDate($days, $isOverdue ? $overdueLabel : $upcomingLabel),
         ];
     }
 
     /**
-     * @return array{type:string,title:string,subtitle:string,date:string,meta:string}
+     * @return array{type:string,title:string,subtitle:string,id:?int,vehicleId:?int,date:string,meta:string}
      */
-    private function buildRecentItem(string $type, string $title, string $subtitle, ?\DateTimeImmutable $date): array
+    private function buildRecentItem(string $type, string $title, string $subtitle, ?int $id, ?int $vehicleId, ?\DateTimeImmutable $date): array
     {
         return [
             'type' => $type,
             'title' => trim($title),
             'subtitle' => $subtitle,
+            'id' => $id,
+            'vehicleId' => $vehicleId,
             'date' => $this->formatDate($date),
             'meta' => $date?->format('d/m/Y') ?? '',
         ];

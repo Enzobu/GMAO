@@ -40,6 +40,16 @@ frontend/src/types/       types TypeScript
 Il ajoute automatiquement le token Bearer et redirige vers `/login` en cas de
 réponse `401`.
 
+## Erreurs de validation (422)
+
+`frontend/src/lib/api-errors.ts` extrait les violations d'une réponse `422`
+(`violations[].propertyPath` et `message`, format API Platform) :
+`getViolations`, `getFieldErrors` (un message par champ) et `saveErrorMessage`
+(messages de l'API, sinon message générique). Les formulaires affichent le message
+de l'API ; le formulaire véhicule le place sous le champ concerné (`Field` accepte
+une prop `error`). Les erreurs autres que `422` (500, réseau) gardent le message
+générique du formulaire.
+
 Les fichiers dans `frontend/src/api/` exposent des fonctions par domaine :
 véhicules, interventions, documents, profil, dashboard, stock, configuration,
 etc.

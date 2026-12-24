@@ -4,6 +4,7 @@ import { isAxiosError } from "axios"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 
 import { getMaintenanceTypes } from "@/api/configuration"
+import { getViolations } from "@/lib/api-errors"
 import {
   createMaintenancePlan,
   deleteMaintenancePlan,
@@ -372,6 +373,12 @@ function validatePlanForm(form: PlanFormState, isCreation: boolean) {
 
 function apiErrorMessage(error: unknown, fallback = DEFAULT_ERROR) {
   if (isAxiosError(error)) {
+    const violations = getViolations(error)
+
+    if (violations.length > 0) {
+      return violations.map(({ message }) => message).join(" ")
+    }
+
     const data = error.response?.data as
       | { detail?: string; description?: string; message?: string }
       | undefined

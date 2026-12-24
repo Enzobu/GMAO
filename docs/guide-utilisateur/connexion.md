@@ -16,8 +16,9 @@ consulter avant d'être redirigé vers la connexion.
 
 ## Session expirée
 
-Si votre session expire ou si votre accès n'est plus valide, l'application vous
-redirige automatiquement vers la page de connexion.
+Votre session se renouvelle automatiquement et reste ouverte jusqu'à 30 jours
+d'inactivité. Si elle expire, si votre mot de passe a été changé ou si vous vous
+êtes déconnecté, l'application vous redirige vers la page de connexion.
 
 Reconnectez-vous pour reprendre votre navigation.
 
