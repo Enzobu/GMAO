@@ -54,7 +54,8 @@ Vous êtes redirigé vers la page de connexion et la session locale est supprim�
 ## Apparence
 
 La page **Paramètres** de la barre latérale permet de choisir une palette de
-couleurs.
+couleurs. La palette par défaut est le bleu ; ton choix est conservé
+sur l'appareil.
 
 Le bouton de thème dans l'en-tête permet de basculer entre les modes clair,
 sombre et système.

@@ -72,6 +72,11 @@ La configuration shadcn est dans `frontend/components.json`.
 
 Tailwind v4 est configuré via le plugin Vite `@tailwindcss/vite`. Les thèmes et
 palettes sont définis dans `frontend/src/index.css` et les helpers associés.
+Les couleurs sont des variables `oklch` (clair et sombre) ; la palette par défaut
+est `blue`. Les jetons sémantiques `success`, `warning` et `destructive` ont une
+variante `-soft` pour les badges. Les polices Geist et Geist Mono sont servies
+en local (`@fontsource-variable`), sans appel à un service externe.
+La maquette de référence est `docs/maquette/gmao-maquette.html`.
 
 ## État client
 
