@@ -95,8 +95,9 @@ Sur un grand écran, toutes les sections de la fiche sont affichées les unes so
 les autres. Sur téléphone et tablette, elles sont réparties en onglets
 (**Général**, **Assurance et CT**, **Interventions**, **Documents**) ; l'onglet
 choisi est conservé si vous rechargez la page. Vous pouvez aussi passer d'un
-onglet à l'autre en glissant le doigt vers la gauche ou la droite sur le contenu
-(sans effet sur un tableau qui défile latéralement).
+onglet à l'autre en glissant le doigt vers la gauche ou la droite n'importe où
+sous les onglets : le contenu suit le doigt et glisse comme un carrousel (sans
+effet sur un tableau qui défile latéralement).
 
 La fiche véhicule regroupe :
 
