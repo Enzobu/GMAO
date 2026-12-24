@@ -85,9 +85,13 @@ d'entretien (intervalle en km et/ou en mois, dernière réalisation).
   type est terminée (jamais en arrière dans le temps) et recopie les échéances
   sur l'intervention. Ces champs (`nextDueAt`, `nextDueMileage`) sont en
   lecture seule sur l'API des interventions.
-- Le dashboard compte un véhicule comme en retard si un de ses plans l'est.
+- Le dashboard compte un véhicule comme en retard si un de ses plans l'est, et
+  liste dans `upcoming` les plans « bientôt dus » ou en retard (type
+  `maintenance_plan`, mêmes règles que `computeStatus()`). `upcoming` contient
+  au plus 20 éléments, triés par date ; `stats.alerts` en donne le total.
 - Chaque élément de `upcoming` et `recentActivity` porte `id` et `vehicleId` : le front
-  s'en sert pour ouvrir la fiche (intervention, contrôle technique ou assurance).
+  s'en sert pour ouvrir la fiche (intervention, contrôle technique, assurance, ou
+  l'onglet Interventions du véhicule pour un plan d'entretien).
 
 ## Pagination et formats
 

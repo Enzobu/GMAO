@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -91,5 +92,60 @@ describe("DashboardPage activity lists", () => {
     await screen.findByText("Assurance MAIF")
 
     expect(screen.queryByRole("link", { name: /Assurance MAIF/ })).toBeNull()
+  })
+
+  it("links a maintenance plan to the interventions tab of its vehicle", async () => {
+    mocks.getDashboard.mockResolvedValue({
+      ...data,
+      upcoming: [
+        {
+          type: "maintenance_plan",
+          severity: "warning",
+          title: "Plan Vidange annuelle",
+          subtitle: "Focus",
+          id: 9,
+          vehicleId: 4,
+          date: "2027-01-06",
+          meta: "Dû dans 13 j",
+        },
+      ],
+    })
+
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole("link", { name: /Plan Vidange annuelle/ }))
+      .toHaveAttribute("href", "/vehicles/4?onglet=interventions")
+  })
+
+  it("folds a long list of upcoming items and expands it on demand", async () => {
+    const many = Array.from({ length: 11 }, (_, index) => ({
+      type: "maintenance" as const,
+      severity: "danger" as const,
+      title: `Entretien ${index + 1}`,
+      subtitle: "Focus",
+      id: index + 1,
+      vehicleId: 1,
+      date: "2026-12-01",
+      meta: "En retard",
+    }))
+    mocks.getDashboard.mockResolvedValue({ ...data, upcoming: many })
+
+    render(
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>,
+    )
+
+    await screen.findByText("Entretien 1")
+    expect(screen.queryByText("Entretien 9")).toBeNull()
+
+    await userEvent.click(screen.getByRole("button", { name: "Voir les 3 autres" }))
+
+    expect(screen.getByText("Entretien 11")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Réduire" })).toBeInTheDocument()
   })
 })

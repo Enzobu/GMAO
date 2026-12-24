@@ -1,7 +1,7 @@
 info:
   name: "DELETE /part_types/{id} — 409 a part type used by a part cannot be deleted"
   type: http
-  seq: 14
+  seq: 15
 
 http:
   method: DELETE

@@ -37,8 +37,11 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
+const COLLAPSED_ITEMS = 8
+
 const itemIcons: Record<DashboardItemType, typeof Wrench> = {
   maintenance: Wrench,
+  maintenance_plan: Wrench,
   insurance: Shield,
   inspection: ClipboardCheck,
 }
@@ -402,6 +405,10 @@ function DashboardListCard({
   items,
   showSeverity = false,
 }: DashboardListCardProps) {
+  const [expanded, setExpanded] = useState(false)
+  const hiddenCount = Math.max(0, items.length - COLLAPSED_ITEMS)
+  const visibleItems = expanded ? items : items.slice(0, COLLAPSED_ITEMS)
+
   let content: ReactNode
 
   if (loading) {
@@ -415,7 +422,7 @@ function DashboardListCard({
   } else if (items.length > 0) {
     content = (
       <div className="min-w-0 divide-y divide-border">
-        {items.map((item, index) => {
+        {visibleItems.map((item, index) => {
           const Icon = itemIcons[item.type]
           const severityClassName = item.severity
             ? severityClassNames[item.severity]
@@ -507,6 +514,21 @@ function DashboardListCard({
 
       <CardContent className="p-0">
         {content}
+
+        {hiddenCount > 0 && !loading && (
+          <div className="border-t border-border p-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? "Réduire" : `Voir les ${hiddenCount} autres`}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   )
