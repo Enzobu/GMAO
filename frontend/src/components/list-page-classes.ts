@@ -4,7 +4,7 @@ export const CARD_LINK_CLASS = [
 ].join(" ")
 
 export const RESOURCE_CARD_CLASS = [
-  "relative border border-foreground/10 ring-0 transition-colors",
+  "relative ring-0 transition-colors",
   "hover:border-primary/35 hover:bg-muted/30",
 ].join(" ")
 
@@ -24,6 +24,5 @@ export const FILTER_GRID_WIDE_CLASS = [
 ].join(" ")
 
 export const READ_ONLY_BADGE_CLASS = [
-  "border-amber-500/30 bg-amber-500/10 text-amber-700",
-  "dark:text-amber-300",
+  "border-warning/30 bg-warning-soft text-warning",
 ].join(" ")

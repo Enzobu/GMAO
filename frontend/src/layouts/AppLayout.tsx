@@ -205,8 +205,8 @@ export default function AppLayout() {
                     <DropdownMenuItem
                       variant="destructive"
                       className={[
-                        "cursor-pointer text-red-500 focus:text-red-500",
-                        "[&_svg]:text-red-500",
+                        "cursor-pointer text-destructive focus:text-destructive",
+                        "[&_svg]:text-destructive",
                       ].join(" ")}
                       onClick={async () => {
                         await revokeSession()
@@ -214,7 +214,7 @@ export default function AppLayout() {
                         globalThis.location.href = "/login"
                       }}
                     >
-                      <LogOut className="mr-2 h-4 w-4 text-red-500" />
+                      <LogOut className="mr-2 h-4 w-4 text-destructive" />
                       Déconnexion
                     </DropdownMenuItem>
                   </DropdownMenuContent>
