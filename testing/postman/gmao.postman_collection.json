@@ -15989,6 +15989,123 @@
           }
         },
         {
+          "name": "POST /maintenance_plans — 201 annual plan due in 10 days (for the dashboard)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var d = new Date(); d.setMonth(d.getMonth() - 12); d.setDate(d.getDate() + 10); pm.environment.set(\"qaDueSoonDate\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"id is number\", function () { pm.expect(typeof g(pm.response.json(), \"id\")).to.equal(\"number\"); });",
+                  "pm.test(\"status = \\\"due_soon\\\"\", function () { pm.expect(g(pm.response.json(), \"status\")).to.deep.equal(\"due_soon\"); });",
+                  "pm.environment.set(\"qaDashPlanId\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance_plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance_plans"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"intervalMonths\": 12,\n  \"lastDoneAt\": \"{{qaDueSoonDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /dashboard — 200 lists the maintenance plan that is due soon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"upcoming has an item with type = maintenance_plan\", function () { pm.expect(g(pm.response.json(), \"upcoming\").some(function (i) { return g(i, \"type\") === \"maintenance_plan\"; })).to.equal(true); });",
+                  "pm.test(\"upcoming has an item with severity = warning\", function () { pm.expect(g(pm.response.json(), \"upcoming\").some(function (i) { return g(i, \"severity\") === \"warning\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /dashboard — 200 user sees its own figures",
           "event": [
             {
@@ -16081,6 +16198,53 @@
     {
       "name": "Cleanup",
       "item": [
+        {
+          "name": "DELETE /maintenance_plans/{id} — 204 clean up the dashboard plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance_plans/{{qaDashPlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance_plans",
+                "{{qaDashPlanId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "DELETE /maintenances/{id} — 204 clean up the maintenance",
           "event": [

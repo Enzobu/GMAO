@@ -23,11 +23,17 @@ La section **Activité à venir** liste les événements à surveiller dans les 
 prochains jours :
 
 - entretiens prévus ;
+- plans d'entretien « bientôt dus » ou en retard (à 30 jours ou 1 000 km de
+  l'échéance, comme sur la fiche du véhicule) ;
 - assurances ;
 - contrôles techniques.
 
 Les éléments peuvent être mis en avant avec un niveau d'alerte, par exemple
-warning ou danger.
+warning ou danger. Cliquez sur une ligne pour ouvrir sa page ; un plan
+d'entretien ouvre l'onglet Interventions du véhicule.
+
+Les éléments en retard apparaissent en premier. La liste en montre huit ; le
+bouton **Voir les … autres** affiche le reste (jusqu'à vingt éléments).
 
 ## Historique des entretiens
 

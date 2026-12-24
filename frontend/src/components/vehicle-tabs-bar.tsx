@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react"
+import { useRef, type KeyboardEvent, type ReactNode, type TouchEvent } from "react"
 
 import {
   nextTabIndex,
@@ -7,6 +7,7 @@ import {
   vehicleTabId,
   type VehicleTabId,
 } from "@/lib/vehicle-tabs"
+import { isInHorizontalScroller, swipeDirection, swipeTarget } from "@/lib/swipe"
 import { cn } from "@/lib/utils"
 
 // Shown below `lg` only: from `lg` up all the panels are visible at once.
@@ -87,6 +88,68 @@ export function VehicleTabPanel({
       id={vehiclePanelId(id)}
       aria-labelledby={vehicleTabId(id)}
       className={cn("space-y-5", id !== active && "hidden lg:block")}
+    >
+      {children}
+    </div>
+  )
+}
+
+// Swipe sideways on the content to change tab. Only below `lg`, where the tabs
+// are shown; on large screens every panel is visible and nothing happens.
+export function VehicleSwipeArea({
+  active,
+  onChange,
+  children,
+}: Readonly<{
+  active: VehicleTabId
+  onChange: (id: VehicleTabId) => void
+  children: ReactNode
+}>) {
+  const start = useRef<{ x: number; y: number; ignored: boolean } | null>(null)
+
+  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
+    const touch = event.touches[0]
+
+    start.current = event.touches.length === 1
+      ? {
+          x: touch.clientX,
+          y: touch.clientY,
+          ignored: isInHorizontalScroller(event.target, event.currentTarget),
+        }
+      : null
+  }
+
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const origin = start.current
+    start.current = null
+
+    if (!origin || origin.ignored || !globalThis.matchMedia("(max-width: 1023px)").matches) {
+      return
+    }
+
+    const touch = event.changedTouches[0]
+    const direction = swipeDirection(touch.clientX - origin.x, touch.clientY - origin.y)
+
+    if (!direction) {
+      return
+    }
+
+    const current = VEHICLE_TABS.findIndex((tab) => tab.id === active)
+    const next = swipeTarget(direction, current, VEHICLE_TABS.length)
+
+    if (next !== current) {
+      onChange(VEHICLE_TABS[next].id)
+    }
+  }
+
+  return (
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => {
+        start.current = null
+      }}
+      className="space-y-5"
     >
       {children}
     </div>
