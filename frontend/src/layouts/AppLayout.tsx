@@ -80,15 +80,15 @@ export default function AppLayout() {
         {/* Sidebar */}
         <aside
           className={[
-            "fixed inset-y-0 left-0 z-50 hidden w-72 border-r",
-            "border-border bg-card lg:block",
+            "fixed inset-y-0 left-0 z-50 hidden w-60 border-r",
+            "border-border bg-sidebar lg:block",
           ].join(" ")}
         >
           <SidebarContent isAdmin={isAdmin} />
         </aside>
 
         {/* Main */}
-        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-72">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-60">
           {/* Header */}
           <header
             className={[
@@ -98,8 +98,8 @@ export default function AppLayout() {
           >
             <div
               className={[
-                "flex h-16 min-w-0 items-center gap-2 px-3",
-                "sm:h-20 sm:gap-4 sm:px-6 lg:px-8",
+                "flex h-14 min-w-0 items-center gap-2 px-3",
+                "sm:gap-3 sm:px-6"
               ].join(" ")}
             >
               <Sheet
@@ -110,7 +110,7 @@ export default function AppLayout() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-10 w-10 shrink-0 rounded-xl lg:hidden"
+                    className="size-8.5 shrink-0 lg:hidden"
                   >
                     <Menu className="h-4 w-4" />
                     <span className="sr-only">Ouvrir le menu</span>
@@ -139,7 +139,7 @@ export default function AppLayout() {
               <div
                 className={[
                   "ml-auto flex shrink-0 items-center gap-2",
-                  "sm:gap-4",
+                  "sm:gap-3",
                 ].join(" ")}
               >
                 <ThemeToggle />
@@ -147,7 +147,7 @@ export default function AppLayout() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="hidden h-11 w-11 rounded-xl sm:inline-flex"
+                  className="hidden size-8.5 sm:inline-flex"
                 >
                   <Bell className="h-4 w-4" />
                 </Button>
@@ -156,27 +156,28 @@ export default function AppLayout() {
                   <DropdownMenuTrigger asChild>
                     <button
                       className={[
-                        "flex items-center gap-3 rounded-xl border",
-                        "border-border bg-card p-1.5 shadow-sm transition",
-                        "hover:bg-muted/40 sm:px-4 sm:py-2",
+                        "flex items-center gap-2.5 rounded-lg border",
+                        "border-border bg-card p-1 shadow-card transition",
+                        "outline-none hover:bg-muted focus-visible:ring-3",
+                        "focus-visible:ring-ring/50 sm:py-1 sm:pr-3",
                       ].join(" ")}
                     >
                       <div
                         className={[
-                          "flex h-10 w-10 items-center justify-center",
-                          "rounded-xl bg-primary font-semibold",
-                          "text-primary-foreground",
+                          "flex size-7 items-center justify-center",
+                          "rounded-full bg-accent text-xs font-semibold",
+                          "text-accent-foreground",
                         ].join(" ")}
                       >
                         {user?.initials ?? "?"}
                       </div>
 
                       <div className="hidden text-left sm:block">
-                        <p className="text-sm font-medium">
+                        <p className="text-[13px] leading-tight font-medium">
                           {user?.displayName ?? user?.email ?? "Utilisateur"}
                         </p>
 
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[11px] leading-tight text-muted-foreground">
                           {isAdmin
                             ? "Administrateur"
                             : "Utilisateur"}
@@ -223,9 +224,11 @@ export default function AppLayout() {
           </header>
 
           {/* Content */}
-          <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-            <Breadcrumbs />
-            <Outlet />
+          <main className="min-w-0 flex-1 p-4 sm:p-6">
+            <div className="mx-auto w-full max-w-[1280px]">
+              <Breadcrumbs />
+              <Outlet />
+            </div>
           </main>
         </div>
       </div>
@@ -241,27 +244,27 @@ type SidebarContentProps = Readonly<{
 function SidebarContent({ isAdmin, onNavigate }: SidebarContentProps) {
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border p-6">
-        <div className="flex items-center gap-4">
+      <div className="border-b border-border p-4">
+        <div className="flex items-center gap-3">
           <div
             className={[
-              "flex h-14 w-14 items-center justify-center rounded-2xl",
-              "bg-primary text-primary-foreground shadow-lg",
+              "flex h-10 w-10 items-center justify-center rounded-xl",
+              "bg-primary text-primary-foreground shadow-card",
             ].join(" ")}
           >
-            <Wrench className="h-6 w-6" />
+            <Wrench className="h-5 w-5" />
           </div>
 
           <div>
-            <h1 className="text-lg font-semibold">GMAO</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-sm leading-tight font-semibold">GMAO</h1>
+            <p className="text-xs text-muted-foreground">
               Gestion d'entretien
             </p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-2 p-4">
+      <nav className="flex-1 space-y-0.5 p-3">
         {navigation.map((item) => (
           <SidebarNavLink
             key={item.path}
@@ -271,7 +274,7 @@ function SidebarContent({ isAdmin, onNavigate }: SidebarContentProps) {
         ))}
       </nav>
 
-      <div className="border-t border-border p-4">
+      <div className="space-y-0.5 border-t border-border p-3">
         <SidebarExternalLink href={documentationUrl} onNavigate={onNavigate}>
           Documentation
         </SidebarExternalLink>
@@ -284,7 +287,7 @@ function SidebarContent({ isAdmin, onNavigate }: SidebarContentProps) {
           <SidebarFooterLink
             to="/configuration"
             onNavigate={onNavigate}
-            className="mt-2"
+            className="mt-0"
           >
             Configuration
           </SidebarFooterLink>
@@ -307,10 +310,10 @@ function SidebarNavLink({ item, onNavigate }: SidebarNavLinkProps) {
       to={item.path}
       onClick={onNavigate}
       className={({ isActive }) => [
-        "flex h-12 items-center gap-3 rounded-xl px-4 text-sm",
-        "font-medium transition-all",
+        "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm",
+        "font-medium transition-colors",
         isActive
-          ? "bg-primary text-primary-foreground shadow-md"
+          ? "bg-accent text-accent-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
       ].join(" ")}
     >
@@ -345,12 +348,12 @@ function SidebarExternalLink({
       rel="noreferrer"
       onClick={onNavigate}
       className={[
-        "flex h-12 items-center rounded-xl px-4 text-sm",
-        "font-medium text-muted-foreground transition-all",
+        "flex h-9 items-center rounded-lg px-2.5 text-sm",
+        "font-medium text-muted-foreground transition-colors",
         "hover:bg-muted hover:text-foreground",
       ].join(" ")}
     >
-      <BookOpen className="mr-3 h-4 w-4" />
+      <BookOpen className="mr-2.5 h-4 w-4" />
       {children}
     </a>
   )
@@ -367,15 +370,15 @@ function SidebarFooterLink({
       to={to}
       onClick={onNavigate}
       className={({ isActive }) => [
-        "flex h-12 items-center rounded-xl px-4 text-sm",
-        "font-medium transition-all",
+        "flex h-9 items-center rounded-lg px-2.5 text-sm",
+        "font-medium transition-colors",
         isActive
-          ? "bg-primary text-primary-foreground shadow-md"
+          ? "bg-accent text-accent-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
       ].filter(Boolean).join(" ")}
     >
-      <Settings className="mr-3 h-4 w-4" />
+      <Settings className="mr-2.5 h-4 w-4" />
       {children}
     </NavLink>
   )

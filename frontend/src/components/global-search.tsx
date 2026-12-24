@@ -221,8 +221,8 @@ export function GlobalSearch({ className }: Readonly<{ className?: string }>) {
         value={query}
         placeholder="Rechercher..."
         className={cn(
-          "h-11 rounded-xl border-border bg-card pr-10 pl-10",
-          "sm:h-12 sm:pr-20",
+          "h-8.5 rounded-lg border-border bg-card pr-10 pl-10",
+          "sm:pr-20",
         )}
         onFocus={() => {
           setIsOpen(true)
@@ -266,7 +266,7 @@ export function GlobalSearch({ className }: Readonly<{ className?: string }>) {
           className={cn(
             "absolute top-full right-0 left-0 z-50 mt-2",
             "min-w-[min(22rem,calc(100vw-2rem))] overflow-hidden",
-            "rounded-xl border bg-popover text-popover-foreground",
+            "rounded-lg border bg-popover text-popover-foreground",
             "shadow-xl sm:min-w-0",
           )}
         >
