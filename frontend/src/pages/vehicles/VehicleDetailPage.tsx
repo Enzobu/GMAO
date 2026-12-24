@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Download } from "lucide-react"
 
 import {
@@ -16,6 +16,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import {
+  VehicleTabPanel,
+  VehicleTabsBar,
+} from "@/components/vehicle-tabs-bar"
+import { parseVehicleTab, VEHICLE_TAB_PARAM } from "@/lib/vehicle-tabs"
 import { useAuthStore } from "@/stores/auth-store"
 import type {
   Vehicle,
@@ -64,6 +69,8 @@ const WARNING_CLASS = [
 export default function VehicleDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = parseVehicleTab(searchParams.get(VEHICLE_TAB_PARAM))
   const currentUser = useAuthStore((state) => state.user)
   const isAdmin = currentUser?.roles.includes("ROLE_ADMIN") ?? false
   const [vehicle, setVehicle] = useState<Vehicle | null>(null)
@@ -259,6 +266,21 @@ export default function VehicleDetailPage() {
 
       {archiveError && <div className={ALERT_CLASS}>{archiveError}</div>}
 
+      <VehicleTabsBar
+        active={activeTab}
+        onChange={(tab) => {
+          setSearchParams(
+            (current) => {
+              const next = new URLSearchParams(current)
+              next.set(VEHICLE_TAB_PARAM, tab)
+              return next
+            },
+            { replace: true },
+          )
+        }}
+      />
+
+      <VehicleTabPanel id="general" active={activeTab}>
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Informations générales</h2>
         <div className="grid gap-3 xl:grid-cols-2">
@@ -314,7 +336,9 @@ export default function VehicleDetailPage() {
           </CardContent>
         </Card>
       </section>
+      </VehicleTabPanel>
 
+      <VehicleTabPanel id="assurance" active={activeTab}>
       <section className="space-y-3">
         <h2 className="text-base font-semibold">
           Assurance & Contrôle technique
@@ -331,7 +355,9 @@ export default function VehicleDetailPage() {
           />
         </div>
       </section>
+      </VehicleTabPanel>
 
+      <VehicleTabPanel id="interventions" active={activeTab}>
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Interventions</h2>
         <MaintenanceCard
@@ -346,13 +372,16 @@ export default function VehicleDetailPage() {
           onChanged={() => setReloadKey((key) => key + 1)}
         />
       </section>
+      </VehicleTabPanel>
 
-      <DocumentsPanel
-        parent={{ type: "vehicles", id: vehicle.id }}
-        canManage={canEdit}
-        canDelete={isAdmin}
-        emptyLabel="Aucun document disponible pour ce véhicule."
-      />
+      <VehicleTabPanel id="documents" active={activeTab}>
+        <DocumentsPanel
+          parent={{ type: "vehicles", id: vehicle.id }}
+          canManage={canEdit}
+          canDelete={isAdmin}
+          emptyLabel="Aucun document disponible pour ce véhicule."
+        />
+      </VehicleTabPanel>
     </div>
   )
 }
