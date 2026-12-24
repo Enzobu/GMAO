@@ -1,8 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import {
   AlertTriangle,
-  BarChart3,
-  CalendarClock,
   CarFront,
   ChevronLeft,
   ChevronRight,
@@ -46,8 +44,8 @@ const itemIcons: Record<DashboardItemType, typeof Wrench> = {
 }
 
 const severityClassNames: Record<DashboardItemSeverity, string> = {
-  danger: "border-red-500/40 bg-red-500/10 text-red-500",
-  warning: "border-amber-500/40 bg-amber-500/10 text-amber-500",
+  danger: "bg-destructive-soft text-destructive",
+  warning: "bg-warning-soft text-warning",
 }
 
 export default function DashboardPage() {
@@ -121,73 +119,59 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="min-w-0 space-y-6 sm:space-y-8">
+    <div className="min-w-0 space-y-4">
       <div className="min-w-0">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
           Dashboard
         </h1>
 
-        <p className="mt-2 text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Vue globale du parc automobile.
         </p>
       </div>
 
       {error && (
-        <Card
-          className={[
-            "rounded-3xl border-red-500/40 bg-red-500/10",
-            "text-red-500 shadow-sm",
-          ].join(" ")}
-        >
-          <CardContent className="p-5">
+        <Card className="border-destructive/40 bg-destructive-soft text-destructive">
+          <CardContent>
             {error}
           </CardContent>
         </Card>
       )}
 
-      <div
-        className={[
-          "grid min-w-0 gap-4 sm:gap-5 md:grid-cols-2",
-          "xl:grid-cols-4",
-        ].join(" ")}
-      >
+      <div className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon
 
           return (
-            <Card
-              key={stat.title}
-              className="rounded-3xl border-border bg-card shadow-sm"
-            >
-              <CardHeader
-                className="flex flex-row items-center justify-between pb-2"
-              >
+            <Card key={stat.title} size="sm" className="gap-1.5">
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle
                   className={[
-                    "min-w-0 break-words text-sm font-medium",
+                    "min-w-0 text-[13px] font-normal break-words",
                     "text-muted-foreground",
                   ].join(" ")}
                 >
                   {stat.title}
                 </CardTitle>
 
-                <div
-                  className={[
-                    "flex h-10 w-10 items-center justify-center",
-                    "rounded-xl bg-primary/10 text-primary",
-                  ].join(" ")}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
+                <Icon className="size-4 shrink-0 text-muted-foreground/70" />
               </CardHeader>
 
               <CardContent>
-                <p className="text-3xl font-bold tracking-tight sm:text-4xl">
+                <p
+                  className={[
+                    "text-[26px] leading-tight font-semibold tracking-tight",
+                    "tabular-nums",
+                    stat.title === "Alertes" && !loading && stat.value
+                      ? "text-destructive"
+                      : "",
+                  ].join(" ")}
+                >
                   {loading ? "..." : stat.value ?? 0}
                 </p>
 
                 {stat.subtitle && !loading && (
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {stat.subtitle}
                   </p>
                 )}
@@ -197,36 +181,45 @@ export default function DashboardPage() {
         })}
       </div>
 
-      <DashboardListCard
-        title="Activité à venir"
-        description={[
-          "Entretiens prévus, contrôles techniques et assurances",
-          "à surveiller sur les 30 prochains jours.",
+      <div
+        className={[
+          "grid min-w-0 items-start gap-3",
+          "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
         ].join(" ")}
-        emptyLabel="Aucune échéance à venir."
-        loading={loading}
-        items={dashboard?.upcoming ?? []}
-        showSeverity
-      />
+      >
+        <DashboardListCard
+          title="Activité à venir"
+          description={[
+            "Entretiens prévus, contrôles techniques et assurances",
+            "à surveiller sur les 30 prochains jours.",
+          ].join(" ")}
+          emptyLabel="Aucune échéance à venir."
+          loading={loading}
+          items={dashboard?.upcoming ?? []}
+          showSeverity
+        />
 
-      <MaintenanceHistoryChart
-        loading={loading}
-        year={maintenanceHistoryYear}
-        data={dashboard?.maintenanceHistory ?? []}
-        onPreviousYear={() => setMaintenanceHistoryYear((year) => year - 1)}
-        onNextYear={() => setMaintenanceHistoryYear((year) => year + 1)}
-      />
+        <div className="grid min-w-0 gap-3">
+          <MaintenanceHistoryChart
+            loading={loading}
+            year={maintenanceHistoryYear}
+            data={dashboard?.maintenanceHistory ?? []}
+            onPreviousYear={() => setMaintenanceHistoryYear((year) => year - 1)}
+            onNextYear={() => setMaintenanceHistoryYear((year) => year + 1)}
+          />
 
-      <DashboardListCard
-        title="Activité récente"
-        description={[
-          "Entretiens, contrôles techniques et assurances ajoutés",
-          "sur les 30 derniers jours.",
-        ].join(" ")}
-        emptyLabel="Aucune activité récente."
-        loading={loading}
-        items={dashboard?.recentActivity ?? []}
-      />
+          <DashboardListCard
+            title="Activité récente"
+            description={[
+              "Entretiens, contrôles techniques et assurances ajoutés",
+              "sur les 30 derniers jours.",
+            ].join(" ")}
+            emptyLabel="Aucune activité récente."
+            loading={loading}
+            items={dashboard?.recentActivity ?? []}
+          />
+        </div>
+      </div>
     </div>
   )
 }
@@ -261,7 +254,7 @@ function MaintenanceHistoryTooltip({
   return (
     <div
       className={[
-        "rounded-xl border border-border bg-popover px-3 py-2",
+        "rounded-lg border border-border bg-popover px-3 py-2",
         "text-sm text-popover-foreground shadow-md",
       ].join(" ")}
     >
@@ -285,93 +278,86 @@ function MaintenanceHistoryChart({
   const hasMaintenance = data.some((item) => item.count > 0)
 
   return (
-    <Card className="min-w-0 rounded-3xl border-border bg-card shadow-sm">
-      <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
+    <Card className="min-w-0 gap-0 py-0">
+      <CardHeader className={CARD_HEADER_CLASS}>
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <CardTitle>
+            <CardTitle className="text-sm font-semibold">
               Entretiens réalisés
             </CardTitle>
 
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Volume mensuel du 1er janvier au 1er janvier suivant.
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
               variant="outline"
-              size="icon"
+              size="icon-sm"
               onClick={onPreviousYear}
               disabled={loading}
               aria-label="Année précédente"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="size-4" />
             </Button>
-            <div className="min-w-20 text-center text-sm font-medium">
+            <div className="min-w-12 text-center text-sm font-medium tabular-nums">
               {year}
             </div>
             <Button
               type="button"
               variant="outline"
-              size="icon"
+              size="icon-sm"
               onClick={onNextYear}
               disabled={loading}
               aria-label="Année suivante"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="size-4" />
             </Button>
-            <div
-              className={[
-                "hidden h-10 w-10 items-center justify-center sm:flex",
-                "rounded-xl bg-primary/10 text-primary",
-              ].join(" ")}
-            >
-              <BarChart3 className="h-5 w-5" />
-            </div>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="px-4 py-4">
         {loading ? (
-          <div className="h-80 animate-pulse rounded-2xl bg-muted/40" />
+          <div className="h-56 animate-pulse rounded-lg bg-muted" />
         ) : (
-          <div className="min-w-0 space-y-4">
-            <div className="h-72 min-w-0 sm:h-80">
+          <div className="min-w-0 space-y-3">
+            <div className="h-56 min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={data}
-                  margin={{ top: 10, right: 8, left: -20, bottom: 0 }}
+                  margin={{ top: 8, right: 4, left: -24, bottom: 0 }}
                 >
                   <CartesianGrid
                     vertical={false}
-                    stroke="hsl(var(--border))"
-                    strokeDasharray="3 3"
+                    stroke="var(--border)"
                   />
                   <XAxis
                     dataKey="month"
                     tickLine={false}
                     axisLine={false}
-                    tickMargin={12}
-                    className="text-xs text-muted-foreground"
+                    tickMargin={10}
+                    interval={0}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   />
                   <YAxis
                     allowDecimals={false}
                     tickLine={false}
                     axisLine={false}
-                    tickMargin={8}
-                    className="text-xs text-muted-foreground"
+                    tickMargin={6}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   />
                   <Tooltip
-                    cursor={{ fill: "hsl(var(--muted))", opacity: 0.35 }}
+                    cursor={{ fill: "var(--muted)", opacity: 0.6 }}
                     content={<MaintenanceHistoryTooltip />}
                   />
                   <Bar
                     dataKey="count"
                     fill="var(--primary)"
-                    radius={[10, 10, 4, 4]}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={22}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -388,6 +374,8 @@ function MaintenanceHistoryChart({
     </Card>
   )
 }
+
+const CARD_HEADER_CLASS = "border-b border-border px-4 py-3"
 
 type DashboardListCardProps = Readonly<{
   title: string
@@ -418,85 +406,69 @@ function DashboardListCard({
 
   if (loading) {
     content = (
-      <div className="space-y-3">
+      <div className="space-y-2 p-4">
         {["first", "second", "third"].map((item) => (
-          <div
-            key={item}
-            className="h-20 animate-pulse rounded-2xl bg-muted/40"
-          />
+          <div key={item} className="h-12 animate-pulse rounded-lg bg-muted" />
         ))}
       </div>
     )
   } else if (items.length > 0) {
     content = (
-      <div className="grid min-w-0 gap-3 xl:grid-cols-2">
+      <div className="min-w-0 divide-y divide-border">
         {items.map((item, index) => {
           const Icon = itemIcons[item.type]
           const severityClassName = item.severity
             ? severityClassNames[item.severity]
-            : "border-border bg-muted/20 text-primary"
+            : "bg-accent text-accent-foreground"
 
           const path = dashboardItemPath(item)
           const rowClassName = [
-            "min-w-0 rounded-2xl border border-border",
-            "bg-muted/20 p-4",
+            "flex min-w-0 items-center gap-3 px-4 py-2.5",
             path
               ? [
-                "block transition-colors hover:bg-muted/50",
+                "transition-colors hover:bg-muted",
                 "focus-visible:outline-none focus-visible:ring-2",
-                "focus-visible:ring-ring",
+                "focus-visible:ring-ring focus-visible:ring-inset",
               ].join(" ")
               : "",
           ].join(" ")
           const rowContent = (
             <>
-              <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                <div
-                  className={[
-                    "flex h-11 w-11 shrink-0 items-center justify-center",
-                    "rounded-xl border",
-                    showSeverity
-                      ? severityClassName
-                      : "border-border bg-primary/10 text-primary",
-                  ].join(" ")}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={[
-                      "flex min-w-0 flex-col gap-2 sm:flex-row",
-                      "sm:items-center sm:justify-between",
-                    ].join(" ")}
-                  >
-                    <p className="min-w-0 break-words font-medium">
-                      {item.title}
-                    </p>
-
-                    <span
-                      className={[
-                        "w-fit max-w-full break-words rounded-full px-2.5",
-                        "py-1 text-xs font-medium",
-                        showSeverity
-                          ? severityClassName
-                          : "bg-primary/10 text-primary",
-                      ].join(" ")}
-                    >
-                      {item.meta}
-                    </span>
-                  </div>
-
-                  <p
-                    className={[
-                      "mt-1 min-w-0 break-words text-sm",
-                      "text-muted-foreground",
-                    ].join(" ")}
-                  >
-                    {item.subtitle}
-                  </p>
-                </div>
+              <div
+                className={[
+                  "flex size-8 shrink-0 items-center justify-center",
+                  "rounded-lg",
+                  showSeverity ? severityClassName : "bg-accent text-accent-foreground",
+                ].join(" ")}
+              >
+                <Icon className="size-4" />
               </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="min-w-0 text-sm leading-tight font-medium break-words">
+                  {item.title}
+                </p>
+
+                <p className="min-w-0 text-[13px] break-words text-muted-foreground">
+                  {item.subtitle}
+                </p>
+              </div>
+
+              <span
+                className={[
+                  "w-fit max-w-[45%] shrink-0 rounded-full px-2 py-0.5",
+                  "text-right text-xs font-medium",
+                  showSeverity ? severityClassName : "text-muted-foreground",
+                ].join(" ")}
+              >
+                {item.meta}
+              </span>
+
+              {path && (
+                <ChevronRight
+                  className="hidden size-4 shrink-0 text-muted-foreground/70 sm:block"
+                />
+              )}
             </>
           )
           const rowKey = `${item.type}-${item.title}-${item.meta}-${index}`
@@ -515,43 +487,25 @@ function DashboardListCard({
     )
   } else {
     content = (
-      <div
-        className={[
-          "rounded-2xl border border-dashed border-border bg-muted/20",
-          "p-8 text-center text-muted-foreground",
-        ].join(" ")}
-      >
+      <div className="p-8 text-center text-sm text-muted-foreground">
         {emptyLabel}
       </div>
     )
   }
 
   return (
-    <Card className="min-w-0 rounded-3xl border-border bg-card shadow-sm">
-      <CardHeader>
-        <div className="flex min-w-0 items-start justify-between gap-4">
-          <div className="min-w-0">
-            <CardTitle>
-              {title}
-            </CardTitle>
+    <Card className="min-w-0 gap-0 py-0">
+      <CardHeader className={CARD_HEADER_CLASS}>
+        <CardTitle className="text-sm font-semibold">
+          {title}
+        </CardTitle>
 
-            <p className="mt-2 break-words text-sm text-muted-foreground">
-              {description}
-            </p>
-          </div>
-
-          <div
-            className={[
-              "flex h-10 w-10 shrink-0 items-center justify-center",
-              "rounded-xl bg-primary/10 text-primary",
-            ].join(" ")}
-          >
-            <CalendarClock className="h-5 w-5" />
-          </div>
-        </div>
+        <p className="text-xs break-words text-muted-foreground">
+          {description}
+        </p>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-0">
         {content}
       </CardContent>
     </Card>
