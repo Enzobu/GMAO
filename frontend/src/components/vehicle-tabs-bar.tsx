@@ -1,4 +1,12 @@
-import { useRef, type KeyboardEvent, type ReactNode, type TouchEvent } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type TouchEvent,
+} from "react"
 
 import {
   nextTabIndex,
@@ -73,6 +81,10 @@ export function VehicleTabsBar({
 }
 
 // Hidden (display: none, so also for screen readers) below `lg` unless active.
+// Below `lg` the panels sit side by side in a sliding track (carousel). Inactive
+// panels are collapsed and invisible while idle, so the page height follows the
+// active panel; during a drag or the slide they stay visible, clipped, so the
+// neighbour can be seen coming in. From `lg` up, every panel is stacked.
 export function VehicleTabPanel({
   id,
   active,
@@ -87,15 +99,31 @@ export function VehicleTabPanel({
       role="tabpanel"
       id={vehiclePanelId(id)}
       aria-labelledby={vehicleTabId(id)}
-      className={cn("space-y-5", id !== active && "hidden lg:block")}
+      className={cn(
+        "space-y-5 max-lg:w-full max-lg:shrink-0",
+        id !== active &&
+          "max-lg:invisible max-lg:h-0 max-lg:overflow-hidden max-lg:group-data-[moving=true]/track:visible max-lg:group-data-[moving=true]/track:h-auto max-lg:group-data-[moving=true]/track:max-h-[70dvh]",
+      )}
     >
       {children}
     </div>
   )
 }
 
-// Swipe sideways on the content to change tab. Only below `lg`, where the tabs
-// are shown; on large screens every panel is visible and nothing happens.
+const SETTLE_MS = 300
+const AXIS_LOCK_PX = 10
+// Past the first/last tab the content follows the finger only a little.
+const EDGE_RESISTANCE = 0.3
+
+type Gesture = {
+  x: number
+  y: number
+  axis: "undecided" | "horizontal" | "vertical"
+}
+
+// Carousel behaviour below `lg`: the content follows the finger, then slides to
+// the neighbouring tab (or snaps back). The whole area is at least one screen
+// high so a swipe also works on the empty space under a short tab.
 export function VehicleSwipeArea({
   active,
   onChange,
@@ -105,53 +133,125 @@ export function VehicleSwipeArea({
   onChange: (id: VehicleTabId) => void
   children: ReactNode
 }>) {
-  const start = useRef<{ x: number; y: number; ignored: boolean } | null>(null)
+  const gesture = useRef<Gesture | null>(null)
+  const [dragX, setDragX] = useState<number | null>(null)
+  const [isSettling, setIsSettling] = useState(false)
+  const index = VEHICLE_TABS.findIndex((tab) => tab.id === active)
+
+  // Keep the slide state on for the duration of the transition, whatever
+  // changed the tab (swipe, tab bar, keyboard). Adjusting state during render
+  // is the React-approved way to react to a changed prop.
+  const [seenIndex, setSeenIndex] = useState(index)
+
+  if (seenIndex !== index) {
+    setSeenIndex(index)
+    setIsSettling(true)
+  }
+
+  useEffect(() => {
+    if (!isSettling) {
+      return
+    }
+
+    const timer = setTimeout(() => setIsSettling(false), SETTLE_MS)
+
+    return () => clearTimeout(timer)
+  }, [isSettling, index])
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
     const touch = event.touches[0]
+    const usable =
+      event.touches.length === 1 &&
+      globalThis.matchMedia("(max-width: 1023px)").matches &&
+      !isInHorizontalScroller(event.target, event.currentTarget)
 
-    start.current = event.touches.length === 1
-      ? {
-          x: touch.clientX,
-          y: touch.clientY,
-          ignored: isInHorizontalScroller(event.target, event.currentTarget),
-        }
+    gesture.current = usable
+      ? { x: touch.clientX, y: touch.clientY, axis: "undecided" }
       : null
   }
 
-  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    const origin = start.current
-    start.current = null
+  function handleTouchMove(event: TouchEvent<HTMLDivElement>) {
+    const current = gesture.current
 
-    if (!origin || origin.ignored || !globalThis.matchMedia("(max-width: 1023px)").matches) {
+    if (!current || current.axis === "vertical") {
+      return
+    }
+
+    const touch = event.touches[0]
+    const dx = touch.clientX - current.x
+    const dy = touch.clientY - current.y
+
+    if (current.axis === "undecided") {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_PX) {
+        return
+      }
+
+      current.axis = Math.abs(dx) > Math.abs(dy) ? "horizontal" : "vertical"
+
+      if (current.axis === "vertical") {
+        return
+      }
+    }
+
+    const atEdge = (dx > 0 && index === 0) || (dx < 0 && index === VEHICLE_TABS.length - 1)
+    setDragX(atEdge ? dx * EDGE_RESISTANCE : dx)
+  }
+
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    const current = gesture.current
+    gesture.current = null
+    setDragX(null)
+
+    if (!current || current.axis !== "horizontal") {
       return
     }
 
     const touch = event.changedTouches[0]
-    const direction = swipeDirection(touch.clientX - origin.x, touch.clientY - origin.y)
+    const direction = swipeDirection(touch.clientX - current.x, touch.clientY - current.y)
 
     if (!direction) {
       return
     }
 
-    const current = VEHICLE_TABS.findIndex((tab) => tab.id === active)
-    const next = swipeTarget(direction, current, VEHICLE_TABS.length)
+    const next = swipeTarget(direction, index, VEHICLE_TABS.length)
 
-    if (next !== current) {
+    if (next !== index) {
       onChange(VEHICLE_TABS[next].id)
     }
   }
 
+  function cancel() {
+    gesture.current = null
+    setDragX(null)
+  }
+
+  const isDragging = dragX !== null
+
   return (
     <div
       onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => {
-        start.current = null
-      }}
-      className="space-y-5"
+      onTouchCancel={cancel}
+      // pan-y: the browser keeps vertical scrolling, horizontal moves come to us.
+      className="touch-pan-y max-lg:min-h-[70dvh] max-lg:overflow-x-clip"
     >
-      {children}
+      <div
+        data-moving={isDragging || isSettling}
+        style={
+          {
+            "--tab-index": index,
+            "--drag-x": `${dragX ?? 0}px`,
+          } as CSSProperties
+        }
+        className={cn(
+          "group/track space-y-5 max-lg:flex max-lg:items-start max-lg:space-y-0 max-lg:[transform:translateX(calc(var(--tab-index)*-100%+var(--drag-x)))]",
+          !isDragging &&
+            "max-lg:transition-transform max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none",
+        )}
+      >
+        {children}
+      </div>
     </div>
   )
 }
