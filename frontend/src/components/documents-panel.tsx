@@ -60,7 +60,7 @@ const emptyForm: DocumentFormState = {
 }
 
 const DESTRUCTIVE_MESSAGE_CLASS =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-3 " +
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-3 " +
   "text-sm text-destructive"
 
 export function DocumentsPanel({
@@ -264,7 +264,7 @@ export function DocumentsPanel({
   }
 
   return (
-    <Card className="rounded-3xl border-border bg-card shadow-sm">
+    <Card>
       <CardHeader
         className={
           "flex flex-col gap-3 sm:flex-row sm:items-center " +
