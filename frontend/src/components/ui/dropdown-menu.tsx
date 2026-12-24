@@ -91,7 +91,7 @@ function DropdownMenuItem({
         "select-none focus:bg-accent focus:text-accent-foreground",
         "not-data-[variant=destructive]:focus:**:text-accent-foreground",
         "data-inset:pl-7 data-[variant=destructive]:text-destructive",
-        "data-[variant=destructive]:focus:bg-destructive/10",
+        "data-[variant=destructive]:focus:bg-destructive-soft",
         "data-[variant=destructive]:focus:text-destructive",
         "dark:data-[variant=destructive]:focus:bg-destructive/20",
         "data-disabled:pointer-events-none data-disabled:opacity-50",

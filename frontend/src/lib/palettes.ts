@@ -142,7 +142,7 @@ export const palettes = paletteNames.map((name, index): PaletteDefinition => ({
   previewSteps: previewSteps[index],
 }))
 
-export const defaultPalette: PaletteName = "neutral"
+export const defaultPalette: PaletteName = "blue"
 
 export function isPaletteName(value: string | null): value is PaletteName {
   return value !== null && paletteNames.includes(value as PaletteName)

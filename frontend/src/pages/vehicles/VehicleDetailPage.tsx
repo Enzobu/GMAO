@@ -42,7 +42,7 @@ import { capitalizeFirstLetter, displayValue } from "@/lib/text-format"
 import { softDeleteDescription } from "@/lib/delete-description"
 
 const ALERT_CLASS = [
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4",
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4",
   "text-sm text-destructive",
 ].join(" ")
 
@@ -57,8 +57,8 @@ const VEHICLE_META_CLASS = [
 ].join(" ")
 
 const WARNING_CLASS = [
-  "mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3",
-  "text-sm text-amber-700 dark:text-amber-300",
+  "mb-4 rounded-lg border border-warning/30 bg-warning-soft p-3",
+  "text-sm text-warning",
 ].join(" ")
 
 export default function VehicleDetailPage() {
@@ -182,7 +182,7 @@ export default function VehicleDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ConfirmDialog
         open={isDeleteDialogOpen}
         title="Archiver le véhicule ?"
@@ -198,8 +198,8 @@ export default function VehicleDetailPage() {
       />
 
       <div className={VEHICLE_HEADER_CLASS}>
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <div className="space-y-1.5">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {displayVehicleName(vehicle)}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +212,14 @@ export default function VehicleDetailPage() {
           <div className={VEHICLE_META_CLASS}>
             <span>
               <strong className="text-foreground">Immat.</strong>{" "}
-              {vehicle.registration.toUpperCase()}
+              <span
+                className={[
+                  "rounded-md border bg-card px-1.5 py-0.5 font-mono",
+                  "text-xs tracking-wide text-foreground",
+                ].join(" ")}
+              >
+                {vehicle.registration.toUpperCase()}
+              </span>
             </span>
             {vehicle.year && (
               <span>
@@ -253,8 +260,8 @@ export default function VehicleDetailPage() {
       {archiveError && <div className={ALERT_CLASS}>{archiveError}</div>}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Informations générales</h2>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <h2 className="text-base font-semibold">Informations générales</h2>
+        <div className="grid gap-3 xl:grid-cols-2">
           <InfoCard
             title="Identité"
             rows={[
@@ -309,10 +316,10 @@ export default function VehicleDetailPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-base font-semibold">
           Assurance & Contrôle technique
         </h2>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <InsuranceCard
             vehicleId={vehicle.id}
             insurance={latestInsurance}
@@ -326,7 +333,7 @@ export default function VehicleDetailPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Interventions</h2>
+        <h2 className="text-base font-semibold">Interventions</h2>
         <MaintenanceCard
           vehicleId={vehicle.id}
           maintenance={latestMaintenance}
@@ -579,7 +586,7 @@ function Detail({ label, value }: Readonly<{ label: string; value: string }>) {
   return (
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 font-medium">{value}</div>
+      <div className="mt-0.5 text-sm font-medium">{value}</div>
     </div>
   )
 }

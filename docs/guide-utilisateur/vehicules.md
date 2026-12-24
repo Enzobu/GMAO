@@ -8,7 +8,10 @@ techniques, aux interventions et aux documents.
 
 ## Liste des véhicules
 
-La liste affiche des cartes avec :
+La liste est un tableau (une ligne par véhicule). Cliquez sur le nom pour ouvrir
+la fiche. Sur petit écran, certaines colonnes (type, année, kilométrage,
+caractéristiques) sont masquées ; elles restent visibles sur la fiche. Elle
+affiche :
 
 - le nom du véhicule ;
 - le type ;

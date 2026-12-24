@@ -4,7 +4,7 @@ export const CARD_LINK_CLASS = [
 ].join(" ")
 
 export const RESOURCE_CARD_CLASS = [
-  "relative border border-foreground/10 ring-0 transition-colors",
+  "relative ring-0 transition-colors",
   "hover:border-primary/35 hover:bg-muted/30",
 ].join(" ")
 
@@ -14,16 +14,15 @@ export const RESOURCE_META_CLASS = [
 ].join(" ")
 
 export const FILTER_GRID_CLASS = [
-  "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+  "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-3",
   "xl:grid-cols-5",
 ].join(" ")
 
 export const FILTER_GRID_WIDE_CLASS = [
-  "grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+  "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-3",
   "xl:grid-cols-6",
 ].join(" ")
 
 export const READ_ONLY_BADGE_CLASS = [
-  "border-amber-500/30 bg-amber-500/10 text-amber-700",
-  "dark:text-amber-300",
+  "border-warning/30 bg-warning-soft text-warning",
 ].join(" ")

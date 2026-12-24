@@ -18,7 +18,7 @@ export function DetailPageActions({
   onDelete?: () => void
 }>) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
       <Button variant="outline" asChild>
         <Link to={backTo}>
           <ArrowLeft />

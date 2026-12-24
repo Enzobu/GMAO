@@ -24,7 +24,9 @@ export function ListPageHeader({
   return (
     <div className={PAGE_HEADER_CLASS}>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
+          {title}
+        </h1>
         <p className="text-sm text-muted-foreground">{countLabel}</p>
       </div>
       {addTo && addLabel && (
@@ -89,7 +91,7 @@ export function ResetFiltersButton({
   onReset,
 }: Readonly<{ disabled: boolean; onReset: () => void }>) {
   return (
-    <div className="flex items-end">
+    <div className="col-span-2 flex items-end sm:col-span-1">
       <Button
         variant="outline"
         className="w-full"
@@ -117,7 +119,7 @@ const PAGE_HEADER_CLASS = [
 ].join(" ")
 
 const SEARCH_LABEL_CLASS = [
-  "grid min-w-0 gap-1.5 text-sm font-medium sm:col-span-2",
+  "grid min-w-0 col-span-2 gap-1.5 text-sm font-medium",
   "lg:col-span-3 xl:col-span-1",
 ].join(" ")
 

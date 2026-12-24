@@ -7,8 +7,7 @@ import type { Part } from "@/types/part"
 import { partName, stockStatus, vehicleDisplayName } from "@/lib/part-utils"
 
 const LOW_STOCK_BADGE_CLASS =
-  "border-amber-500/30 bg-amber-500/10 text-amber-700 " +
-  "dark:text-amber-300"
+  "border-warning/30 bg-warning-soft text-warning "
 
 export function StockTableRow({
   part,

@@ -14,7 +14,6 @@ import {
 } from "@/components/list-page-primitives"
 import { ListPagePlaceholder } from "@/components/loading-placeholders"
 import { PaginatedListSection } from "@/components/paginated-list-section"
-import { ResourceCard, ResourceMeta } from "@/components/resource-card"
 import {
   itemsPerPageSize,
   type ItemsPerPageValue,
@@ -22,6 +21,14 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { CustomSelect } from "@/components/ui/custom-select"
 import { useLocalStorageState } from "@/hooks/use-local-storage-state"
@@ -42,7 +49,7 @@ type SortValue = "name" | "registration" | "year-desc" | "mileage-desc"
 type EditabilityFilter = "all" | "editable" | "readonly"
 
 const ALERT_CLASS = [
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4",
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4",
   "text-sm text-destructive",
 ].join(" ")
 
@@ -180,84 +187,123 @@ export default function VehiclesPage() {
         }}
         onPageChange={setPage}
       >
-        <div className="grid gap-4 xl:grid-cols-2">
-          {vehicles.map((vehicle) => {
-            const canEdit = canEditVehicle(vehicle, currentUser?.id, isAdmin)
+        <Card className="gap-0 py-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Véhicule</TableHead>
+                <TableHead className="hidden sm:table-cell">Type</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead className="hidden text-right md:table-cell">
+                  Année
+                </TableHead>
+                <TableHead className="hidden text-right md:table-cell">
+                  Km
+                </TableHead>
+                <TableHead className="hidden lg:table-cell">
+                  Caractéristiques
+                </TableHead>
+                <TableHead className="pr-4 text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {vehicles.map((vehicle) => {
+                const canEdit = canEditVehicle(vehicle, currentUser?.id, isAdmin)
 
-            return (
-              <ResourceCard
-                key={vehicle.id}
-                to={`/vehicles/${vehicle.id}`}
-                ariaLabel={`Voir ${displayVehicleName(vehicle)}`}
-                title={(
-                  <>
-                    <span>{displayVehicleName(vehicle)}</span>
-                    <VehicleBadge collection={VEHICLE_TYPES} value={vehicle.type} />
-                    <VehicleBadge
-                      collection={VEHICLE_STATUSES}
-                      value={vehicle.status}
-                    />
-                    {!canEdit && <ReadOnlyBadge />}
-                  </>
-                )}
-                footer={(
-                  <>
-                    {canEdit && (
-                      <Button variant="outline" size="sm" asChild>
-                        <Link to={`/vehicles/${vehicle.id}/edit`}>Modifier</Link>
-                      </Button>
-                    )}
-                    {isAdmin && (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setVehicleToDelete(vehicle)}
+                return (
+                  <TableRow key={vehicle.id}>
+                    <TableCell className="pl-4">
+                      <Link
+                        to={`/vehicles/${vehicle.id}`}
+                        aria-label={`Voir ${displayVehicleName(vehicle)}`}
+                        className={[
+                          "block rounded-sm font-medium outline-none",
+                          "hover:underline focus-visible:ring-2",
+                          "focus-visible:ring-ring",
+                        ].join(" ")}
                       >
-                        <Trash2 />
-                        Supprimer
-                      </Button>
-                    )}
-                  </>
-                )}
-              >
-                  <ResourceMeta>
-                    <span>
-                      <strong className="text-foreground">Immat.</strong>{" "}
-                      {vehicle.registration.toUpperCase()}
-                    </span>
-                    {vehicle.year && (
-                      <span>
-                        <strong className="text-foreground">Année</strong>{" "}
-                        {vehicle.year}
+                        {displayVehicleName(vehicle)}
+                      </Link>
+                      <span
+                        className={[
+                          "mt-0.5 inline-block rounded-md border bg-card px-1.5",
+                          "font-mono text-xs tracking-wide",
+                        ].join(" ")}
+                      >
+                        {vehicle.registration.toUpperCase()}
                       </span>
-                    )}
-                    {vehicle.lastMileage !== null &&
-                      vehicle.lastMileage !== undefined && (
-                        <span>
-                          <strong className="text-foreground">Km</strong>{" "}
-                          {formatNumber(vehicle.lastMileage)}
-                        </span>
-                      )}
-                  </ResourceMeta>
-
-                  <div className="flex flex-wrap gap-2">
-                    <VehicleBadge
-                      collection={VEHICLE_FUEL_TYPES}
-                      value={vehicle.fuelType}
-                    />
-                    <VehicleBadge
-                      collection={VEHICLE_TRANSMISSIONS}
-                      value={vehicle.transmission}
-                    />
-                    <VehicleBadge
-                      collection={VEHICLE_COLORS}
-                      value={vehicle.color}
-                    />
-                  </div>
-              </ResourceCard>
-            )
-          })}
-        </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <VehicleBadge collection={VEHICLE_TYPES} value={vehicle.type} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <VehicleBadge
+                          collection={VEHICLE_STATUSES}
+                          value={vehicle.status}
+                        />
+                        {!canEdit && <ReadOnlyBadge />}
+                      </div>
+                    </TableCell>
+                    <TableCell
+                      className="hidden text-right tabular-nums md:table-cell"
+                    >
+                      {vehicle.year ?? "-"}
+                    </TableCell>
+                    <TableCell
+                      className="hidden text-right tabular-nums md:table-cell"
+                    >
+                      {vehicle.lastMileage !== null &&
+                      vehicle.lastMileage !== undefined
+                        ? formatNumber(vehicle.lastMileage)
+                        : "-"}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <div className="flex flex-wrap gap-1.5">
+                        <VehicleBadge
+                          collection={VEHICLE_FUEL_TYPES}
+                          value={vehicle.fuelType}
+                        />
+                        <VehicleBadge
+                          collection={VEHICLE_TRANSMISSIONS}
+                          value={vehicle.transmission}
+                        />
+                        <VehicleBadge
+                          collection={VEHICLE_COLORS}
+                          value={vehicle.color}
+                        />
+                      </div>
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <div className="flex justify-end gap-1.5">
+                        {canEdit && (
+                          <Button variant="outline" size="sm" asChild>
+                            <Link to={`/vehicles/${vehicle.id}/edit`}>
+                              Modifier
+                            </Link>
+                          </Button>
+                        )}
+                        {isAdmin && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            aria-label="Supprimer"
+                            onClick={() => setVehicleToDelete(vehicle)}
+                          >
+                            <Trash2 />
+                            <span className="hidden sm:inline">Supprimer</span>
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </Card>
       </PaginatedListSection>
     )
   }

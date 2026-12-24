@@ -18,7 +18,7 @@ export default function NotFoundPage() {
         <CardContent className="space-y-6 py-12">
           <div
             className={[
-              "mx-auto flex size-20 items-center justify-center rounded-3xl",
+              "mx-auto flex size-20 items-center justify-center rounded-xl",
               "bg-primary/10 text-primary",
             ].join(" ")}
           >
@@ -35,7 +35,7 @@ export default function NotFoundPage() {
               Erreur 404
             </p>
 
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight">
               Page introuvable
             </h1>
 

@@ -27,7 +27,7 @@ export function PageHeader({
       ].join(" ")}
     >
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">{title}</h1>
         {description && (
           <p className="text-sm text-muted-foreground">{description}</p>
         )}
@@ -53,7 +53,7 @@ export function DetailItem({
   boxed = false,
 }: Readonly<{ label: string; value: string; boxed?: boolean }>) {
   return (
-    <div className={boxed ? "rounded-lg border p-3" : undefined}>
+    <div className={boxed ? "rounded-lg border bg-muted/50 p-3" : undefined}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 font-medium">{value}</div>
     </div>
@@ -74,7 +74,7 @@ export function ErrorMessage({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div
       className={[
-        "rounded-lg border border-destructive/30 bg-destructive/10",
+        "rounded-lg border border-destructive/30 bg-destructive-soft",
         "p-4 text-sm text-destructive",
       ].join(" ")}
     >
