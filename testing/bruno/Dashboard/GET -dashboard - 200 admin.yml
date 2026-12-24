@@ -27,6 +27,9 @@ runtime:
         test("has stats.maintenanceHealth.percentage", function () { expect(g(res.getBody(), "stats.maintenanceHealth.percentage")).to.not.equal(undefined); });
         test("maintenanceHistory has at least 12 item(s)", function () { expect(g(res.getBody(), "maintenanceHistory").length).to.be.at.least(12); });
         test("upcoming is array", function () { expect(Array.isArray(g(res.getBody(), "upcoming"))).to.equal(true); });
+        test("recentActivity.0.id is number", function () { expect(typeof g(res.getBody(), "recentActivity.0.id")).to.equal("number"); });
+        test("recentActivity.0.vehicleId is number", function () { expect(typeof g(res.getBody(), "recentActivity.0.vehicleId")).to.equal("number"); });
+        test("has recentActivity.0.type", function () { expect(g(res.getBody(), "recentActivity.0.type")).to.not.equal(undefined); });
 
 settings:
   encodeUrl: true

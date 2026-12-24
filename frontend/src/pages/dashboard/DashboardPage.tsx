@@ -20,7 +20,10 @@ import {
   YAxis,
 } from "recharts"
 
+import { Link } from "react-router-dom"
+
 import { getDashboard } from "@/api/dashboard"
+import { dashboardItemPath } from "@/lib/dashboard-links"
 import type {
   DashboardData,
   DashboardMaintenanceHistoryItem,
@@ -396,6 +399,8 @@ type DashboardListCardProps = Readonly<{
     title: string
     subtitle: string
     meta: string
+    id: number | null
+    vehicleId: number | null
     severity?: DashboardItemSeverity
   }>
   showSeverity?: boolean
@@ -431,14 +436,20 @@ function DashboardListCard({
             ? severityClassNames[item.severity]
             : "border-border bg-muted/20 text-primary"
 
-          return (
-            <div
-              key={`${item.type}-${item.title}-${item.meta}-${index}`}
-              className={[
-                "min-w-0 rounded-2xl border border-border",
-                "bg-muted/20 p-4",
-              ].join(" ")}
-            >
+          const path = dashboardItemPath(item)
+          const rowClassName = [
+            "min-w-0 rounded-2xl border border-border",
+            "bg-muted/20 p-4",
+            path
+              ? [
+                "block transition-colors hover:bg-muted/50",
+                "focus-visible:outline-none focus-visible:ring-2",
+                "focus-visible:ring-ring",
+              ].join(" ")
+              : "",
+          ].join(" ")
+          const rowContent = (
+            <>
               <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                 <div
                   className={[
@@ -486,6 +497,17 @@ function DashboardListCard({
                   </p>
                 </div>
               </div>
+            </>
+          )
+          const rowKey = `${item.type}-${item.title}-${item.meta}-${index}`
+
+          return path ? (
+            <Link key={rowKey} to={path} className={rowClassName}>
+              {rowContent}
+            </Link>
+          ) : (
+            <div key={rowKey} className={rowClassName}>
+              {rowContent}
             </div>
           )
         })}
