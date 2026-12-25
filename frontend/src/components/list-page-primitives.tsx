@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Quip } from "@/components/quip"
 import { READ_ONLY_BADGE_CLASS } from "@/components/list-page-classes"
 
 type ListPageHeaderProps = Readonly<{
@@ -81,6 +82,7 @@ export function EmptyListCard({ children }: Readonly<{ children: ReactNode }>) {
     <Card>
       <CardContent className={EMPTY_CARD_CONTENT_CLASS}>
         {children}
+        <Quip />
       </CardContent>
     </Card>
   )

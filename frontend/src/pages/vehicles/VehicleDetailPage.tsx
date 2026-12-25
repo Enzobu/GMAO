@@ -11,6 +11,9 @@ import { DetailMetric } from "@/components/detail-metric"
 import { DetailPageActions } from "@/components/detail-page-actions"
 import { DocumentsPanel } from "@/components/documents-panel"
 import { MaintenancePlansPanel } from "@/components/maintenance-plans-panel"
+import { CopyableValue } from "@/components/copyable-value"
+import { CountUp } from "@/components/count-up"
+import { Quip } from "@/components/quip"
 import { DetailPagePlaceholder } from "@/components/loading-placeholders"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -241,7 +244,10 @@ export default function VehicleDetailPage() {
                   "text-xs tracking-wide text-foreground",
                 ].join(" ")}
               >
-                {vehicle.registration.toUpperCase()}
+                <CopyableValue
+                  value={vehicle.registration.toUpperCase()}
+                  label="l’immatriculation"
+                />
               </span>
             </span>
             {vehicle.year && (
@@ -254,7 +260,10 @@ export default function VehicleDetailPage() {
               vehicle.lastMileage !== undefined && (
                 <span>
                   <strong className="text-foreground">Km</strong>{" "}
-                  {formatNumber(vehicle.lastMileage)}
+                  <CountUp
+                    value={vehicle.lastMileage}
+                    format={formatNumber}
+                  />
                 </span>
               )}
           </div>
@@ -392,6 +401,11 @@ export default function VehicleDetailPage() {
   )
 }
 
+const COPYABLE_ROWS: Record<string, string> = {
+  Immatriculation: "l’immatriculation",
+  VIN: "le VIN",
+}
+
 function InfoCard({
   title,
   rows,
@@ -406,7 +420,16 @@ function InfoCard({
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted-foreground">{label}</dt>
-              <dd>{value}</dd>
+              <dd>
+                {COPYABLE_ROWS[label] && value !== "—" ? (
+                  <CopyableValue
+                    value={String(value)}
+                    label={COPYABLE_ROWS[label]}
+                  />
+                ) : (
+                  value
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -627,7 +650,12 @@ function Detail({ label, value }: Readonly<{ label: string; value: string }>) {
 }
 
 function EmptyText({ children }: Readonly<{ children: string }>) {
-  return <div className="text-sm text-muted-foreground">{children}</div>
+  return (
+    <div className="text-sm text-muted-foreground">
+      {children}
+      <Quip />
+    </div>
+  )
 }
 
 function VehicleBadge({
