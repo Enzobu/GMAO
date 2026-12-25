@@ -24,6 +24,26 @@ export function VehicleTabsBar({
   onChange,
 }: Readonly<{ active: VehicleTabId; onChange: (id: VehicleTabId) => void }>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([])
+  const listRef = useRef<HTMLDivElement | null>(null)
+
+  // The bar scrolls sideways: bring the active tab to the middle so it is never
+  // half hidden, whatever changed it (swipe, click, keyboard, deep link). Only
+  // the bar is scrolled, never the page (unlike scrollIntoView).
+  useEffect(() => {
+    const list = listRef.current
+    const tab = refs.current[VEHICLE_TABS.findIndex((item) => item.id === active)]
+
+    if (!list || !tab) {
+      return
+    }
+
+    const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    list.scrollTo({
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: reduceMotion ? "auto" : "smooth",
+    })
+  }, [active])
 
   function handleKeyDown(event: KeyboardEvent, index: number) {
     const next = nextTabIndex(event.key, index, VEHICLE_TABS.length)
@@ -39,10 +59,11 @@ export function VehicleTabsBar({
 
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label="Sections du véhicule"
       className={cn(
-        "-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4",
+        "relative -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4",
         "sm:-mx-6 sm:px-6 lg:hidden",
       )}
     >
