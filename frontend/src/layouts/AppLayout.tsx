@@ -23,6 +23,7 @@ import { revokeSession } from "@/api/auth"
 import { Button } from "@/components/ui/button"
 import { KonamiCar } from "@/components/konami-car"
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard"
+import { useEdgeSwipe } from "@/hooks/use-edge-swipe"
 import { playHorn } from "@/lib/horn"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { GlobalSearch } from "@/components/global-search"
@@ -72,6 +73,9 @@ export default function AppLayout() {
   const isAdmin = user?.roles.includes("ROLE_ADMIN") ?? false
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { pathname, search } = useLocation()
+
+  // Swipe from the very left edge opens the menu (small screens).
+  useEdgeSwipe(() => setIsMobileMenuOpen(true), !isMobileMenuOpen)
 
   useEffect(() => {
     globalThis.scrollTo({ top: 0, left: 0, behavior: "auto" })

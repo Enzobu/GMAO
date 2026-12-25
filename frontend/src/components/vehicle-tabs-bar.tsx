@@ -15,7 +15,12 @@ import {
   vehicleTabId,
   type VehicleTabId,
 } from "@/lib/vehicle-tabs"
-import { isInHorizontalScroller, swipeDirection, swipeTarget } from "@/lib/swipe"
+import {
+  isInHorizontalScroller,
+  startsOnEdge,
+  swipeDirection,
+  swipeTarget,
+} from "@/lib/swipe"
 import { cn } from "@/lib/utils"
 
 // Shown below `lg` only: from `lg` up all the panels are visible at once.
@@ -184,6 +189,8 @@ export function VehicleSwipeArea({
     const usable =
       event.touches.length === 1 &&
       globalThis.matchMedia("(max-width: 1023px)").matches &&
+      // The left edge belongs to the side menu swipe.
+      !startsOnEdge(touch.clientX) &&
       !isInHorizontalScroller(event.target, event.currentTarget)
 
     gesture.current = usable
