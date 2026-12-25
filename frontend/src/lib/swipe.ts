@@ -46,3 +46,16 @@ export function swipeTarget(
     ? Math.min(current + 1, count - 1)
     : Math.max(current - 1, 0)
 }
+
+// Width of the strip along the left screen edge from which a swipe opens the
+// side menu. A bit wider than a few pixels so it is easy to hit with a thumb.
+export const EDGE_ZONE_PX = 24
+
+export function startsOnEdge(x: number): boolean {
+  return x <= EDGE_ZONE_PX
+}
+
+// A swipe to the right that started on the left edge.
+export function isEdgeSwipe(startX: number, dx: number, dy: number): boolean {
+  return startsOnEdge(startX) && swipeDirection(dx, dy) === "previous"
+}

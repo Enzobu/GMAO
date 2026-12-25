@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { swipeDirection, swipeTarget } from "@/lib/swipe"
+import {
+  isEdgeSwipe,
+  startsOnEdge,
+  swipeDirection,
+  swipeTarget,
+} from "@/lib/swipe"
 
 describe("swipeDirection", () => {
   it("maps a left swipe to next and a right swipe to previous", () => {
@@ -25,5 +30,20 @@ describe("swipeTarget", () => {
     expect(swipeTarget("previous", 0, 4)).toBe(0)
     expect(swipeTarget("next", 1, 4)).toBe(2)
     expect(swipeTarget("previous", 2, 4)).toBe(1)
+  })
+})
+
+describe("edge swipe", () => {
+  it("only counts a rightward swipe that starts on the left edge", () => {
+    
+
+    expect(startsOnEdge(0)).toBe(true)
+    expect(startsOnEdge(24)).toBe(true)
+    expect(startsOnEdge(25)).toBe(false)
+    expect(isEdgeSwipe(5, 90, 10)).toBe(true)
+    expect(isEdgeSwipe(5, -90, 10)).toBe(false)
+    expect(isEdgeSwipe(5, 30, 0)).toBe(false)
+    expect(isEdgeSwipe(5, 80, 90)).toBe(false)
+    expect(isEdgeSwipe(120, 90, 0)).toBe(false)
   })
 })
