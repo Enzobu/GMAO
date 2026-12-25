@@ -245,7 +245,7 @@ export function VehicleSwipeArea({
           } as CSSProperties
         }
         className={cn(
-          "group/track space-y-5 max-lg:flex max-lg:items-start max-lg:space-y-0 max-lg:[transform:translateX(calc(var(--tab-index)*-100%+var(--drag-x)))]",
+          "group/track space-y-5 max-lg:flex max-lg:items-start max-lg:gap-4 max-lg:space-y-0 max-lg:[transform:translateX(calc(var(--tab-index)*(-100%-1rem)+var(--drag-x)))]",
           !isDragging &&
             "max-lg:transition-transform max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none",
         )}
