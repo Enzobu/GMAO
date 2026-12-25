@@ -491,3 +491,40 @@
     @apply font-sans;
     }
 }
+
+/* Small "just for fun" animations. Disabled for prefers-reduced-motion. */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-10px); }
+    30% { transform: translateX(9px); }
+    45% { transform: translateX(-7px); }
+    60% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+}
+
+@keyframes drive {
+    from { transform: translateX(-120px); }
+    to { transform: translateX(calc(100vw + 120px)); }
+}
+
+@keyframes pop {
+    from { opacity: 0; transform: translateY(4px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes honk {
+    0%, 100% { transform: scale(1) rotate(0); }
+    25% { transform: scale(1.18) rotate(-8deg); }
+    55% { transform: scale(1.18) rotate(8deg); }
+}
+
+.animate-shake { animation: shake 0.5s ease-in-out; }
+.animate-drive { animation: drive 3s linear forwards; }
+.animate-pop { animation: pop 0.15s ease-out; }
+.animate-honk { animation: honk 0.4s ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-shake, .animate-drive, .animate-pop, .animate-honk {
+        animation: none;
+    }
+}

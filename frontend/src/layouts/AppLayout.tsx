@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Bell,
   BookOpen,
@@ -21,6 +21,9 @@ import {
 import { NavLink, Outlet, useLocation } from "react-router-dom"
 import { revokeSession } from "@/api/auth"
 import { Button } from "@/components/ui/button"
+import { KonamiCar } from "@/components/konami-car"
+import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard"
+import { playHorn } from "@/lib/horn"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { GlobalSearch } from "@/components/global-search"
 import {
@@ -230,8 +233,47 @@ export default function AppLayout() {
               <Outlet />
             </div>
           </main>
+          <UnsavedChangesGuard key={pathname} />
+          <KonamiCar />
         </div>
       </div>
+    </div>
+  )
+}
+
+// Easter egg: holding the logo honks the horn.
+function HornLogo() {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [honks, setHonks] = useState(0)
+
+  function stop() {
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
+  }
+
+  return (
+    <div
+      key={honks}
+      onPointerDown={() => {
+        stop()
+        timer.current = setTimeout(() => {
+          playHorn()
+          setHonks((current) => current + 1)
+        }, 600)
+      }}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onContextMenu={(event) => event.preventDefault()}
+      className={[
+        "flex h-10 w-10 items-center justify-center rounded-xl select-none",
+        "bg-primary text-primary-foreground shadow-card",
+        honks > 0 ? "animate-honk" : "",
+      ].join(" ")}
+    >
+      <Wrench className="h-5 w-5" />
     </div>
   )
 }
@@ -246,14 +288,7 @@ function SidebarContent({ isAdmin, onNavigate }: SidebarContentProps) {
     <div className="flex h-full flex-col">
       <div className="border-b border-border p-4">
         <div className="flex items-center gap-3">
-          <div
-            className={[
-              "flex h-10 w-10 items-center justify-center rounded-xl",
-              "bg-primary text-primary-foreground shadow-card",
-            ].join(" ")}
-          >
-            <Wrench className="h-5 w-5" />
-          </div>
+          <HornLogo />
 
           <div>
             <h1 className="text-sm leading-tight font-semibold">GMAO</h1>
