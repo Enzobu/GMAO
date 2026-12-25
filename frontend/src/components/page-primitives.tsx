@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Quip } from "@/components/quip"
 import { Input } from "@/components/ui/input"
 
 export function PageHeader({
@@ -65,6 +66,7 @@ export function EmptyCard({ children }: Readonly<{ children: ReactNode }>) {
     <Card>
       <CardContent className="py-8 text-sm text-muted-foreground">
         {children}
+        <Quip />
       </CardContent>
     </Card>
   )

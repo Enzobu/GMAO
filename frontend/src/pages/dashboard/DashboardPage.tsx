@@ -1,4 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { CountUp } from "@/components/count-up"
+import { FuelGauge } from "@/components/fuel-gauge"
+import { launchConfetti } from "@/lib/confetti"
 import {
   AlertTriangle,
   CarFront,
@@ -51,6 +54,12 @@ const severityClassNames: Record<DashboardItemSeverity, string> = {
   warning: "bg-warning-soft text-warning",
 }
 
+const CONFETTI_KEY = "gmao-confetti-shown"
+
+function formatPercent(current: number): string {
+  return `${current}%`
+}
+
 export default function DashboardPage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [maintenanceHistoryYear, setMaintenanceHistoryYear] = useState(
@@ -91,8 +100,28 @@ export default function DashboardPage() {
     }
   }, [maintenanceHistoryYear])
 
+  const alertCount = dashboard?.stats.alerts
+
+  // Party time, once per session, when the last alert is gone.
+  useEffect(() => {
+    if (
+      !loading &&
+      alertCount === 0 &&
+      sessionStorage.getItem(CONFETTI_KEY) === null
+    ) {
+      sessionStorage.setItem(CONFETTI_KEY, "1")
+      launchConfetti()
+    }
+  }, [loading, alertCount])
+
   const maintenanceHealth = dashboard?.stats.maintenanceHealth
-  const stats = [
+  const stats: {
+    title: string
+    value: number | undefined
+    format?: (current: number) => string
+    subtitle?: string
+    icon: typeof CarFront
+  }[] = [
     {
       title: "Véhicules",
       value: dashboard?.stats.vehicles,
@@ -105,7 +134,8 @@ export default function DashboardPage() {
     },
     {
       title: "Entretiens à jour",
-      value: maintenanceHealth ? `${maintenanceHealth.percentage}%` : undefined,
+      value: maintenanceHealth?.percentage,
+      format: formatPercent,
       subtitle: maintenanceHealth
         ? [
             `${maintenanceHealth.upToDateVehicles}`,
@@ -117,6 +147,7 @@ export default function DashboardPage() {
     {
       title: "Alertes",
       value: dashboard?.stats.alerts,
+      subtitle: alertCount === 0 ? "Plus rien en retard 🎉" : undefined,
       icon: AlertTriangle,
     },
   ]
@@ -170,8 +201,18 @@ export default function DashboardPage() {
                       : "",
                   ].join(" ")}
                 >
-                  {loading ? "..." : stat.value ?? 0}
+                  {loading ? (
+                    "..."
+                  ) : (
+                    <CountUp value={stat.value ?? 0} format={stat.format} />
+                  )}
                 </p>
+
+                {stat.title === "Entretiens à jour" &&
+                  !loading &&
+                  maintenanceHealth && (
+                    <FuelGauge percentage={maintenanceHealth.percentage} />
+                  )}
 
                 {stat.subtitle && !loading && (
                   <p className="mt-1 text-xs text-muted-foreground">

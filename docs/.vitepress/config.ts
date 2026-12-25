@@ -33,6 +33,7 @@ export default defineConfig({
           { text: "Recherche et filtres", link: "/guide-utilisateur/recherche-et-filtres" },
           { text: "Notifications", link: "/guide-utilisateur/notifications" },
           { text: "Compte utilisateur", link: "/guide-utilisateur/compte-utilisateur" },
+          { text: "Petits extras", link: "/guide-utilisateur/petits-extras" },
           { text: "Problèmes fréquents", link: "/guide-utilisateur/problemes-frequents" },
         ],
       },
