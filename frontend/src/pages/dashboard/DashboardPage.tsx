@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { Quip } from "@/components/quip"
 import { CountUp } from "@/components/count-up"
 import { FuelGauge } from "@/components/fuel-gauge"
 import { launchConfetti } from "@/lib/confetti"
@@ -537,6 +538,7 @@ function DashboardListCard({
     content = (
       <div className="p-8 text-center text-sm text-muted-foreground">
         {emptyLabel}
+        <Quip />
       </div>
     )
   }

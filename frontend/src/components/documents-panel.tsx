@@ -1,3 +1,4 @@
+import { Quip } from "@/components/quip"
 import { useEffect, useRef, useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 import { AxiosError } from "axios"
@@ -543,6 +544,7 @@ function renderDocumentsContent({
         }
       >
         {emptyLabel}
+        <Quip />
       </div>
     )
   }
