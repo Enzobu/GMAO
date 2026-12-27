@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type TouchEvent } from "react"
 import {
   Bell,
   BookOpen,
@@ -23,6 +23,7 @@ import { revokeSession } from "@/api/auth"
 import { Button } from "@/components/ui/button"
 import { KonamiCar } from "@/components/konami-car"
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard"
+import { swipeDirection } from "@/lib/swipe"
 import { useEdgeSwipe } from "@/hooks/use-edge-swipe"
 import { playHorn } from "@/lib/horn"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -76,6 +77,7 @@ export default function AppLayout() {
 
   // Swipe from the very left edge opens the menu (small screens).
   useEdgeSwipe(() => setIsMobileMenuOpen(true), !isMobileMenuOpen)
+  const menuSwipeHandlers = useCloseOnSwipeLeft(() => setIsMobileMenuOpen(false))
 
   useEffect(() => {
     globalThis.scrollTo({ top: 0, left: 0, behavior: "auto" })
@@ -126,8 +128,10 @@ export default function AppLayout() {
 
                 <SheetContent
                   side="left"
-                  className="w-[18rem] p-0"
+                  // Radix focuses the panel on open: no browser focus outline on it.
+                  className="w-[18rem] p-0 outline-none focus-visible:outline-none"
                   showCloseButton={false}
+                  {...menuSwipeHandlers}
                 >
                   <SheetHeader className="sr-only">
                     <SheetTitle>Navigation</SheetTitle>
@@ -243,6 +247,34 @@ export default function AppLayout() {
       </div>
     </div>
   )
+}
+
+// Swiping the open menu to the left puts it away.
+function useCloseOnSwipeLeft(close: () => void) {
+  const start = useRef<{ x: number; y: number } | null>(null)
+
+  return {
+    onTouchStart: (event: TouchEvent<HTMLElement>) => {
+      const touch = event.touches[0]
+
+      start.current =
+        event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+    },
+    onTouchEnd: (event: TouchEvent<HTMLElement>) => {
+      const origin = start.current
+      start.current = null
+
+      if (!origin) {
+        return
+      }
+
+      const touch = event.changedTouches[0]
+
+      if (swipeDirection(touch.clientX - origin.x, touch.clientY - origin.y) === "next") {
+        close()
+      }
+    },
+  }
 }
 
 // Easter egg: holding the logo honks the horn.
