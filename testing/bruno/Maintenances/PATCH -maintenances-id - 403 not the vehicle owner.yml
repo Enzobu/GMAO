@@ -1,7 +1,7 @@
 info:
   name: "PATCH /maintenances/{id} — 403 not the vehicle owner"
   type: http
-  seq: 31
+  seq: 34
 
 http:
   method: PATCH

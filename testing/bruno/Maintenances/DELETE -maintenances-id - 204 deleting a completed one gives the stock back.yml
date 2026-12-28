@@ -1,7 +1,7 @@
 info:
   name: "DELETE /maintenances/{id} — 204 deleting a completed one gives the stock back"
   type: http
-  seq: 38
+  seq: 41
 
 http:
   method: DELETE

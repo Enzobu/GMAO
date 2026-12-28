@@ -69,10 +69,3 @@ export function formatDate(value?: string | null) {
   return new Intl.DateTimeFormat("fr-FR").format(new Date(value))
 }
 
-export function formatDateTime(value?: string | null) {
-  if (!value) return "—"
-  return new Intl.DateTimeFormat("fr-FR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value))
-}

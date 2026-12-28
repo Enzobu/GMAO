@@ -85,6 +85,10 @@ d'entretien (intervalle en km et/ou en mois, dernière réalisation).
   type est terminée (jamais en arrière dans le temps) et recopie les échéances
   sur l'intervention. Ces champs (`nextDueAt`, `nextDueMileage`) sont en
   lecture seule sur l'API des interventions.
+- Les dates d'une intervention (`plannedAt`, `startedAt`, `finishedAt`, `nextDueAt`) sont
+  des **dates sans heure** (colonnes `DATE`, #173). L'API accepte `2027-05-01` ou un format
+  avec heure (l'heure est ignorée) et renvoie `2027-05-01T00:00:00+00:00`, comme les autres
+  dates (achat, assurance...). `createdAt` / `updatedAt` gardent l'heure en base.
 - Le dashboard compte un véhicule comme en retard si un de ses plans l'est, et
   liste dans `upcoming` les plans « bientôt dus » ou en retard (type
   `maintenance_plan`, mêmes règles que `computeStatus()`). `upcoming` contient

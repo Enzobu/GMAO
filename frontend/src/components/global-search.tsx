@@ -20,7 +20,7 @@ import type { Part } from "@/types/part"
 import type { AppUser } from "@/types/user"
 import type { Vehicle } from "@/types/vehicle"
 import {
-  formatDateTime,
+  formatDate,
   interventionStatusLabel,
   vehicleDisplayName,
 } from "@/lib/intervention-utils"
@@ -397,9 +397,9 @@ function interventionResult(intervention: Intervention): SearchResult {
     id: `intervention-${intervention.id}`,
     category: "intervention",
     title: type,
-    description: `${status} - ${formatDateTime(date)} - ${vehicleLabel}`,
+    description: `${status} - ${formatDate(date)} - ${vehicleLabel}`,
     to,
-    searchable: [type, status, date, formatDateTime(date), vehicleLabel]
+    searchable: [type, status, date, formatDate(date), vehicleLabel]
       .filter(Boolean)
       .join(" "),
   }

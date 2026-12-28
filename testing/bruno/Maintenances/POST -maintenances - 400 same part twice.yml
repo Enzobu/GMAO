@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 400 same part twice"
   type: http
-  seq: 16
+  seq: 19
 
 http:
   method: POST

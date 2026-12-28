@@ -1,7 +1,7 @@
 info:
   name: "GET /maintenances/{id} — 404 after delete"
   type: http
-  seq: 37
+  seq: 40
 
 http:
   method: GET

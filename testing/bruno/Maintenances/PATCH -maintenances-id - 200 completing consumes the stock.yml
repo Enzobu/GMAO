@@ -1,7 +1,7 @@
 info:
   name: "PATCH /maintenances/{id} — 200 completing consumes the stock"
   type: http
-  seq: 20
+  seq: 23
 
 http:
   method: PATCH

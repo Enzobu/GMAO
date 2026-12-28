@@ -8038,6 +8038,175 @@
           }
         },
         {
+          "name": "POST /maintenances — 201 date only (no time of day)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"plannedAt = \\\"2027-05-01T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"plannedAt\")).to.deep.equal(\"2027-05-01T00:00:00+00:00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"2027-05-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /maintenances — 201 a time of day is dropped",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"plannedAt = \\\"2027-05-02T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"plannedAt\")).to.deep.equal(\"2027-05-02T00:00:00+00:00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"2027-05-02T15:30:00+00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /maintenances — 400 invalid planned date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"not-a-date\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "POST /maintenances — 201 completed updates the vehicle mileage",
           "event": [
             {

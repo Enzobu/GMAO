@@ -563,7 +563,7 @@ class AppFixtures extends Fixture
                     ->setVehicle($vehicle)
                     ->setMaintenanceType($maintenanceTypes[$typeName])
                     ->setMileage($mileage)
-                    ->setStartedAt($finishedAt->modify('-2 hours'))
+                    ->setStartedAt($finishedAt)
                     ->setFinishedAt($finishedAt)
                     ->setPlannedAt(null)
                     ->setStatus(MaintenanceStatusEnum::Completed)

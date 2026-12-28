@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 400 part quantity must be positive"
   type: http
-  seq: 17
+  seq: 20
 
 http:
   method: POST

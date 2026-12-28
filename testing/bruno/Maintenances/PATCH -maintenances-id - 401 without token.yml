@@ -1,7 +1,7 @@
 info:
   name: "PATCH /maintenances/{id} — 401 without token"
   type: http
-  seq: 32
+  seq: 35
 
 http:
   method: PATCH

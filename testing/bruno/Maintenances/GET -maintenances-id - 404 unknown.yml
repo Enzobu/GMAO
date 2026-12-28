@@ -1,7 +1,7 @@
 info:
   name: "GET /maintenances/{id} — 404 unknown"
   type: http
-  seq: 25
+  seq: 28
 
 http:
   method: GET

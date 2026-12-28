@@ -32,13 +32,6 @@ export function formatDate(value?: string | null) {
   return new Intl.DateTimeFormat("fr-FR").format(new Date(value))
 }
 
-export function formatDateTime(value?: string | null) {
-  if (!value) return "—"
-  return new Intl.DateTimeFormat("fr-FR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value))
-}
 
 export function formatNumber(value?: number | null) {
   return value == null ? "—" : new Intl.NumberFormat("fr-FR").format(value)
@@ -72,8 +65,15 @@ export function isPerformed(intervention: Intervention) {
   return Boolean(intervention.finishedAt)
 }
 
-export function nowInputValue() {
+// Today in the browser's time zone as a `YYYY-MM-DD` value for a date input.
+export function todayInputValue() {
   const date = new Date()
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset())
-  return date.toISOString().slice(0, 16)
+  return date.toISOString().slice(0, 10)
+}
+
+// Date input value (`YYYY-MM-DD`) from an API date: the date part is kept as is,
+// without converting through the browser time zone (no day shift).
+export function dateInputValue(value?: string | null) {
+  return value ? value.slice(0, 10) : ""
 }

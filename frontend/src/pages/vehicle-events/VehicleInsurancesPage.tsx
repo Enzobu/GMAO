@@ -30,7 +30,6 @@ import type { Vehicle } from "@/types/vehicle"
 import type { VehicleInsuranceEvent } from "@/types/vehicle-events"
 import {
   formatDate,
-  formatDateTime,
   isInsuranceActive,
   optionLabel,
   PAYMENT_FREQUENCIES,
@@ -262,7 +261,7 @@ function InsuranceCard({
         <DetailItem label="Fin" value={formatDate(insurance.endDate)} />
         <DetailItem
           label="Mise à jour"
-          value={formatDateTime(insurance.updatedAt)}
+          value={formatDate(insurance.updatedAt)}
         />
       </CardContent>
 
