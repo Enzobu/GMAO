@@ -10,6 +10,7 @@ import {
   Warehouse,
   Wrench,
   LogOut,
+  ShoppingCart,
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -58,6 +59,11 @@ const navigation = [
     label: "Stock",
     icon: Warehouse,
     path: "/parts",
+  },
+  {
+    label: "Commandes",
+    icon: ShoppingCart,
+    path: "/orders",
   },
   {
     label: "Utilisateurs",

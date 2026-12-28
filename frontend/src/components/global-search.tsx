@@ -4,6 +4,7 @@ import {
   CarFront,
   Loader2,
   Search,
+  ShoppingCart,
   User,
   Warehouse,
   Wrench,
@@ -11,12 +12,14 @@ import {
 
 import { getInterventions } from "@/api/interventions"
 import { getParts } from "@/api/parts"
+import { getPurchaseOrdersPage } from "@/api/purchase-orders"
 import { getUsers } from "@/api/users"
 import { getVehicles } from "@/api/vehicles"
 import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Intervention } from "@/types/intervention"
 import type { Part } from "@/types/part"
+import type { PurchaseOrder } from "@/types/purchase-order"
 import type { AppUser } from "@/types/user"
 import type { Vehicle } from "@/types/vehicle"
 import {
@@ -27,7 +30,7 @@ import {
 import { capitalizeFirstLetter } from "@/lib/text-format"
 import { cn } from "@/lib/utils"
 
-type SearchCategory = "vehicle" | "intervention" | "part" | "user"
+type SearchCategory = "vehicle" | "intervention" | "part" | "order" | "user"
 
 type SearchResult = Readonly<{
   id: string
@@ -42,6 +45,7 @@ type SearchData = Readonly<{
   vehicles: Vehicle[]
   interventions: Intervention[]
   parts: Part[]
+  orders: PurchaseOrder[]
   users: AppUser[]
 }>
 
@@ -51,6 +55,7 @@ const categoryLabels: Record<SearchCategory, string> = {
   vehicle: "Véhicules",
   intervention: "Interventions",
   part: "Stock",
+  order: "Commandes",
   user: "Utilisateurs",
 }
 
@@ -58,6 +63,7 @@ const categoryIcons = {
   vehicle: CarFront,
   intervention: Wrench,
   part: Warehouse,
+  order: ShoppingCart,
   user: User,
 }
 
@@ -75,6 +81,7 @@ export function GlobalSearch({ className }: Readonly<{ className?: string }>) {
     vehicles: [],
     interventions: [],
     parts: [],
+    orders: [],
     users: [],
   })
   const loadSearchDataEvent = useEffectEvent(loadSearchData)
@@ -128,14 +135,17 @@ export function GlobalSearch({ className }: Readonly<{ className?: string }>) {
 
     setIsLoading(true)
 
-    const [vehicles, interventions, parts, users] = await Promise.all([
+    const [vehicles, interventions, parts, orders, users] = await Promise.all([
       getVehicles().catch(() => []),
       getInterventions().catch(() => []),
       getParts().catch(() => []),
+      getPurchaseOrdersPage({ page: 1, itemsPerPage: 100 })
+        .then((result) => result.items)
+        .catch(() => []),
       isAdmin ? getUsers().catch(() => []) : Promise.resolve([]),
     ])
 
-    setData({ vehicles, interventions, parts, users })
+    setData({ vehicles, interventions, parts, orders, users })
     setHasLoaded(true)
     setIsLoading(false)
   }
@@ -343,6 +353,7 @@ function buildResults(data: SearchData): SearchResult[] {
     ...data.vehicles.filter(isVisible).map(vehicleResult),
     ...data.interventions.filter(isVisible).map(interventionResult),
     ...data.parts.filter(isVisible).map(partResult),
+    ...data.orders.map(orderResult),
     ...data.users.filter(isVisible).map(userResult),
   ]
 }
@@ -423,6 +434,26 @@ function partResult(part: Part): SearchResult {
   }
 }
 
+function orderResult(order: PurchaseOrder): SearchResult {
+  const title = `${order.supplier.name} - ${formatDate(order.orderedAt)}`
+  const vehicles = order.vehicles
+    .map((vehicle) => vehicle.registration?.toUpperCase())
+    .filter(Boolean)
+    .join(", ")
+
+  return {
+    id: `order-${order.id}`,
+    category: "order",
+    title,
+    description: [order.reference, vehicles].filter(Boolean).join(" - ")
+      || "Commande",
+    to: `/orders/${order.id}`,
+    searchable: [title, order.reference, order.notes, vehicles]
+      .filter(Boolean)
+      .join(" "),
+  }
+}
+
 function userResult(user: AppUser): SearchResult {
   const title = userLabel(user)
 
@@ -445,6 +476,7 @@ function groupResults(
     "vehicle",
     "intervention",
     "part",
+    "order",
     "user",
   ]
 

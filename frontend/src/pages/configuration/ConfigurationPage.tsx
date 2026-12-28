@@ -7,15 +7,19 @@ import {
   createInspectionCenter,
   createMaintenanceType,
   createPartType,
+  createSupplier,
   deleteInspectionCenter,
   deleteMaintenanceType,
   deletePartType,
+  deleteSupplier,
   getInspectionCentersConfiguration,
   getMaintenanceTypes,
   getPartTypes,
+  getSuppliers,
   updateInspectionCenter,
   updateMaintenanceType,
   updatePartType,
+  updateSupplier,
 } from "@/api/configuration"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -46,13 +50,15 @@ import type {
   InspectionCenterConfigurationPayload,
 } from "@/types/configuration"
 
-type ResourceKind = "maintenance" | "part"
+type ResourceKind = "maintenance" | "part" | "supplier"
 type ConfigurationFormItem = ConfigurationItem | "new" | null
 
 interface ResourceConfig {
   kind: ResourceKind
   title: string
   description: string
+  // Suppliers only have a name: the description field is hidden for them.
+  withDescription?: boolean
   emptyTitle: string
   emptyDescription: string
   deleteTitle: string
@@ -68,6 +74,7 @@ interface ResourceConfig {
 
 type ConfigurationFormDialogProps = Readonly<{
   item: ConfigurationFormItem
+  withDescription: boolean
   title: string
   error: string | null
   isSaving: boolean
@@ -170,6 +177,23 @@ const resources: ResourceConfig[] = [
     createItem: createPartType,
     updateItem: updatePartType,
     deleteItem: deletePartType,
+  },
+  {
+    kind: "supplier",
+    title: "Fournisseurs",
+    description: "Fournisseurs proposés dans les commandes.",
+    withDescription: false,
+    emptyTitle: "Aucun fournisseur",
+    emptyDescription: "Créez un premier fournisseur pour saisir des commandes.",
+    deleteTitle: "Supprimer le fournisseur ?",
+    deleteDescription: (item) => (
+      `${item.name} ne sera plus proposé dans les commandes. La suppression `
+      + "sera refusée si une commande l’utilise encore."
+    ),
+    getItems: getSuppliers,
+    createItem: createSupplier,
+    updateItem: updateSupplier,
+    deleteItem: deleteSupplier,
   },
 ]
 
@@ -506,7 +530,11 @@ function ConfigurationResourcePanel({
         isLoading={isLoading}
         emptyTitle={resource.emptyTitle}
         emptyDescription={resource.emptyDescription}
-        renderDetails={configurationItemDetails}
+        renderDetails={
+          resource.withDescription === false
+            ? () => null
+            : configurationItemDetails
+        }
         onEdit={setFormItem}
         onDelete={setDeleteItem}
       />
@@ -540,7 +568,7 @@ function ConfigurationResourcePanel({
             <ConfigurationSearchToolbar
               id={`configuration-search-${resource.kind}`}
               value={search}
-              placeholder="Nom ou description..."
+              placeholder={resource.withDescription === false ? "Nom..." : "Nom ou description..."}
               onSearchChange={setSearch}
               onAdd={() => setFormItem("new")}
             />
@@ -558,6 +586,7 @@ function ConfigurationResourcePanel({
       <ConfigurationFormDialog
         key={`${resource.kind}-${configurationDialogKey(formItem)}`}
         item={formItem}
+        withDescription={resource.withDescription !== false}
         title={
           formItem === "new"
             ? `Ajouter - ${resource.title}`
@@ -593,6 +622,7 @@ function ConfigurationResourcePanel({
 
 function ConfigurationFormDialog({
   item,
+  withDescription,
   title,
   error,
   isSaving,
@@ -607,10 +637,11 @@ function ConfigurationFormDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    await onSubmit({
-      name,
-      description: description || null,
-    })
+    await onSubmit(
+      withDescription
+        ? { name, description: description || null }
+        : { name },
+    )
   }
 
   return (
@@ -620,8 +651,9 @@ function ConfigurationFormDialog({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              Renseignez le nom et la description affichés dans les
-              formulaires métier.
+              {withDescription
+                ? "Renseignez le nom et la description affichés dans les formulaires métier."
+                : "Renseignez le nom affiché dans les formulaires métier."}
             </DialogDescription>
           </DialogHeader>
 
@@ -639,13 +671,15 @@ function ConfigurationFormDialog({
             />
           </label>
 
-          <label className="grid gap-1.5 text-sm font-medium">
-            <span>Description</span>
-            <Textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </label>
+          {withDescription && (
+            <label className="grid gap-1.5 text-sm font-medium">
+              <span>Description</span>
+              <Textarea
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </label>
+          )}
 
           <DialogFooter>
             <Button

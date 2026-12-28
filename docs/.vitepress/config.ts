@@ -28,6 +28,7 @@ export default defineConfig({
           { text: "Contrôles techniques", link: "/guide-utilisateur/controles-techniques" },
           { text: "Interventions", link: "/guide-utilisateur/interventions" },
           { text: "Stock", link: "/guide-utilisateur/stock" },
+          { text: "Commandes", link: "/guide-utilisateur/commandes" },
           { text: "Utilisateurs", link: "/guide-utilisateur/utilisateurs" },
           { text: "Documents", link: "/guide-utilisateur/documents" },
           { text: "Recherche et filtres", link: "/guide-utilisateur/recherche-et-filtres" },

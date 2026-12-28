@@ -17,6 +17,9 @@ import NotFoundPage from "@/pages/not-found/NotFoundPage"
 import PartsPage from "@/pages/parts/PartsPage"
 import PartDetailPage from "@/pages/parts/PartDetailPage"
 import PartFormPage from "@/pages/parts/PartFormPage"
+import OrdersPage from "@/pages/orders/OrdersPage"
+import OrderDetailPage from "@/pages/orders/OrderDetailPage"
+import OrderFormPage from "@/pages/orders/OrderFormPage"
 import UsersPage from "@/pages/users/UsersPage"
 import UserDetailPage from "@/pages/users/UserDetailPage"
 import UserFormPage from "@/pages/users/UserFormPage"
@@ -164,6 +167,22 @@ export const router = createBrowserRouter([
           {
             path: "/parts/:id/edit",
             element: <PartFormPage />,
+          },
+          {
+            path: "/orders",
+            element: <OrdersPage />,
+          },
+          {
+            path: "/orders/new",
+            element: <OrderFormPage />,
+          },
+          {
+            path: "/orders/:id",
+            element: <OrderDetailPage />,
+          },
+          {
+            path: "/orders/:id/edit",
+            element: <OrderFormPage />,
           },
           {
             path: "/users",
