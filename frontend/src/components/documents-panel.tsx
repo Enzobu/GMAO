@@ -69,11 +69,14 @@ export function DocumentsPanel({
   canManage = true,
   parent,
   emptyLabel = "Aucun document disponible.",
+  hideTitle = false,
 }: Readonly<{
   canDelete: boolean
   canManage?: boolean
   parent: DocumentParent
   emptyLabel?: string
+  // The page already shows a "Documents" section title above the card.
+  hideTitle?: boolean
 }>) {
   const [documents, setDocuments] = useState<AppDocument[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -266,23 +269,27 @@ export function DocumentsPanel({
 
   return (
     <Card>
-      <CardHeader
-        className={
-          "flex flex-col gap-3 sm:flex-row sm:items-center " +
-          "sm:justify-between"
-        }
-      >
-        <CardTitle className="flex items-center gap-3">
-          <FileText className="h-5 w-5 text-primary" />
-          Documents
-        </CardTitle>
-        {canManage && (
-          <Button type="button" onClick={openCreateForm}>
-            <Plus />
-            Ajouter un document
-          </Button>
-        )}
-      </CardHeader>
+      {(!hideTitle || canManage) && (
+        <CardHeader
+          className={
+            "flex flex-col gap-3 sm:flex-row sm:items-center " +
+            "sm:justify-between"
+          }
+        >
+          {!hideTitle && (
+            <CardTitle className="flex items-center gap-3">
+              <FileText className="h-5 w-5 text-primary" />
+              Documents
+            </CardTitle>
+          )}
+          {canManage && (
+            <Button type="button" onClick={openCreateForm}>
+              <Plus />
+              Ajouter un document
+            </Button>
+          )}
+        </CardHeader>
+      )}
 
       <CardContent className="space-y-4">
         {error && (
