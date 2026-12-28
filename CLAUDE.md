@@ -58,10 +58,17 @@ CI, déploiement) et `testing/README.md`.
 - PR non draft, titre en anglais, description en français : ce qui change, comment c'est
   testé (outil par outil, avec les chiffres), risques et limites, `Closes #N`, puis la
   ligne « Generated with Claude Code ».
-- **Ouvrir une PR, merger, promouvoir ou fermer un ticket ne se fait que si l'utilisateur le
-  demande.** Une demande comme « mets-le sur dev » ou « envoie en pre-prod » couvre le merge
-  dans `dev` (qui déploie la pre-prod). « Mets-le sur main » couvre la PR `dev → main`.
-  Vérifier les checks avant chaque merge ; jamais de merge si un check échoue.
+- **Comportement par défaut (accord permanent de l'utilisateur), sans instruction contraire :**
+  ticket (s'il n'existe pas) → branche de travail → PR vers `dev` → attendre la CI → **merger
+  dans `dev` sans redemander** (ce qui déploie la pre-prod, faite pour tester, la casser n'a
+  pas de conséquence) → vérifier le job `Deploy pre-prod` → fermer le ticket et supprimer la
+  branche de travail. Si l'utilisateur dit « ne merge pas » ou « PR seulement », s'arrêter à
+  la PR.
+- **Reste soumis à une demande explicite :** merger sur `main` (PR `dev → main`), poser un
+  tag ou déployer la prod, créer un ticket sans qu'on l'ait demandé, ou toute action de la
+  liste « Actions qui demandent un accord explicite ». Jamais de merge si un check échoue.
+  Les migrations de base : donner les commandes à lancer sur pre-prod / prod, ne pas les
+  exécuter sur un serveur.
 - Les PR ciblent `dev` : `Closes #N` ne ferme pas le ticket. Après un merge confirmé,
   fermer le ticket à la main (`gh issue close`), puis supprimer la branche de travail
   (distante et locale). Jamais `dev`, `pre-prod`, `main`.
