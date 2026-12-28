@@ -1,6 +1,6 @@
 # Tests d'API (Bruno et Postman) et E2E du front
 
-Deux collections équivalentes qui couvrent **toute l'API** (331 requêtes, 619 assertions
+Deux collections équivalentes qui couvrent **toute l'API** (387 requêtes, 714 assertions
 chacune), un environnement chacun (`gmao_local`) :
 
 ```text
@@ -132,8 +132,8 @@ réinitialisée avant chaque outil, puis rejouée sans réinitialisation :
 
 | Outil | Requêtes | Tests | Échecs |
 |---|---:|---:|---:|
-| Bruno CLI 4.4.0 | 331 | 619 | 0 |
-| Newman 6.2.3 | 331 | 619 | 0 |
+| Bruno CLI 4.4.0 | 387 | 714 | 0 |
+| Newman 6.2.3 | 387 | 714 | 0 |
 
 Non exécutées : les suites contre l'API **MariaDB** de `make up` (pas de démon Docker dans
 l'environnement où ces collections ont été écrites) et en CI.

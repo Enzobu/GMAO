@@ -1,0 +1,49 @@
+info:
+  name: "POST /purchase_orders — 201 create (admin)"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/purchase_orders"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "orderedAt": "2026-05-01",
+        "supplier": "/api/suppliers/{{qaSupplierId}}",
+        "reference": "QA-CMD-001",
+        "notes": "qa order",
+        "vehicles": [
+          "/api/vehicles/{{qaVehicleId}}"
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("orderedAt = \"2026-05-01T00:00:00+00:00\"", function () { expect(g(res.getBody(), "orderedAt")).to.deep.equal("2026-05-01T00:00:00+00:00"); });
+        test("reference = \"QA-CMD-001\"", function () { expect(g(res.getBody(), "reference")).to.deep.equal("QA-CMD-001"); });
+        test("notes = \"qa order\"", function () { expect(g(res.getBody(), "notes")).to.deep.equal("qa order"); });
+        test("has supplier.name", function () { expect(g(res.getBody(), "supplier.name")).to.not.equal(undefined); });
+        test("vehicles has at least 1 item(s)", function () { expect(g(res.getBody(), "vehicles").length).to.be.at.least(1); });
+        test("documents is array", function () { expect(Array.isArray(g(res.getBody(), "documents"))).to.equal(true); });
+        bru.setVar("qaOrderId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

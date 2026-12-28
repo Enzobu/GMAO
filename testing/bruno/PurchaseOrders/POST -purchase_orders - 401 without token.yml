@@ -1,0 +1,39 @@
+info:
+  name: "POST /purchase_orders — 401 without token"
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/purchase_orders"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "orderedAt": "2026-05-01",
+        "supplier": "/api/suppliers/{{qaSupplierId}}",
+        "reference": "QA-CMD-001",
+        "notes": "qa order",
+        "vehicles": [
+          "/api/vehicles/{{qaVehicleId}}"
+        ]
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 401", function () { expect(res.status).to.equal(401); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

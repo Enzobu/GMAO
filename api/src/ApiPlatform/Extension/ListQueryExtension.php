@@ -7,10 +7,12 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
 use App\Entity\VehicleInsurance;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -45,6 +47,7 @@ final readonly class ListQueryExtension implements QueryCollectionExtensionInter
             Maintenance::class => $this->maintenances($queryBuilder, $rootAlias, $params),
             VehicleInspection::class => $this->inspections($queryBuilder, $rootAlias, $params),
             VehicleInsurance::class => $this->insurances($queryBuilder, $rootAlias, $params),
+            PurchaseOrder::class => $this->purchaseOrders($queryBuilder, $rootAlias, $params),
             default => null,
         };
     }
@@ -161,6 +164,52 @@ final readonly class ListQueryExtension implements QueryCollectionExtensionInter
         ], ['insuranceVehicle.registration', 'insuranceVehicle.name']);
         $this->equals($queryBuilder, 'insuranceVehicle', $params, 'vehicleId');
         $queryBuilder->orderBy($rootAlias.'.startDate', 'DESC');
+    }
+
+    /** @param array<string, mixed> $params */
+    private function purchaseOrders(QueryBuilder $queryBuilder, string $rootAlias, array $params): void
+    {
+        $queryBuilder->distinct();
+        $this->join($queryBuilder, $rootAlias, 'supplier', 'orderSupplier');
+        $this->join($queryBuilder, $rootAlias, 'vehicles', 'orderVehicle');
+        $this->search($queryBuilder, $rootAlias, $params, ['reference', 'notes'], [
+            'orderSupplier.name',
+            'orderVehicle.registration',
+            'orderVehicle.name',
+        ]);
+
+        $supplier = $this->string($params, 'supplier');
+        if ($supplier !== null && $supplier !== 'all') {
+            $queryBuilder->andWhere('orderSupplier.id = :list_supplier')->setParameter('list_supplier', $supplier);
+        }
+
+        // Malformed dates are ignored rather than failing the whole list.
+        $from = $this->date($params, 'dateFrom');
+        if ($from !== null) {
+            $queryBuilder->andWhere($rootAlias.'.orderedAt >= :list_date_from')->setParameter('list_date_from', $from, Types::DATE_IMMUTABLE);
+        }
+
+        $to = $this->date($params, 'dateTo');
+        if ($to !== null) {
+            $queryBuilder->andWhere($rootAlias.'.orderedAt <= :list_date_to')->setParameter('list_date_to', $to, Types::DATE_IMMUTABLE);
+        }
+
+        $queryBuilder
+            ->orderBy($rootAlias.'.orderedAt', 'DESC')
+            ->addOrderBy($rootAlias.'.id', 'DESC');
+    }
+
+    /** @param array<string, mixed> $params */
+    private function date(array $params, string $name): ?\DateTimeImmutable
+    {
+        $value = $this->string($params, $name);
+        if ($value === null) {
+            return null;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false ? $date : null;
     }
 
     private function join(QueryBuilder $queryBuilder, string $rootAlias, string $relation, string $alias): void

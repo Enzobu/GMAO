@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -86,7 +87,7 @@ final readonly class DocumentApiService
         $this->accessChecker->denyUnlessDocumentBelongsToParent($document, $parent);
     }
 
-    private function getParentOr404(string $parentType, int $parentId): User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part
+    private function getParentOr404(string $parentType, int $parentId): User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder
     {
         $parent = $this->parents->resolve($parentType, $parentId);
         if ($parent === null || $this->parents->isDeleted($parent)) {

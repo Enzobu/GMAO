@@ -34,8 +34,24 @@ Les principales ressources API sont :
 - types d'entretiens ;
 - plans d'entretien (`/api/maintenance_plans`) ;
 - centres de contrôle technique ;
+- fournisseurs (`/api/suppliers`) et commandes (`/api/purchase_orders`) ;
 - documents ;
 - adresses.
+
+### Commandes et fournisseurs
+
+- Écriture (création, modification, suppression) **réservée aux administrateurs** ;
+  lecture pour tout utilisateur connecté.
+- Une commande porte une date (sans heure), un fournisseur, un numéro et des notes
+  optionnels, des véhicules optionnels et ses factures, qui sont des documents
+  (`/api/purchase_orders/{id}/documents`). Il n'y a pas de montant.
+- Liste des commandes : tri par date décroissante, pagination, filtres `supplier`
+  (identifiant), `dateFrom` / `dateTo` (`AAAA-MM-JJ`, les dates invalides sont ignorées)
+  et `search` (numéro, notes, fournisseur, véhicule).
+- Supprimer un fournisseur utilisé par une commande renvoie `409`. Supprimer une
+  commande ou un fournisseur est une suppression douce.
+- La table s'appelle `purchase_order` (et l'entité `PurchaseOrder`) car `ORDER` est un mot réservé SQL.
+- Aucun fournisseur n'est créé par défaut, ni par les fixtures.
 
 ## Sécurité des opérations
 
