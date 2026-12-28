@@ -18,7 +18,6 @@ import type { Vehicle } from "@/types/vehicle"
 import type { VehicleInspectionEvent } from "@/types/vehicle-events"
 import {
   formatDate,
-  formatDateTime,
   INSPECTION_RESULTS,
   inspectionResultVariant,
   optionLabel,
@@ -212,12 +211,12 @@ export default function VehicleInspectionDetailPage() {
           <DetailItem
             boxed
             label="Créé le"
-            value={formatDateTime(inspection.createdAt)}
+            value={formatDate(inspection.createdAt)}
           />
           <DetailItem
             boxed
             label="Mise à jour"
-            value={formatDateTime(inspection.updatedAt)}
+            value={formatDate(inspection.updatedAt)}
           />
         </CardContent>
       </Card>

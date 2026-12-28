@@ -28,7 +28,7 @@ import type {
 } from "@/types/intervention"
 import type { Part } from "@/types/part"
 import type { Vehicle } from "@/types/vehicle"
-import { MIN_INPUT_DATETIME, MAX_INPUT_DATETIME } from "@/lib/date-limits"
+import { MIN_INPUT_DATE, MAX_INPUT_DATE } from "@/lib/date-limits"
 import {
   createDocumentFileInput,
   FILE_TOO_LARGE_MESSAGE,
@@ -40,6 +40,7 @@ import {
 import {
   INTERVENTION_STATUSES,
   vehicleDisplayName,
+  dateInputValue,
 } from "@/lib/intervention-utils"
 import {
   ErrorMessage,
@@ -368,27 +369,27 @@ export default function InterventionFormPage() {
             />
             <Field
               label="Date prévue"
-              type="datetime-local"
-              min={MIN_INPUT_DATETIME}
-              max={MAX_INPUT_DATETIME}
+              type="date"
+              min={MIN_INPUT_DATE}
+              max={MAX_INPUT_DATE}
               value={form.plannedAt}
               onChange={(value) => updateField("plannedAt", value)}
               disabled={!canEdit}
             />
             <Field
               label="Date de début"
-              type="datetime-local"
-              min={MIN_INPUT_DATETIME}
-              max={MAX_INPUT_DATETIME}
+              type="date"
+              min={MIN_INPUT_DATE}
+              max={MAX_INPUT_DATE}
               value={form.startedAt}
               onChange={(value) => updateField("startedAt", value)}
               disabled={!canEdit || !canEditStartDate}
             />
             <Field
               label="Date de fin"
-              type="datetime-local"
-              min={MIN_INPUT_DATETIME}
-              max={MAX_INPUT_DATETIME}
+              type="date"
+              min={MIN_INPUT_DATE}
+              max={MAX_INPUT_DATE}
               value={form.finishedAt}
               onChange={(value) => updateField("finishedAt", value)}
               disabled={!canEdit || !isCompleted}
@@ -404,7 +405,7 @@ export default function InterventionFormPage() {
             />
             <Field
               label="Prochaine échéance date (automatique)"
-              type="datetime-local"
+              type="date"
               value={form.nextDueAt}
               onChange={() => undefined}
               disabled
@@ -460,16 +461,16 @@ function interventionToForm(intervention: Intervention) {
   return {
     maintenanceTypeId: String(intervention.maintenanceType.id),
     mileage: intervention.mileage == null ? "" : String(intervention.mileage),
-    plannedAt: dateTimeInput(intervention.plannedAt),
-    startedAt: dateTimeInput(intervention.startedAt),
-    finishedAt: dateTimeInput(intervention.finishedAt),
+    plannedAt: dateInputValue(intervention.plannedAt),
+    startedAt: dateInputValue(intervention.startedAt),
+    finishedAt: dateInputValue(intervention.finishedAt),
     status: intervention.status,
     isExternal: String(Boolean(intervention.isExternal)),
     notes: intervention.notes ?? "",
     nextDueMileage: intervention.nextDueMileage == null
       ? ""
       : String(intervention.nextDueMileage),
-    nextDueAt: dateTimeInput(intervention.nextDueAt),
+    nextDueAt: dateInputValue(intervention.nextDueAt),
     parts: intervention.maintenanceParts?.map((line) => ({
       id: line.id,
       partId: partId(line.part),
@@ -489,12 +490,12 @@ function formToPayload(
     mileage: form.status === "completed" && form.mileage
       ? Number(form.mileage)
       : null,
-    plannedAt: toApiDateTime(form.plannedAt),
+    plannedAt: form.plannedAt || null,
     startedAt: form.status === "in_progress" || form.status === "completed"
-      ? toApiDateTime(form.startedAt)
+      ? form.startedAt || null
       : null,
     finishedAt: form.status === "completed"
-      ? toApiDateTime(form.finishedAt)
+      ? form.finishedAt || null
       : null,
     status: form.status,
     isExternal: form.isExternal === "true",
@@ -510,10 +511,6 @@ function formToPayload(
   }
 }
 
-function dateTimeInput(value?: string | null) {
-  return value ? value.slice(0, 16) : ""
-}
-
 function partId(
   part: Intervention["maintenanceParts"] extends (infer T)[] | undefined
     ? T extends { part: infer P } ? P : never
@@ -524,10 +521,6 @@ function partId(
   }
 
   return part.id ? String(part.id) : ""
-}
-
-function toApiDateTime(value: string) {
-  return value ? new Date(value).toISOString() : null
 }
 
 function errorMessage(error: unknown) {

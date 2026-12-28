@@ -9,10 +9,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { formatDate } from "@/lib/intervention-utils"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Part } from "@/types/part"
 import {
-  formatDateTime,
   partName,
   stockStatus,
   vehicleDisplayName,
@@ -206,10 +206,10 @@ export default function PartDetailPage() {
           <CardTitle>Traçabilité</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
-          <Metric label="Créé le" value={formatDateTime(part.createdAt)} />
+          <Metric label="Créé le" value={formatDate(part.createdAt)} />
           <Metric
             label="Mis à jour le"
-            value={formatDateTime(part.updatedAt)}
+            value={formatDate(part.updatedAt)}
           />
         </CardContent>
       </Card>

@@ -29,13 +29,3 @@ export function stockStatus(quantity: number) {
   return { value: "ok", label: "OK", variant: "secondary" as const }
 }
 
-export function formatDateTime(value?: string | null) {
-  if (!value) {
-    return "—"
-  }
-
-  return new Intl.DateTimeFormat("fr-FR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value))
-}
