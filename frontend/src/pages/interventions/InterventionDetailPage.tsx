@@ -121,7 +121,21 @@ export default function InterventionDetailPage({
 
       <InterventionHeader
         title={intervention.maintenanceType?.name ?? "Intervention"}
-        description={`Véhicule : ${vehicleDisplayName(intervention.vehicle)}`}
+        description={(
+          <>
+            Véhicule :{" "}
+            <Link
+              to={`/vehicles/${intervention.vehicle.id}`}
+              className={
+                "rounded-sm font-medium text-foreground underline-offset-4 " +
+                "outline-none hover:underline focus-visible:ring-2 " +
+                "focus-visible:ring-ring"
+              }
+            >
+              {vehicleDisplayName(intervention.vehicle)}
+            </Link>
+          </>
+        )}
         backTo={backTo}
         actions={vehicleScoped && (
           <>
