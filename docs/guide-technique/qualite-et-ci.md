@@ -28,7 +28,7 @@ Il contient les jobs suivants :
 - `tests` : démarrage de l'environnement, installation API, schéma test,
   PHPUnit avec couverture ;
 - `sonarqube` : analyse SonarQube et Quality Gate ;
-- `deploy-pre-prod` : déploiement pré-production ;
+- `deploy-pre-prod` : déploiement pré-production à chaque push sur `dev` ;
 - `deploy-prod` : déploiement production sur tag.
 
 ## SonarQube

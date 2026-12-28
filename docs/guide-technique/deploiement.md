@@ -45,13 +45,14 @@ Ces emplacements doivent être sauvegardés et conservés entre les déploiement
 
 ## Pré-production
 
-Le job `deploy-pre-prod` est exécuté lorsque la branche `pre-prod` est déployée.
+Le job `deploy-pre-prod` est exécuté à chaque push sur la branche `dev` (donc à chaque
+merge d'une PR), une fois la CI verte. La branche `pre-prod` n'est plus utilisée.
 
 Il appelle l'API Dokploy de l'environnement de pré-production avec les secrets
 GitHub correspondants.
 
 La compose Dokploy de pré-production doit pointer sur **`docker-compose.preprod.yml`**
-et sur la branche `pre-prod`. Ce fichier reprend les services de la production
+et sur la branche `dev`. Ce fichier reprend les services de la production
 (`APP_ENV=prod`, mêmes volumes, mêmes images front et documentation), mais construit
 l'API avec les dépendances de dev (argument de build `COMPOSER_DEV_FLAG` vide), ce
 qui fournit `doctrine:fixtures:load`. La production, elle, garde `--no-dev`.
@@ -150,7 +151,7 @@ laisser la base à moitié modifiée, d'où la sauvegarde obligatoire.
 
 1. **Sauvegarde** de la base, vérifiée (taille non nulle). La sauvegarde
    automatique est désactivée en production : faites-la à la main.
-2. Déployer le code (merge sur `pre-prod`, ou tag en production).
+2. Déployer le code (merge sur `dev` pour la préproduction, ou tag en production).
 3. Lancer la migration, toujours en `www-data` :
 
 ```bash
