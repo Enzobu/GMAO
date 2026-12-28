@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 400 completed without mileage"
   type: http
-  seq: 10
+  seq: 13
 
 http:
   method: POST

@@ -1,7 +1,7 @@
 info:
   name: "PATCH /maintenances/{id} — 404 unknown"
   type: http
-  seq: 33
+  seq: 36
 
 http:
   method: PATCH

@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 400 part not compatible with the vehicle"
   type: http
-  seq: 15
+  seq: 18
 
 http:
   method: POST

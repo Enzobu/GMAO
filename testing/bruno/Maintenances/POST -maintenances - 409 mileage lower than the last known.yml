@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 409 mileage lower than the last known"
   type: http
-  seq: 13
+  seq: 16
 
 http:
   method: POST

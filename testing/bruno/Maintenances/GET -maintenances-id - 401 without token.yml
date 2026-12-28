@@ -1,7 +1,7 @@
 info:
   name: "GET /maintenances/{id} — 401 without token"
   type: http
-  seq: 26
+  seq: 29
 
 http:
   method: GET

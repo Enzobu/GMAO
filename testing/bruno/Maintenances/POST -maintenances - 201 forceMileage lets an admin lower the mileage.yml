@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 201 forceMileage lets an admin lower the mileage"
   type: http
-  seq: 23
+  seq: 26
 
 http:
   method: POST

@@ -56,7 +56,8 @@ Champs disponibles :
 - mode : interne ou externe ;
 - date prévue ;
 - date de début ;
-- date de fin, obligatoire si l'intervention est terminée ;
+- date de fin, obligatoire si l'intervention est terminée (ce sont de simples
+  dates, sans heure) ;
 - notes ;
 - pièces utilisées ;
 - documents, uniquement à la création.

@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 409 insufficient stock"
   type: http
-  seq: 22
+  seq: 25
 
 http:
   method: POST
