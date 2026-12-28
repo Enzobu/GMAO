@@ -199,7 +199,7 @@ Des collections **Bruno** et **Postman** pour tester l'API sont dans [`testing/`
 
 Le déploiement est géré par Dokploy depuis GitHub Actions :
 
-- branche `pre-prod` : pré-production ;
+- merge sur la branche `dev` : pré-production (déploiement automatique une fois la CI verte) ;
 - tag `X.Y.Z` : production.
 
 La production utilise `docker-compose.prod.yml` et `.env.prod` (voir `.env.prod.example`). Les volumes de la base, des documents uploadés et des clés JWT doivent être conservés entre les déploiements. Détails dans [docs/guide-technique/deploiement.md](docs/guide-technique/deploiement.md).
@@ -216,10 +216,10 @@ La documentation complète est dans [`docs/`](docs/) (site VitePress) :
 ## Contribuer
 
 - Branches : `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/` + un slug (ex. `feat/google-login`), créées depuis `dev`.
-- Pas de commit direct sur `main`, `dev` ni `pre-prod` : passez par une Pull Request vers `dev`.
+- Pas de commit direct sur `main` ni `dev` : passez par une Pull Request vers `dev`.
 - Commits au format [Conventional Commits](https://www.conventionalcommits.org/) (vérifié par Commitlint), par exemple `feat(auth): add Google login`.
 - Avant de pousser : tests API, `npm run lint`, `npm test` et `npm run build` côté frontend.
-- Flux de branches : `dev` → `pre-prod` → `main`.
+- Flux de branches : branche de travail → `dev` (déploie la pré-production) → `main` (puis tag pour la production).
 
 ## Dépannage
 
