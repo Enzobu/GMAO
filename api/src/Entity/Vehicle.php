@@ -51,32 +51,32 @@ class Vehicle
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['vehicle:read', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read'])]
+    #[Groups(['vehicle:read', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read', 'purchase_order:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'maintenance_plan:read', 'purchase_order:read'])]
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     private ?string $name = null;
 
     #[ORM\Column(length: 20, unique: true)]
     #[Assert\Regex(pattern: '/^[A-Z]{2}-\d{3}-[A-Z]{2}$/', message: 'La plaque d’immatriculation doit respecter le format AA-123-AA.')]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'purchase_order:read'])]
     #[Assert\NotBlank(message: 'La plaque d’immatriculation est obligatoire.')]
     private ?string $registration = null;
 
     #[ORM\Column(length: 100)]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'purchase_order:read'])]
     #[Assert\NotBlank(message: 'La marque est obligatoire.')]
     private ?string $brand = null;
 
     #[ORM\Column(length: 150)]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'purchase_order:read'])]
     #[Assert\NotBlank(message: 'Le modèle est obligatoire.')]
     private ?string $model = null;
 
     #[ORM\Column(enumType: VehicleTypeEnum::class, nullable: true)]
-    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read'])]
+    #[Groups(['vehicle:read', 'vehicle:write', 'maintenance:read', 'vehicle_insurance:read', 'vehicle_inspection:read', 'document:read', 'part:read', 'purchase_order:read'])]
     private ?VehicleTypeEnum $type = null;
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true)]

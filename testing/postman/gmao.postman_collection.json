@@ -17431,6 +17431,9 @@
                   "pm.test(\"notes = \\\"qa order\\\"\", function () { pm.expect(g(pm.response.json(), \"notes\")).to.deep.equal(\"qa order\"); });",
                   "pm.test(\"has supplier.name\", function () { pm.expect(g(pm.response.json(), \"supplier.name\")).to.not.equal(undefined); });",
                   "pm.test(\"vehicles has at least 1 item(s)\", function () { pm.expect(g(pm.response.json(), \"vehicles\").length).to.be.at.least(1); });",
+                  "pm.test(\"vehicles.0.id is number\", function () { pm.expect(typeof g(pm.response.json(), \"vehicles.0.id\")).to.equal(\"number\"); });",
+                  "pm.test(\"has vehicles.0.name\", function () { pm.expect(g(pm.response.json(), \"vehicles.0.name\")).to.not.equal(undefined); });",
+                  "pm.test(\"has vehicles.0.registration\", function () { pm.expect(g(pm.response.json(), \"vehicles.0.registration\")).to.not.equal(undefined); });",
                   "pm.test(\"documents is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"documents\"))).to.equal(true); });",
                   "pm.environment.set(\"qaOrderId\", g(pm.response.json(), \"id\"));"
                 ]

@@ -39,6 +39,9 @@ runtime:
         test("notes = \"qa order\"", function () { expect(g(res.getBody(), "notes")).to.deep.equal("qa order"); });
         test("has supplier.name", function () { expect(g(res.getBody(), "supplier.name")).to.not.equal(undefined); });
         test("vehicles has at least 1 item(s)", function () { expect(g(res.getBody(), "vehicles").length).to.be.at.least(1); });
+        test("vehicles.0.id is number", function () { expect(typeof g(res.getBody(), "vehicles.0.id")).to.equal("number"); });
+        test("has vehicles.0.name", function () { expect(g(res.getBody(), "vehicles.0.name")).to.not.equal(undefined); });
+        test("has vehicles.0.registration", function () { expect(g(res.getBody(), "vehicles.0.registration")).to.not.equal(undefined); });
         test("documents is array", function () { expect(Array.isArray(g(res.getBody(), "documents"))).to.equal(true); });
         bru.setVar("qaOrderId", g(res.getBody(), "id"));
 
