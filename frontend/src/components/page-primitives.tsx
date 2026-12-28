@@ -15,7 +15,7 @@ export function PageHeader({
   actions,
 }: Readonly<{
   title: string
-  description?: string
+  description?: ReactNode
   backTo?: string
   backLabel?: string
   actions?: ReactNode
