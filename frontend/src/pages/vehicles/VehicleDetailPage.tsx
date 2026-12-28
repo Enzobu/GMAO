@@ -389,12 +389,16 @@ export default function VehicleDetailPage() {
       </VehicleTabPanel>
 
       <VehicleTabPanel id="documents" active={activeTab}>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Documents</h2>
         <DocumentsPanel
           parent={{ type: "vehicles", id: vehicle.id }}
           canManage={canEdit}
           canDelete={isAdmin}
           emptyLabel="Aucun document disponible pour ce véhicule."
+          hideTitle
         />
+      </section>
       </VehicleTabPanel>
       </VehicleSwipeArea>
     </div>
