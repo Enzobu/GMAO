@@ -45,7 +45,7 @@ class Maintenance
     use TimestampableEntityTrait;
 
     private const BUSINESS_DATE_MIN = '1800-01-01';
-    private const BUSINESS_DATETIME_MAX = '2100-12-31 23:59:59';
+    private const BUSINESS_DATE_MAX = '2100-12-31';
     private const BUSINESS_DATE_RANGE_MESSAGE = 'La date doit être comprise entre le 01/01/1800 et le 31/12/2100.';
 
     #[ORM\Id]
@@ -71,18 +71,18 @@ class Maintenance
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
     private ?int $mileage = null;
 
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATETIME_MAX)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATE_MAX)]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
     private ?\DateTimeImmutable $startedAt = null;
 
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATETIME_MAX)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATE_MAX)]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
     private ?\DateTimeImmutable $finishedAt = null;
 
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATETIME_MAX)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATE_MAX)]
     #[Groups(['maintenance:read', 'maintenance:write', 'vehicle:read'])]
     private ?\DateTimeImmutable $plannedAt = null;
 
@@ -103,8 +103,8 @@ class Maintenance
     #[Groups(['maintenance:read', 'vehicle:read'])]
     private ?int $nextDueMileage = null;
 
-    #[ORM\Column(nullable: true)]
-    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATETIME_MAX)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Assert\Range(notInRangeMessage: self::BUSINESS_DATE_RANGE_MESSAGE, min: self::BUSINESS_DATE_MIN, max: self::BUSINESS_DATE_MAX)]
     #[Groups(['maintenance:read', 'vehicle:read'])]
     private ?\DateTimeImmutable $nextDueAt = null;
 
@@ -200,7 +200,8 @@ class Maintenance
 
     public function setStartedAt(?\DateTimeImmutable $startedAt): static
     {
-        $this->startedAt = $startedAt;
+        // Dates only: drop any time of day so the value is the same before and after a reload.
+        $this->startedAt = $startedAt?->setTime(0, 0);
 
         return $this;
     }
@@ -212,7 +213,8 @@ class Maintenance
 
     public function setFinishedAt(?\DateTimeImmutable $finishedAt): static
     {
-        $this->finishedAt = $finishedAt;
+        // Dates only: drop any time of day so the value is the same before and after a reload.
+        $this->finishedAt = $finishedAt?->setTime(0, 0);
 
         return $this;
     }
@@ -224,7 +226,8 @@ class Maintenance
 
     public function setPlannedAt(?\DateTimeImmutable $plannedAt): static
     {
-        $this->plannedAt = $plannedAt;
+        // Dates only: drop any time of day so the value is the same before and after a reload.
+        $this->plannedAt = $plannedAt?->setTime(0, 0);
 
         return $this;
     }
@@ -284,7 +287,8 @@ class Maintenance
 
     public function setNextDueAt(?\DateTimeImmutable $nextDueAt): static
     {
-        $this->nextDueAt = $nextDueAt;
+        // Dates only: drop any time of day so the value is the same before and after a reload.
+        $this->nextDueAt = $nextDueAt?->setTime(0, 0);
 
         return $this;
     }

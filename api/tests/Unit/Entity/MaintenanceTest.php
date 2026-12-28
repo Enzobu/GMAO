@@ -38,14 +38,14 @@ final class MaintenanceTest extends TestCase
         self::assertInstanceOf(Vehicle::class, $maintenance->getVehicle());
         self::assertInstanceOf(MaintenanceType::class, $maintenance->getMaintenanceType());
         self::assertSame(1200, $maintenance->getMileage());
-        self::assertSame($startedAt, $maintenance->getStartedAt());
-        self::assertSame($finishedAt, $maintenance->getFinishedAt());
-        self::assertSame($plannedAt, $maintenance->getPlannedAt());
+        self::assertEquals($startedAt, $maintenance->getStartedAt());
+        self::assertEquals($finishedAt, $maintenance->getFinishedAt());
+        self::assertEquals($plannedAt, $maintenance->getPlannedAt());
         self::assertSame(MaintenanceStatusEnum::Completed, $maintenance->getStatus());
         self::assertTrue($maintenance->isExternal());
         self::assertSame('Done', $maintenance->getNotes());
         self::assertSame(1500, $maintenance->getNextDueMileage());
-        self::assertSame($nextDueAt, $maintenance->getNextDueAt());
+        self::assertEquals($nextDueAt, $maintenance->getNextDueAt());
         self::assertTrue($maintenance->isDeleted());
 
         $maintenance->onPrePersist();
