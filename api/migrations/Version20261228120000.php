@@ -32,7 +32,7 @@ final class Version20261228120000 extends AbstractMigration
         $this->addSql('ALTER TABLE purchase_order ADD CONSTRAINT FK_21E210B22ADD6D8C FOREIGN KEY (supplier_id) REFERENCES supplier (id)');
         $this->addSql('ALTER TABLE purchase_order_vehicle ADD CONSTRAINT FK_3BE8F4D2A45D7E6A FOREIGN KEY (purchase_order_id) REFERENCES purchase_order (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE purchase_order_vehicle ADD CONSTRAINT FK_3BE8F4D2545317D1 FOREIGN KEY (vehicle_id) REFERENCES vehicle (id) ON DELETE CASCADE');
-        $this->addSql('ALTER TABLE document ADD purchase_order_id INT DEFAULT NULL');
+        $this->addSql('ALTER TABLE document ADD purchase_order_id INT DEFAULT NULL AFTER maintenance_id');
         $this->addSql('ALTER TABLE document ADD CONSTRAINT FK_D8698A76A45D7E6A FOREIGN KEY (purchase_order_id) REFERENCES purchase_order (id)');
         $this->addSql('CREATE INDEX IDX_D8698A76A45D7E6A ON document (purchase_order_id)');
     }
