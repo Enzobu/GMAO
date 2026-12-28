@@ -83,6 +83,38 @@ export async function deletePartType(id: number) {
   await api.delete(`/part_types/${id}`)
 }
 
+export async function getSuppliers() {
+  const response = await api.get<ApiCollection<ConfigurationItem>>(
+    "/suppliers",
+    { params: { pagination: false } },
+  )
+
+  return collectionItems(response.data)
+}
+
+export async function createSupplier(payload: ConfigurationPayload) {
+  const response = await api.post<ConfigurationItem>("/suppliers", payload)
+
+  return response.data
+}
+
+export async function updateSupplier(
+  id: number,
+  payload: ConfigurationPayload,
+) {
+  const response = await api.patch<ConfigurationItem>(
+    `/suppliers/${id}`,
+    payload,
+    { headers: { "Content-Type": "application/merge-patch+json" } },
+  )
+
+  return response.data
+}
+
+export async function deleteSupplier(id: number) {
+  await api.delete(`/suppliers/${id}`)
+}
+
 export async function getInspectionCentersConfiguration() {
   const response = await api.get<
     ApiCollection<InspectionCenterConfigurationItem>

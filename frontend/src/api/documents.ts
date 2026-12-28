@@ -8,6 +8,7 @@ export type DocumentParentType =
   | "vehicle_inspections"
   | "maintenances"
   | "parts"
+  | "purchase_orders"
 
 export type DocumentParent = Readonly<{
   type: DocumentParentType
