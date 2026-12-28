@@ -1,7 +1,7 @@
 info:
   name: "DELETE /inspection_centers/{id} — 204 clean up the inspection center"
   type: http
-  seq: 12
+  seq: 13
 
 http:
   method: DELETE

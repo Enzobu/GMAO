@@ -15,7 +15,6 @@ import {
 } from "@/components/list-page-primitives"
 import { ListPagePlaceholder } from "@/components/loading-placeholders"
 import { PaginatedListSection } from "@/components/paginated-list-section"
-import { ResourceCard } from "@/components/resource-card"
 import {
   itemsPerPageSize,
   type ItemsPerPageValue,
@@ -25,6 +24,14 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
@@ -223,17 +230,31 @@ export default function UsersPage() {
           }}
           onPageChange={setPage}
         >
-          <div className="grid gap-4 xl:grid-cols-2">
-            {users.map((user) => (
-              <UserCard
-                key={user.id}
-                user={user}
-                currentUserId={currentUser?.id}
-                isAdmin={isAdmin}
-                onDelete={handleDeleteClick}
-              />
-            ))}
-          </div>
+          <Card className="gap-0 py-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4">Utilisateur</TableHead>
+                  <TableHead className="hidden sm:table-cell">Email</TableHead>
+                  <TableHead>Rôle</TableHead>
+                  <TableHead className="pr-4 text-right">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map((user) => (
+                  <UserRow
+                    key={user.id}
+                    user={user}
+                    currentUserId={currentUser?.id}
+                    isAdmin={isAdmin}
+                    onDelete={handleDeleteClick}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         </PaginatedListSection>
       )}
     </div>
@@ -301,7 +322,7 @@ function FiltersCard({
   )
 }
 
-function UserCard({
+function UserRow({
   user,
   currentUserId,
   isAdmin,
@@ -316,20 +337,39 @@ function UserCard({
   const isCurrentUser = user.id === currentUserId
 
   return (
-    <ResourceCard
-      to={`/users/${user.id}`}
-      ariaLabel={`Voir ${userDisplayName(user)}`}
-      title={(
-        <>
+    <TableRow>
+      <TableCell className="pl-4">
+        <div className="flex items-center gap-2.5">
           <Avatar user={user} />
-          <span>{userDisplayName(user)}</span>
-          <RoleBadges user={user} />
+          <div className="min-w-0">
+            <Link
+              to={`/users/${user.id}`}
+              aria-label={`Voir ${userDisplayName(user)}`}
+              className={[
+                "block rounded-sm font-medium outline-none hover:underline",
+                "focus-visible:ring-2 focus-visible:ring-ring",
+              ].join(" ")}
+            >
+              {userDisplayName(user)}
+            </Link>
+            <span className="block text-xs text-muted-foreground sm:hidden">
+              {user.email}
+            </span>
+          </div>
           {isCurrentUser && <Badge>Vous</Badge>}
+        </div>
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground sm:table-cell">
+        {user.email}
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <RoleBadges user={user} />
           {!canEdit && <ReadOnlyBadge />}
-        </>
-      )}
-      footer={(canEdit || isAdmin) && (
-        <>
+        </div>
+      </TableCell>
+      <TableCell className="pr-4">
+        <div className="flex justify-end gap-1.5">
           {canEdit && (
             <Button variant="outline" size="sm" asChild>
               <Link to={editPath(user, isCurrentUser, isAdmin)}>Modifier</Link>
@@ -339,19 +379,16 @@ function UserCard({
             <Button
               variant="destructive"
               size="sm"
+              aria-label="Supprimer"
               onClick={() => onDelete(user)}
             >
               <Trash2 />
-              Supprimer
+              <span className="hidden sm:inline">Supprimer</span>
             </Button>
           )}
-        </>
-      )}
-    >
-        <div className="text-sm text-muted-foreground">
-          <strong className="text-foreground">Email</strong> {user.email}
         </div>
-    </ResourceCard>
+      </TableCell>
+    </TableRow>
   )
 }
 

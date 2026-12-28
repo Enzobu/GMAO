@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 403 not the vehicle owner"
   type: http
-  seq: 8
+  seq: 11
 
 http:
   method: POST

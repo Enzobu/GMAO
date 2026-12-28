@@ -11,12 +11,13 @@ La barre latérale permet d'accéder aux sections principales :
 - **Véhicules** : liste et fiches véhicules ;
 - **Interventions** : liste globale des interventions ;
 - **Stock** : pièces et compatibilités ;
+- **Commandes** : fournisseurs, dates, véhicules concernés et factures ;
 - **Utilisateurs** : utilisateurs visibles selon les droits ;
 - **Documentation** : ouverture de la documentation dans un nouvel onglet ;
 - **Paramètres** : palettes de couleurs ;
 - **Configuration** : section réservée aux administrateurs.
 
-Sur mobile, ouvrez le menu avec le bouton situé en haut à gauche.
+Sur mobile, ouvrez le menu avec le bouton situé en haut à gauche, ou en glissant le doigt vers la droite depuis le tout bord gauche de l’écran (les ~24 premiers pixels). Sur certains Android, ce geste peut aussi déclencher le « retour » du système. Pour le refermer, glissez-le vers la gauche.
 
 ![Navigation principale desktop](/images/captures/navigation-sidebar.png)
 

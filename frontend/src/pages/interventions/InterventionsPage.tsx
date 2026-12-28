@@ -28,10 +28,10 @@ import { useAuthStore } from "@/stores/auth-store"
 import type { Intervention } from "@/types/intervention"
 import { StockMovementDialog, type StockMovement } from "./StockMovementDialog"
 import type { Vehicle } from "@/types/vehicle"
-import { MIN_INPUT_DATETIME, MAX_INPUT_DATETIME } from "@/lib/date-limits"
+import { MIN_INPUT_DATE, MAX_INPUT_DATE } from "@/lib/date-limits"
 import {
   INTERVENTION_STATUSES,
-  nowInputValue,
+  todayInputValue,
   vehicleDisplayName,
 } from "@/lib/intervention-utils"
 import {
@@ -64,7 +64,7 @@ export default function InterventionsPage({
   const [isLoading, setIsLoading] = useState(true)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [quickAction, setQuickAction] = useState<QuickAction | null>(null)
-  const [quickActionDate, setQuickActionDate] = useState(nowInputValue())
+  const [quickActionDate, setQuickActionDate] = useState(todayInputValue())
   const [quickActionMileage, setQuickActionMileage] = useState("")
   const [stockConfirmationOpen, setStockConfirmationOpen] = useState(false)
   const [pendingStockMovements, setPendingStockMovements] = useState<StockMovement[]>([])
@@ -110,7 +110,7 @@ export default function InterventionsPage({
 
   function openQuickAction(action: QuickAction) {
     setQuickAction(action)
-    setQuickActionDate(nowInputValue())
+    setQuickActionDate(todayInputValue())
     setQuickActionMileage(
       action.type === "finish"
         ? String(
@@ -166,11 +166,11 @@ export default function InterventionsPage({
       const patch = quickAction.type === "start"
         ? {
           status: "in_progress" as const,
-          startedAt: toApiDateTime(quickActionDate),
+          startedAt: quickActionDate || null,
         }
         : {
           status: "completed" as const,
-          finishedAt: toApiDateTime(quickActionDate),
+          finishedAt: quickActionDate || null,
           mileage: Number(quickActionMileage),
         }
 
@@ -434,9 +434,9 @@ function QuickActionDialog({
         <label className="grid gap-1.5 text-sm font-medium">
           <span>{isStart ? "Date de début" : "Date de fin"}</span>
           <Input
-            type="datetime-local"
-            min={MIN_INPUT_DATETIME}
-            max={MAX_INPUT_DATETIME}
+            type="date"
+            min={MIN_INPUT_DATE}
+            max={MAX_INPUT_DATE}
             value={date}
             onChange={(event) => onDateChange(event.target.value)}
             disabled={isLoading}
@@ -472,10 +472,6 @@ function QuickActionDialog({
       </DialogContent>
     </Dialog>
   )
-}
-
-function toApiDateTime(value: string) {
-  return value ? new Date(value).toISOString() : null
 }
 
 async function loadPageData(

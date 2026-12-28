@@ -3,13 +3,12 @@ import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 
 const READ_ONLY_BADGE_CLASS = [
-  "border-amber-500/30 bg-amber-500/10 text-amber-700",
-  "dark:text-amber-300",
+  "border-warning/30 bg-warning-soft text-warning",
 ].join(" ")
 
 const WARNING_MESSAGE_CLASS = [
-  "rounded-lg border border-amber-500/30 bg-amber-500/10 p-4",
-  "text-sm text-amber-700 dark:text-amber-300",
+  "rounded-lg border border-warning/30 bg-warning-soft p-4",
+  "text-sm text-warning",
 ].join(" ")
 
 export { PageHeader as VehicleEventHeader } from "@/components/page-primitives"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Download } from "lucide-react"
 
 import {
@@ -11,11 +11,24 @@ import { DetailMetric } from "@/components/detail-metric"
 import { DetailPageActions } from "@/components/detail-page-actions"
 import { DocumentsPanel } from "@/components/documents-panel"
 import { MaintenancePlansPanel } from "@/components/maintenance-plans-panel"
+import { CopyableValue } from "@/components/copyable-value"
+import { CountUp } from "@/components/count-up"
+import { Quip } from "@/components/quip"
 import { DetailPagePlaceholder } from "@/components/loading-placeholders"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import {
+  VehicleTabPanel,
+  VehicleSwipeArea,
+  VehicleTabsBar,
+} from "@/components/vehicle-tabs-bar"
+import {
+  parseVehicleTab,
+  VEHICLE_TAB_PARAM,
+  type VehicleTabId,
+} from "@/lib/vehicle-tabs"
 import { useAuthStore } from "@/stores/auth-store"
 import type {
   Vehicle,
@@ -42,7 +55,7 @@ import { capitalizeFirstLetter, displayValue } from "@/lib/text-format"
 import { softDeleteDescription } from "@/lib/delete-description"
 
 const ALERT_CLASS = [
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4",
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4",
   "text-sm text-destructive",
 ].join(" ")
 
@@ -57,13 +70,26 @@ const VEHICLE_META_CLASS = [
 ].join(" ")
 
 const WARNING_CLASS = [
-  "mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3",
-  "text-sm text-amber-700 dark:text-amber-300",
+  "mb-4 rounded-lg border border-warning/30 bg-warning-soft p-3",
+  "text-sm text-warning",
 ].join(" ")
 
 export default function VehicleDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = parseVehicleTab(searchParams.get(VEHICLE_TAB_PARAM))
+
+  function changeTab(tab: VehicleTabId) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set(VEHICLE_TAB_PARAM, tab)
+        return next
+      },
+      { replace: true },
+    )
+  }
   const currentUser = useAuthStore((state) => state.user)
   const isAdmin = currentUser?.roles.includes("ROLE_ADMIN") ?? false
   const [vehicle, setVehicle] = useState<Vehicle | null>(null)
@@ -182,7 +208,7 @@ export default function VehicleDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ConfirmDialog
         open={isDeleteDialogOpen}
         title="Archiver le véhicule ?"
@@ -198,8 +224,8 @@ export default function VehicleDetailPage() {
       />
 
       <div className={VEHICLE_HEADER_CLASS}>
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <div className="space-y-1.5">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {displayVehicleName(vehicle)}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +238,17 @@ export default function VehicleDetailPage() {
           <div className={VEHICLE_META_CLASS}>
             <span>
               <strong className="text-foreground">Immat.</strong>{" "}
-              {vehicle.registration.toUpperCase()}
+              <span
+                className={[
+                  "rounded-md border bg-card px-1.5 py-0.5 font-mono",
+                  "text-xs tracking-wide text-foreground",
+                ].join(" ")}
+              >
+                <CopyableValue
+                  value={vehicle.registration.toUpperCase()}
+                  label="l’immatriculation"
+                />
+              </span>
             </span>
             {vehicle.year && (
               <span>
@@ -224,7 +260,10 @@ export default function VehicleDetailPage() {
               vehicle.lastMileage !== undefined && (
                 <span>
                   <strong className="text-foreground">Km</strong>{" "}
-                  {formatNumber(vehicle.lastMileage)}
+                  <CountUp
+                    value={vehicle.lastMileage}
+                    format={formatNumber}
+                  />
                 </span>
               )}
           </div>
@@ -252,9 +291,13 @@ export default function VehicleDetailPage() {
 
       {archiveError && <div className={ALERT_CLASS}>{archiveError}</div>}
 
+      <VehicleTabsBar active={activeTab} onChange={changeTab} />
+
+      <VehicleSwipeArea active={activeTab} onChange={changeTab}>
+      <VehicleTabPanel id="general" active={activeTab}>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Informations générales</h2>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <h2 className="text-base font-semibold">Informations générales</h2>
+        <div className="grid gap-3 xl:grid-cols-2">
           <InfoCard
             title="Identité"
             rows={[
@@ -307,12 +350,14 @@ export default function VehicleDetailPage() {
           </CardContent>
         </Card>
       </section>
+      </VehicleTabPanel>
 
+      <VehicleTabPanel id="assurance" active={activeTab}>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-base font-semibold">
           Assurance & Contrôle technique
         </h2>
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <InsuranceCard
             vehicleId={vehicle.id}
             insurance={latestInsurance}
@@ -324,9 +369,11 @@ export default function VehicleDetailPage() {
           />
         </div>
       </section>
+      </VehicleTabPanel>
 
+      <VehicleTabPanel id="interventions" active={activeTab}>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Interventions</h2>
+        <h2 className="text-base font-semibold">Interventions</h2>
         <MaintenanceCard
           vehicleId={vehicle.id}
           maintenance={latestMaintenance}
@@ -339,15 +386,28 @@ export default function VehicleDetailPage() {
           onChanged={() => setReloadKey((key) => key + 1)}
         />
       </section>
+      </VehicleTabPanel>
 
-      <DocumentsPanel
-        parent={{ type: "vehicles", id: vehicle.id }}
-        canManage={canEdit}
-        canDelete={isAdmin}
-        emptyLabel="Aucun document disponible pour ce véhicule."
-      />
+      <VehicleTabPanel id="documents" active={activeTab}>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Documents</h2>
+        <DocumentsPanel
+          parent={{ type: "vehicles", id: vehicle.id }}
+          canManage={canEdit}
+          canDelete={isAdmin}
+          emptyLabel="Aucun document disponible pour ce véhicule."
+          hideTitle
+        />
+      </section>
+      </VehicleTabPanel>
+      </VehicleSwipeArea>
     </div>
   )
+}
+
+const COPYABLE_ROWS: Record<string, string> = {
+  Immatriculation: "l’immatriculation",
+  VIN: "le VIN",
 }
 
 function InfoCard({
@@ -364,7 +424,16 @@ function InfoCard({
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted-foreground">{label}</dt>
-              <dd>{value}</dd>
+              <dd>
+                {COPYABLE_ROWS[label] && value !== "—" ? (
+                  <CopyableValue
+                    value={String(value)}
+                    label={COPYABLE_ROWS[label]}
+                  />
+                ) : (
+                  value
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -579,13 +648,18 @@ function Detail({ label, value }: Readonly<{ label: string; value: string }>) {
   return (
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 font-medium">{value}</div>
+      <div className="mt-0.5 text-sm font-medium">{value}</div>
     </div>
   )
 }
 
 function EmptyText({ children }: Readonly<{ children: string }>) {
-  return <div className="text-sm text-muted-foreground">{children}</div>
+  return (
+    <div className="text-sm text-muted-foreground">
+      {children}
+      <Quip />
+    </div>
+  )
 }
 
 function VehicleBadge({

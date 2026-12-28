@@ -53,7 +53,7 @@ const paletteDescriptions = [
 
 const palettePreviews = [
   "oklch(0.205 0 0)",
-  "oklch(0.55 0.2 255)",
+  "oklch(0.5 0.17 258)",
   "oklch(0.42 0.04 255)",
   "oklch(0.52 0.18 285)",
   "oklch(0.64 0.14 220)",
@@ -142,7 +142,7 @@ export const palettes = paletteNames.map((name, index): PaletteDefinition => ({
   previewSteps: previewSteps[index],
 }))
 
-export const defaultPalette: PaletteName = "neutral"
+export const defaultPalette: PaletteName = "blue"
 
 export function isPaletteName(value: string | null): value is PaletteName {
   return value !== null && paletteNames.includes(value as PaletteName)

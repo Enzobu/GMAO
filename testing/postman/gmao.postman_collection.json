@@ -8038,6 +8038,175 @@
           }
         },
         {
+          "name": "POST /maintenances — 201 date only (no time of day)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"plannedAt = \\\"2027-05-01T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"plannedAt\")).to.deep.equal(\"2027-05-01T00:00:00+00:00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"2027-05-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /maintenances — 201 a time of day is dropped",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"plannedAt = \\\"2027-05-02T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"plannedAt\")).to.deep.equal(\"2027-05-02T00:00:00+00:00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"2027-05-02T15:30:00+00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /maintenances — 400 invalid planned date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenances"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"isExternal\": false,\n  \"status\": \"todo\",\n  \"plannedAt\": \"not-a-date\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "POST /maintenances — 201 completed updates the vehicle mileage",
           "event": [
             {
@@ -15989,6 +16158,123 @@
           }
         },
         {
+          "name": "POST /maintenance_plans — 201 annual plan due in 10 days (for the dashboard)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var d = new Date(); d.setMonth(d.getMonth() - 12); d.setDate(d.getDate() + 10); pm.environment.set(\"qaDueSoonDate\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"id is number\", function () { pm.expect(typeof g(pm.response.json(), \"id\")).to.equal(\"number\"); });",
+                  "pm.test(\"status = \\\"due_soon\\\"\", function () { pm.expect(g(pm.response.json(), \"status\")).to.deep.equal(\"due_soon\"); });",
+                  "pm.environment.set(\"qaDashPlanId\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance_plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance_plans"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicle\": \"/api/vehicles/{{qaVehicleId}}\",\n  \"maintenanceType\": \"/api/maintenance_types/{{qaTypeId}}\",\n  \"intervalMonths\": 12,\n  \"lastDoneAt\": \"{{qaDueSoonDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /dashboard — 200 lists the maintenance plan that is due soon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"upcoming has an item with type = maintenance_plan\", function () { pm.expect(g(pm.response.json(), \"upcoming\").some(function (i) { return g(i, \"type\") === \"maintenance_plan\"; })).to.equal(true); });",
+                  "pm.test(\"upcoming has an item with severity = warning\", function () { pm.expect(g(pm.response.json(), \"upcoming\").some(function (i) { return g(i, \"severity\") === \"warning\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /dashboard — 200 user sees its own figures",
           "event": [
             {
@@ -16079,8 +16365,2972 @@
       ]
     },
     {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "GET /suppliers — 200 list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"body is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"\"))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /suppliers — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 201 create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"id is number\", function () { pm.expect(typeof g(pm.response.json(), \"id\")).to.equal(\"number\"); });",
+                  "pm.test(\"has name\", function () { pm.expect(g(pm.response.json(), \"name\")).to.not.equal(undefined); });",
+                  "pm.environment.set(\"qaSupplierId\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 201 create throwaway (to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.environment.set(\"qaSupplierIdTmp\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA tmp supplier {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"denied {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"anon {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 422 duplicate name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });",
+                  "pm.test(\"violations.0.propertyPath = \\\"name\\\"\", function () { pm.expect(g(pm.response.json(), \"violations.0.propertyPath\")).to.deep.equal(\"name\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /suppliers — 422 missing name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /suppliers/{id} — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"id is number\", function () { pm.expect(typeof g(pm.response.json(), \"id\")).to.equal(\"number\"); });",
+                  "pm.test(\"has name\", function () { pm.expect(g(pm.response.json(), \"name\")).to.not.equal(undefined); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /suppliers/{id} — 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /suppliers/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PATCH /suppliers/{id} — 200 update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"name matches ^QA supplier renamed \", function () { pm.expect(String(g(pm.response.json(), \"name\"))).to.match(new RegExp(\"^QA supplier renamed \")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier renamed {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /suppliers/{id} — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier renamed {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /suppliers/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier renamed {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /suppliers/{id} — 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA supplier renamed {{qaRun}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /suppliers/{id} — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierIdTmp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierIdTmp}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /suppliers/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierIdTmp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierIdTmp}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "DELETE /suppliers/{id} — 204 soft delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });",
+                  "pm.test(\"empty body\", function () { pm.expect(String(pm.response.text() || \"\")).to.equal(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierIdTmp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierIdTmp}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /suppliers/{id} — 404 after delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierIdTmp}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierIdTmp}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PurchaseOrders",
+      "item": [
+        {
+          "name": "GET /purchase_orders — 200 list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"body is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"\"))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 201 create (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"id is number\", function () { pm.expect(typeof g(pm.response.json(), \"id\")).to.equal(\"number\"); });",
+                  "pm.test(\"orderedAt = \\\"2026-05-01T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"orderedAt\")).to.deep.equal(\"2026-05-01T00:00:00+00:00\"); });",
+                  "pm.test(\"reference = \\\"QA-CMD-001\\\"\", function () { pm.expect(g(pm.response.json(), \"reference\")).to.deep.equal(\"QA-CMD-001\"); });",
+                  "pm.test(\"notes = \\\"qa order\\\"\", function () { pm.expect(g(pm.response.json(), \"notes\")).to.deep.equal(\"qa order\"); });",
+                  "pm.test(\"has supplier.name\", function () { pm.expect(g(pm.response.json(), \"supplier.name\")).to.not.equal(undefined); });",
+                  "pm.test(\"vehicles has at least 1 item(s)\", function () { pm.expect(g(pm.response.json(), \"vehicles\").length).to.be.at.least(1); });",
+                  "pm.test(\"vehicles.0.id is number\", function () { pm.expect(typeof g(pm.response.json(), \"vehicles.0.id\")).to.equal(\"number\"); });",
+                  "pm.test(\"has vehicles.0.name\", function () { pm.expect(g(pm.response.json(), \"vehicles.0.name\")).to.not.equal(undefined); });",
+                  "pm.test(\"has vehicles.0.registration\", function () { pm.expect(g(pm.response.json(), \"vehicles.0.registration\")).to.not.equal(undefined); });",
+                  "pm.test(\"documents is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"documents\"))).to.equal(true); });",
+                  "pm.environment.set(\"qaOrderId\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"2026-05-01\",\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\",\n  \"reference\": \"QA-CMD-001\",\n  \"notes\": \"qa order\",\n  \"vehicles\": [\n    \"/api/vehicles/{{qaVehicleId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 201 create throwaway without vehicles (to delete)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"vehicles is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"vehicles\"))).to.equal(true); });",
+                  "pm.environment.set(\"qaTmpOrderId\", g(pm.response.json(), \"id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"2026-05-02\",\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"2026-05-01\",\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\",\n  \"reference\": \"QA-CMD-001\",\n  \"notes\": \"qa order\",\n  \"vehicles\": [\n    \"/api/vehicles/{{qaVehicleId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"2026-05-01\",\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\",\n  \"reference\": \"QA-CMD-001\",\n  \"notes\": \"qa order\",\n  \"vehicles\": [\n    \"/api/vehicles/{{qaVehicleId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 422 missing date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });",
+                  "pm.test(\"violations.0.propertyPath = \\\"orderedAt\\\"\", function () { pm.expect(g(pm.response.json(), \"violations.0.propertyPath\")).to.deep.equal(\"orderedAt\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 422 missing supplier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 422\", function () { pm.expect(pm.response.code).to.equal(422); });",
+                  "pm.test(\"violations.0.propertyPath = \\\"supplier\\\"\", function () { pm.expect(g(pm.response.json(), \"violations.0.propertyPath\")).to.deep.equal(\"supplier\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"2026-05-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders — 400 malformed date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedAt\": \"not-a-date\",\n  \"supplier\": \"/api/suppliers/{{qaSupplierId}}\",\n  \"reference\": \"QA-CMD-001\",\n  \"notes\": \"qa order\",\n  \"vehicles\": [\n    \"/api/vehicles/{{qaVehicleId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id} — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"reference = \\\"QA-CMD-001\\\"\", function () { pm.expect(g(pm.response.json(), \"reference\")).to.deep.equal(\"QA-CMD-001\"); });",
+                  "pm.test(\"has supplier.id\", function () { pm.expect(g(pm.response.json(), \"supplier.id\")).to.not.equal(undefined); });",
+                  "pm.test(\"has createdAt\", function () { pm.expect(g(pm.response.json(), \"createdAt\")).to.not.equal(undefined); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id} — 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders — 200 filter by supplier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"body has at least 1 item(s)\", function () { pm.expect(g(pm.response.json(), \"\").length).to.be.at.least(1); });",
+                  "pm.test(\"list has an item with reference = QA-CMD-001\", function () { pm.expect(g(pm.response.json(), \"\").some(function (i) { return g(i, \"reference\") === \"QA-CMD-001\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders?supplier={{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ],
+              "query": [
+                {
+                  "key": "supplier",
+                  "value": "{{qaSupplierId}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders — 200 filter by period includes the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"list has an item with reference = QA-CMD-001\", function () { pm.expect(g(pm.response.json(), \"\").some(function (i) { return g(i, \"reference\") === \"QA-CMD-001\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders?dateFrom=2026-05-01&dateTo=2026-05-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ],
+              "query": [
+                {
+                  "key": "dateFrom",
+                  "value": "2026-05-01"
+                },
+                {
+                  "key": "dateTo",
+                  "value": "2026-05-01"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders — 200 filter by period excludes the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"list has no item with reference = QA-CMD-001\", function () { pm.expect(g(pm.response.json(), \"\").some(function (i) { return g(i, \"reference\") === \"QA-CMD-001\"; })).to.equal(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders?dateFrom=2026-05-02&dateTo=2026-05-03&search=QA-CMD-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ],
+              "query": [
+                {
+                  "key": "dateFrom",
+                  "value": "2026-05-02"
+                },
+                {
+                  "key": "dateTo",
+                  "value": "2026-05-03"
+                },
+                {
+                  "key": "search",
+                  "value": "QA-CMD-001"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders — 200 search by number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"body has at least 1 item(s)\", function () { pm.expect(g(pm.response.json(), \"\").length).to.be.at.least(1); });",
+                  "pm.test(\"list has an item with reference = QA-CMD-001\", function () { pm.expect(g(pm.response.json(), \"\").some(function (i) { return g(i, \"reference\") === \"QA-CMD-001\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders?search=QA-CMD-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "QA-CMD-001"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /purchase_orders/{id} — 200 update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"notes = \\\"qa updated\\\"\", function () { pm.expect(g(pm.response.json(), \"notes\")).to.deep.equal(\"qa updated\"); });",
+                  "pm.test(\"orderedAt = \\\"2026-05-03T00:00:00+00:00\\\"\", function () { pm.expect(g(pm.response.json(), \"orderedAt\")).to.deep.equal(\"2026-05-03T00:00:00+00:00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"qa updated\",\n  \"orderedAt\": \"2026-05-03\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /purchase_orders/{id} — 400 supplier set to null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplier\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /purchase_orders/{id} — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"hack\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /purchase_orders/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"hack\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /purchase_orders/{id} — 404 unknown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "0"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders/{id}/documents — 201 upload an invoice (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 201\", function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "pm.test(\"publicId matches ^[0-9a-f-]{36}$\", function () { pm.expect(String(g(pm.response.json(), \"publicId\"))).to.match(new RegExp(\"^[0-9a-f-]{36}$\")); });",
+                  "pm.test(\"name = \\\"QA invoice\\\"\", function () { pm.expect(g(pm.response.json(), \"name\")).to.deep.equal(\"QA invoice\"); });",
+                  "pm.test(\"extension = \\\"txt\\\"\", function () { pm.expect(g(pm.response.json(), \"extension\")).to.deep.equal(\"txt\"); });",
+                  "pm.environment.set(\"qaOrderDocumentId\", g(pm.response.json(), \"publicId\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "./fixtures/qa-document.txt"
+                },
+                {
+                  "key": "name",
+                  "value": "QA invoice",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "qa description",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders/{id}/documents — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "./fixtures/qa-document.txt"
+                },
+                {
+                  "key": "name",
+                  "value": "denied",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "qa description",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders/{id}/documents — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "./fixtures/qa-document.txt"
+                },
+                {
+                  "key": "name",
+                  "value": "anon",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "qa description",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /purchase_orders/{id}/documents — 404 unknown order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/0/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "0",
+                "documents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "./fixtures/qa-document.txt"
+                },
+                {
+                  "key": "name",
+                  "value": "ghost",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "qa description",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id}/documents — 200 any user lists the invoices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"body is array\", function () { pm.expect(Array.isArray(g(pm.response.json(), \"\"))).to.equal(true); });",
+                  "pm.test(\"list has an item with name = QA invoice\", function () { pm.expect(g(pm.response.json(), \"\").some(function (i) { return g(i, \"name\") === \"QA invoice\"; })).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id}/documents/{publicId}/download — 200 any user downloads",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"header content-disposition contains attachment\", function () { pm.expect(String(pm.response.headers.get(\"content-disposition\"))).to.include(\"attachment\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/zip"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents/{{qaOrderDocumentId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents",
+                "{{qaOrderDocumentId}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id}/documents/{publicId}/download — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents/{{qaOrderDocumentId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents",
+                "{{qaOrderDocumentId}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id}/documents/{publicId} — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents/{{qaOrderDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents",
+                "{{qaOrderDocumentId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id}/documents/{publicId} — 204 admin archives the invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });",
+                  "pm.test(\"empty body\", function () { pm.expect(String(pm.response.text() || \"\")).to.equal(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}/documents/{{qaOrderDocumentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}",
+                "documents",
+                "{{qaOrderDocumentId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /suppliers/{id} — 409 a supplier used by an order cannot be deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function g(o, p) { return p === \"\" ? o : p.split(\".\").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }",
+                  "pm.test(\"status is 409\", function () { pm.expect(pm.response.code).to.equal(409); });",
+                  "pm.test(\"detail contains \\\"commandes\\\"\", function () { pm.expect(String(g(pm.response.json(), \"detail\"))).to.include(\"commandes\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id} — 403 user token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () { pm.expect(pm.response.code).to.equal(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaTmpOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaTmpOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id} — 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () { pm.expect(pm.response.code).to.equal(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaTmpOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaTmpOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id} — 204 soft delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });",
+                  "pm.test(\"empty body\", function () { pm.expect(String(pm.response.text() || \"\")).to.equal(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaTmpOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaTmpOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /purchase_orders/{id} — 404 after delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaTmpOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaTmpOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /purchase_orders/{id} — 204 clean up the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase_orders/{{qaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase_orders",
+                "{{qaOrderId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /suppliers/{id} — 204 clean up the supplier once unused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/{{qaSupplierId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "{{qaSupplierId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Cleanup",
       "item": [
+        {
+          "name": "DELETE /maintenance_plans/{id} — 204 clean up the dashboard plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", function () { pm.expect(pm.response.code).to.equal(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/maintenance_plans/{{qaDashPlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "maintenance_plans",
+                "{{qaDashPlanId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "DELETE /maintenances/{id} — 204 clean up the maintenance",
           "event": [

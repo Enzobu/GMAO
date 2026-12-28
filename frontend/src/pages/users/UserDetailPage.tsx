@@ -28,7 +28,7 @@ import type { AppUser } from "@/types/user"
 import { RoleBadges } from "@/pages/users/UsersPage"
 
 const ERROR_CLASS = [
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4",
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4",
   "text-sm text-destructive",
 ].join(" ")
 
@@ -213,7 +213,7 @@ function PageHeader({
   return (
     <div className={PAGE_HEADER_CLASS}>
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
           {userDisplayName(user)}
         </h1>
         <div className="flex flex-wrap gap-2">

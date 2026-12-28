@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -41,7 +42,7 @@ final readonly class DocumentAccessChecker
         }
     }
 
-    public function denyUnlessCanManage(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): void
+    public function denyUnlessCanManage(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): void
     {
         $currentUser = $this->currentUser();
         $vehicle = $this->parents->owningVehicle($parent);
@@ -68,7 +69,7 @@ final readonly class DocumentAccessChecker
         }
     }
 
-    public function denyUnlessDocumentBelongsToParent(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): void
+    public function denyUnlessDocumentBelongsToParent(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): void
     {
         if ($document->isDeleted() || !$this->parents->belongsToParent($document, $parent)) {
             throw new NotFoundHttpException('Document introuvable.');

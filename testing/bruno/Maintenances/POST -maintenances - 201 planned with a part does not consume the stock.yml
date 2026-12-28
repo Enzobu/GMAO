@@ -1,7 +1,7 @@
 info:
   name: "POST /maintenances — 201 planned with a part does not consume the stock"
   type: http
-  seq: 18
+  seq: 21
 
 http:
   method: POST

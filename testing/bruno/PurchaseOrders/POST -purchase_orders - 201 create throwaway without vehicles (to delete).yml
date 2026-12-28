@@ -1,0 +1,38 @@
+info:
+  name: "POST /purchase_orders — 201 create throwaway without vehicles (to delete)"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/purchase_orders"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "orderedAt": "2026-05-02",
+        "supplier": "/api/suppliers/{{qaSupplierId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("vehicles is array", function () { expect(Array.isArray(g(res.getBody(), "vehicles"))).to.equal(true); });
+        bru.setVar("qaTmpOrderId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

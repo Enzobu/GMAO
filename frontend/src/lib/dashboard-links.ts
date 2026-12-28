@@ -1,6 +1,10 @@
+import { VEHICLE_TAB_PARAM } from "@/lib/vehicle-tabs"
 import type { DashboardItemType } from "@/types/dashboard"
 
-const SEGMENTS: Record<DashboardItemType, string> = {
+const SEGMENTS: Record<
+  Exclude<DashboardItemType, "maintenance_plan">,
+  string
+> = {
   maintenance: "interventions",
   insurance: "insurances",
   inspection: "inspections",
@@ -13,7 +17,17 @@ export function dashboardItemPath(item: {
   id: number | null
   vehicleId: number | null
 }): string | null {
-  if (item.id === null || item.vehicleId === null) {
+  if (item.vehicleId === null) {
+    return null
+  }
+
+  // A maintenance plan has no page of its own: it lives in the "Interventions"
+  // tab of its vehicle.
+  if (item.type === "maintenance_plan") {
+    return `/vehicles/${item.vehicleId}?${VEHICLE_TAB_PARAM}=interventions`
+  }
+
+  if (item.id === null) {
     return null
   }
 

@@ -1,7 +1,7 @@
 info:
   name: "GET /vehicles/{id} — 404 once cleaned up"
   type: http
-  seq: 15
+  seq: 16
 
 http:
   method: GET

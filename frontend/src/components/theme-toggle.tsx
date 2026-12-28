@@ -34,7 +34,7 @@ export function ThemeToggle() {
       type="button"
       variant="outline"
       size="icon"
-      className="h-11 w-11 rounded-xl"
+      className="size-8.5"
       title={`${label}. Cliquer pour passer au thème ${nextTheme}.`}
       onClick={() => setTheme(nextTheme)}
     >

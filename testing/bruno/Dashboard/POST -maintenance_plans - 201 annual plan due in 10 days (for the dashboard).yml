@@ -1,0 +1,44 @@
+info:
+  name: "POST /maintenance_plans — 201 annual plan due in 10 days (for the dashboard)"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/maintenance_plans"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle": "/api/vehicles/{{qaVehicleId}}",
+        "maintenanceType": "/api/maintenance_types/{{qaTypeId}}",
+        "intervalMonths": 12,
+        "lastDoneAt": "{{qaDueSoonDate}}"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        var d = new Date(); d.setMonth(d.getMonth() - 12); d.setDate(d.getDate() + 10); bru.setVar("qaDueSoonDate", d.toISOString().slice(0, 10));
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 201", function () { expect(res.status).to.equal(201); });
+        test("id is number", function () { expect(typeof g(res.getBody(), "id")).to.equal("number"); });
+        test("status = \"due_soon\"", function () { expect(g(res.getBody(), "status")).to.deep.equal("due_soon"); });
+        bru.setVar("qaDashPlanId", g(res.getBody(), "id"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

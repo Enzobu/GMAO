@@ -9,20 +9,19 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { formatDate } from "@/lib/intervention-utils"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Part } from "@/types/part"
 import {
-  formatDateTime,
   partName,
   stockStatus,
   vehicleDisplayName,
 } from "@/lib/part-utils"
 
 const LOW_STOCK_BADGE_CLASS =
-  "border-amber-500/30 bg-amber-500/10 text-amber-700 " +
-  "dark:text-amber-300"
+  "border-warning/30 bg-warning-soft text-warning "
 const DESTRUCTIVE_MESSAGE_CLASS =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4 " +
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4 " +
   "text-sm text-destructive"
 
 export default function PartDetailPage() {
@@ -107,7 +106,7 @@ export default function PartDetailPage() {
       >
         <div className="space-y-2">
           <div className="text-sm text-muted-foreground">Stock</div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {partName(part)}
           </h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -207,10 +206,10 @@ export default function PartDetailPage() {
           <CardTitle>Traçabilité</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
-          <Metric label="Créé le" value={formatDateTime(part.createdAt)} />
+          <Metric label="Créé le" value={formatDate(part.createdAt)} />
           <Metric
             label="Mis à jour le"
-            value={formatDateTime(part.updatedAt)}
+            value={formatDate(part.updatedAt)}
           />
         </CardContent>
       </Card>

@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/api/{parentType}/{parentId}/documents', requirements: ['parentType' => 'users|vehicles|vehicle_insurances|vehicle_inspections|maintenances|parts', 'parentId' => '\\d+'])]
+#[Route('/api/{parentType}/{parentId}/documents', requirements: ['parentType' => 'users|vehicles|vehicle_insurances|vehicle_inspections|maintenances|parts|purchase_orders', 'parentId' => '\\d+'])]
 final class DocumentController extends AbstractController
 {
     public function __construct(

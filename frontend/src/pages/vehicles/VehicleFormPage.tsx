@@ -51,8 +51,8 @@ const MIN_VEHICLE_YEAR = 1800
 const MAX_VEHICLE_YEAR = 2100
 
 const WARNING_CLASS = [
-  "rounded-lg border border-amber-500/30 bg-amber-500/10 p-4",
-  "text-sm text-amber-700 dark:text-amber-300",
+  "rounded-lg border border-warning/30 bg-warning-soft p-4",
+  "text-sm text-warning",
 ].join(" ")
 
 const SAVE_ERROR = [

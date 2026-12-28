@@ -13,7 +13,7 @@ import { useAuthStore } from "@/stores/auth-store"
 import type { Intervention } from "@/types/intervention"
 import type { Vehicle } from "@/types/vehicle"
 import {
-  formatDateTime,
+  formatDate,
   formatNumber,
   vehicleDisplayName,
 } from "@/lib/intervention-utils"
@@ -121,7 +121,21 @@ export default function InterventionDetailPage({
 
       <InterventionHeader
         title={intervention.maintenanceType?.name ?? "Intervention"}
-        description={`Véhicule : ${vehicleDisplayName(intervention.vehicle)}`}
+        description={(
+          <>
+            Véhicule :{" "}
+            <Link
+              to={`/vehicles/${intervention.vehicle.id}`}
+              className={
+                "rounded-sm font-medium text-foreground underline-offset-4 " +
+                "outline-none hover:underline focus-visible:ring-2 " +
+                "focus-visible:ring-ring"
+              }
+            >
+              {vehicleDisplayName(intervention.vehicle)}
+            </Link>
+          </>
+        )}
         backTo={backTo}
         actions={vehicleScoped && (
           <>
@@ -171,17 +185,17 @@ export default function InterventionDetailPage({
           <Detail
             boxed
             label="Prévu"
-            value={formatDateTime(intervention.plannedAt)}
+            value={formatDate(intervention.plannedAt)}
           />
           <Detail
             boxed
             label="Début"
-            value={formatDateTime(intervention.startedAt)}
+            value={formatDate(intervention.startedAt)}
           />
           <Detail
             boxed
             label="Fin"
-            value={formatDateTime(intervention.finishedAt)}
+            value={formatDate(intervention.finishedAt)}
           />
           <Detail
             boxed
@@ -198,7 +212,7 @@ export default function InterventionDetailPage({
           <Detail
             boxed
             label="Prochaine échéance date"
-            value={formatDateTime(intervention.nextDueAt)}
+            value={formatDate(intervention.nextDueAt)}
           />
         </CardContent>
       </Card>

@@ -1,7 +1,7 @@
 info:
   name: "DELETE /maintenances/{id} — 403 user token"
   type: http
-  seq: 34
+  seq: 37
 
 http:
   method: DELETE

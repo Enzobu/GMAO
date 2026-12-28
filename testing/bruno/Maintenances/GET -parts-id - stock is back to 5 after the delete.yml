@@ -1,7 +1,7 @@
 info:
   name: "GET /parts/{id} — stock is back to 5 after the delete"
   type: http
-  seq: 39
+  seq: 42
 
 http:
   method: GET

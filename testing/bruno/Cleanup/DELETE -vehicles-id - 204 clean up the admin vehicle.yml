@@ -1,7 +1,7 @@
 info:
   name: "DELETE /vehicles/{id} — 204 clean up the admin vehicle"
   type: http
-  seq: 8
+  seq: 9
 
 http:
   method: DELETE

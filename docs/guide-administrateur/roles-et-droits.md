@@ -25,7 +25,7 @@ Un utilisateur standard peut :
 - consulter les véhicules accessibles ;
 - modifier les véhicules dont il est propriétaire ;
 - gérer les assurances, contrôles et interventions de ses véhicules ;
-- consulter le stock ;
+- consulter le stock et les commandes ;
 - ajouter ou modifier des documents lorsqu'il a le droit de gestion sur la
   ressource ;
 - modifier son profil ;
@@ -40,6 +40,7 @@ Un administrateur peut en plus :
 - archiver les utilisateurs ;
 - créer, modifier et archiver les véhicules ;
 - gérer le stock ;
+- gérer les commandes et les fournisseurs ;
 - supprimer/archiver les ressources métier ;
 - archiver les documents ;
 - accéder à la configuration ;
@@ -54,7 +55,7 @@ Ce cas peut apparaître pour :
 
 - véhicules non possédés ;
 - utilisateurs non modifiables ;
-- stock pour les non-administrateurs ;
+- stock et commandes pour les non-administrateurs ;
 - assurances, contrôles ou interventions d'un véhicule non possédé.
 
 ## Modification des rôles

@@ -42,7 +42,7 @@ const SAVE_ERROR = [
 ].join(" ")
 
 const DESTRUCTIVE_MESSAGE_CLASS =
-  "rounded-lg border border-destructive/30 bg-destructive/10 p-4 " +
+  "rounded-lg border border-destructive/30 bg-destructive-soft p-4 " +
   "text-sm text-destructive"
 
 export default function PartFormPage() {
@@ -172,7 +172,7 @@ export default function PartFormPage() {
         }
       >
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
             {isEditing ? "Modifier le stock" : "Ajouter un stock"}
           </h1>
           <p className="text-sm text-muted-foreground">

@@ -9,11 +9,12 @@ Elle est accessible uniquement aux administrateurs depuis la barre latérale.
 
 ## Référentiels disponibles
 
-La page contient trois panneaux :
+La page contient quatre panneaux :
 
 - **Types d'entretiens** ;
 - **Types de pièces** ;
-- **Centres de contrôle technique**.
+- **Centres de contrôle technique** ;
+- **Fournisseurs**.
 
 Chaque panneau affiche un compteur, une recherche et un bouton **Ajouter**.
 
@@ -50,6 +51,16 @@ Champs disponibles :
 
 La suppression peut être refusée si des lignes de stock utilisent encore ce
 type.
+
+## Fournisseurs
+
+Les fournisseurs sont proposés dans le formulaire de [commande](../guide-utilisateur/commandes.md). Aucun fournisseur n'est créé par défaut : la liste se remplit à la main.
+
+Champ disponible :
+
+- nom, obligatoire et unique.
+
+La suppression est refusée si une commande utilise encore le fournisseur.
 
 ## Centres de contrôle technique
 

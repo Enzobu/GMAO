@@ -8,7 +8,10 @@ techniques, aux interventions et aux documents.
 
 ## Liste des véhicules
 
-La liste affiche des cartes avec :
+La liste est un tableau (une ligne par véhicule). Cliquez sur le nom pour ouvrir
+la fiche. Sur petit écran, certaines colonnes (type, année, kilométrage,
+caractéristiques) sont masquées ; elles restent visibles sur la fiche. Elle
+affiche :
 
 - le nom du véhicule ;
 - le type ;
@@ -87,6 +90,14 @@ par les opérations métier, notamment les interventions terminées et les
 contrôles techniques.
 
 ## Fiche véhicule
+
+Sur un grand écran, toutes les sections de la fiche sont affichées les unes sous
+les autres. Sur téléphone et tablette, elles sont réparties en onglets
+(**Général**, **Assurance et CT**, **Interventions**, **Documents**) ; l'onglet
+choisi est conservé si vous rechargez la page. Vous pouvez aussi passer d'un
+onglet à l'autre en glissant le doigt vers la gauche ou la droite n'importe où
+sous les onglets : le contenu suit le doigt et glisse comme un carrousel (sans
+effet sur un tableau qui défile latéralement).
 
 La fiche véhicule regroupe :
 

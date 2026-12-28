@@ -1,7 +1,7 @@
 info:
   name: "GET /parts/{id} — stock is 3 after completing"
   type: http
-  seq: 21
+  seq: 24
 
 http:
   method: GET

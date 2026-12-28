@@ -1,4 +1,8 @@
-export type DashboardItemType = "maintenance" | "insurance" | "inspection"
+export type DashboardItemType =
+  | "maintenance"
+  | "maintenance_plan"
+  | "insurance"
+  | "inspection"
 export type DashboardItemSeverity = "warning" | "danger"
 
 export interface DashboardStats {

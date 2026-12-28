@@ -11,7 +11,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
-use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -75,9 +75,9 @@ class MaintenanceType extends AbstractType
                     'placeholder' => 'Ex : 125000',
                 ],
             ] + $this->integerOptions())
-            ->add('plannedAt', DateTimeType::class, $this->dateOptions('Date prévue'))
-            ->add('startedAt', DateTimeType::class, $this->dateOptions('Date de début'))
-            ->add('finishedAt', DateTimeType::class, $this->dateOptions('Date de fin'))
+            ->add('plannedAt', DateType::class, $this->dateOptions('Date prévue'))
+            ->add('startedAt', DateType::class, $this->dateOptions('Date de début'))
+            ->add('finishedAt', DateType::class, $this->dateOptions('Date de fin'))
             ->add('nextDueMileage', IntegerType::class, [
                 'label' => 'Prochain kilométrage',
                 'attr' => [
@@ -85,7 +85,7 @@ class MaintenanceType extends AbstractType
                     'min' => 0,
                 ],
             ] + $this->integerOptions())
-            ->add('nextDueAt', DateTimeType::class, $this->dateOptions('Prochaine date'))
+            ->add('nextDueAt', DateType::class, $this->dateOptions('Prochaine date'))
             ->add('isExternal', CheckboxType::class, [
                 'label' => 'Entretien réalisé en externe',
                 'required' => false,

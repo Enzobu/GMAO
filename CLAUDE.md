@@ -46,9 +46,10 @@ CI, déploiement) et `testing/README.md`.
 
 ## Git et GitHub
 
-- Flux : branche de travail → PR vers `dev` → `dev` → `pre-prod` → `main`. Merges en
-  **merge commit** (pas de squash ni de rebase). Jamais de commit direct sur `dev`,
-  `pre-prod` ni `main`.
+- Flux : branche de travail → PR vers `dev` (le merge déploie la pre-prod) → PR `dev` →
+  `main` quand tout est prêt (puis tag = prod). Merges en **merge commit** (pas de squash
+  ni de rebase). Jamais de commit direct sur `dev` ni `main`. La branche `pre-prod` est
+  figée et n'est plus utilisée.
 - Branches : `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `ci/`, `chore/` + slug en
   anglais, avec le numéro de ticket quand il existe (`fix/115-disable-auto-translate`).
 - Commits : Conventional Commits en anglais, atomiques, terminés par la ligne
@@ -57,10 +58,17 @@ CI, déploiement) et `testing/README.md`.
 - PR non draft, titre en anglais, description en français : ce qui change, comment c'est
   testé (outil par outil, avec les chiffres), risques et limites, `Closes #N`, puis la
   ligne « Generated with Claude Code ».
-- **Ouvrir une PR, merger, promouvoir ou fermer un ticket ne se fait que si l'utilisateur le
-  demande.** Une demande comme « mets-le sur dev » couvre le merge dans `dev`. « Dev →
-  pre-prod → main » couvre les deux promotions. Vérifier les checks avant chaque merge ;
-  jamais de merge si un check échoue.
+- **Comportement par défaut (accord permanent de l'utilisateur), sans instruction contraire :**
+  ticket (s'il n'existe pas) → branche de travail → PR vers `dev` → attendre la CI → **merger
+  dans `dev` sans redemander** (ce qui déploie la pre-prod, faite pour tester, la casser n'a
+  pas de conséquence) → vérifier le job `Deploy pre-prod` → fermer le ticket et supprimer la
+  branche de travail. Si l'utilisateur dit « ne merge pas » ou « PR seulement », s'arrêter à
+  la PR.
+- **Reste soumis à une demande explicite :** merger sur `main` (PR `dev → main`), poser un
+  tag ou déployer la prod, créer un ticket sans qu'on l'ait demandé, ou toute action de la
+  liste « Actions qui demandent un accord explicite ». Jamais de merge si un check échoue.
+  Les migrations de base : donner les commandes à lancer sur pre-prod / prod, ne pas les
+  exécuter sur un serveur.
 - Les PR ciblent `dev` : `Closes #N` ne ferme pas le ticket. Après un merge confirmé,
   fermer le ticket à la main (`gh issue close`), puis supprimer la branche de travail
   (distante et locale). Jamais `dev`, `pre-prod`, `main`.
@@ -73,12 +81,13 @@ CI, déploiement) et `testing/README.md`.
 
 ## Release et déploiement
 
-- Chaque promotion : PR `dev → pre-prod`, attendre la CI, merger, PR `pre-prod → main`,
-  attendre la CI, merger. Titres du type `feat(scope): promote 1.6.1 xxx to pre-prod`.
-- **Merger sur `pre-prod` déclenche le déploiement pre-prod. Pousser un tag `X.Y.Z` déclenche
-  le déploiement prod.** Ne jamais créer de tag ni déployer : c'est l'utilisateur qui pose
+- Pre-prod : automatique, **merger sur `dev` déclenche le déploiement pre-prod** (job
+  `Deploy pre-prod`, une fois la CI verte). Vérifier le job après chaque merge sur `dev`.
+- Prod : PR `dev → main`, attendre la CI, merger. Titres du type
+  `feat(scope): release 1.8.0 xxx to main`.
+- **Pousser un tag `X.Y.Z` déclenche le déploiement prod.** Ne jamais créer de tag ni déployer : c'est l'utilisateur qui pose
   le tag, et c'est lui qui choisit le numéro de version.
-- Après une promotion vers `main`, donner la note de release (voir le format ci-dessous) et
+- Après le merge sur `main`, donner la note de release (voir le format ci-dessous) et
   rappeler que le tag reste à poser sur le SHA de `main`.
 - Note de release : en français, **dans un bloc de code markdown** (l'utilisateur la copie
   depuis son téléphone), calquée sur les précédentes (`gh release view X.Y.Z`) :
@@ -98,7 +107,7 @@ CI, déploiement) et `testing/README.md`.
 
 ## CI (`.github/workflows/build.yml`)
 
-- Un run par PR (`push` limité à `dev`, `pre-prod`, `main` et aux tags). Jobs en parallèle :
+- Un run par PR (`push` limité à `dev`, `main` et aux tags). Jobs en parallèle :
   `frontend` (lint, Vitest), `docker-build` (images de prod, cache `buildx`), `tests`
   (PHPUnit, schéma, fixtures, Bruno, Newman, E2E Playwright). `ci-required` agrège les
   jobs ; les déploiements en dépendent.
@@ -177,7 +186,7 @@ Lancer tout ce qui existe et lister ce qui n'a pas pu l'être.
 - Prod : `docker-compose.prod.yml` (image `api/Dockerfile.prod`, `--no-dev`). Pre-prod :
   `docker-compose.preprod.yml` (même chose, `APP_ENV=prod`, mais l'image API est construite
   avec les dépendances de dev via `COMPOSER_DEV_FLAG`). La compose Dokploy pre-prod doit
-  pointer sur ce fichier et sur la branche `pre-prod`. Le dossier de données MariaDB doit
+  pointer sur ce fichier et sur la branche `dev`. Le dossier de données MariaDB doit
   appartenir à l'utilisateur `mysql` de l'image.
 - Fixtures : jamais automatiques ni en prod. Sur pre-prod, à la main :
   `docker exec -u www-data -e APP_ENV=dev -e LOAD_DATAFIXTURES=all … doctrine:fixtures:load --append`

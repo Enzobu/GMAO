@@ -34,8 +34,24 @@ Les principales ressources API sont :
 - types d'entretiens ;
 - plans d'entretien (`/api/maintenance_plans`) ;
 - centres de contrôle technique ;
+- fournisseurs (`/api/suppliers`) et commandes (`/api/purchase_orders`) ;
 - documents ;
 - adresses.
+
+### Commandes et fournisseurs
+
+- Écriture (création, modification, suppression) **réservée aux administrateurs** ;
+  lecture pour tout utilisateur connecté.
+- Une commande porte une date (sans heure), un fournisseur, un numéro et des notes
+  optionnels, des véhicules optionnels et ses factures, qui sont des documents
+  (`/api/purchase_orders/{id}/documents`). Il n'y a pas de montant.
+- Liste des commandes : tri par date décroissante, pagination, filtres `supplier`
+  (identifiant), `dateFrom` / `dateTo` (`AAAA-MM-JJ`, les dates invalides sont ignorées)
+  et `search` (numéro, notes, fournisseur, véhicule).
+- Supprimer un fournisseur utilisé par une commande renvoie `409`. Supprimer une
+  commande ou un fournisseur est une suppression douce.
+- La table s'appelle `purchase_order` (et l'entité `PurchaseOrder`) car `ORDER` est un mot réservé SQL.
+- Aucun fournisseur n'est créé par défaut, ni par les fixtures.
 
 ## Sécurité des opérations
 
@@ -85,9 +101,17 @@ d'entretien (intervalle en km et/ou en mois, dernière réalisation).
   type est terminée (jamais en arrière dans le temps) et recopie les échéances
   sur l'intervention. Ces champs (`nextDueAt`, `nextDueMileage`) sont en
   lecture seule sur l'API des interventions.
-- Le dashboard compte un véhicule comme en retard si un de ses plans l'est.
+- Les dates d'une intervention (`plannedAt`, `startedAt`, `finishedAt`, `nextDueAt`) sont
+  des **dates sans heure** (colonnes `DATE`, #173). L'API accepte `2027-05-01` ou un format
+  avec heure (l'heure est ignorée) et renvoie `2027-05-01T00:00:00+00:00`, comme les autres
+  dates (achat, assurance...). `createdAt` / `updatedAt` gardent l'heure en base.
+- Le dashboard compte un véhicule comme en retard si un de ses plans l'est, et
+  liste dans `upcoming` les plans « bientôt dus » ou en retard (type
+  `maintenance_plan`, mêmes règles que `computeStatus()`). `upcoming` contient
+  au plus 20 éléments, triés par date ; `stats.alerts` en donne le total.
 - Chaque élément de `upcoming` et `recentActivity` porte `id` et `vehicleId` : le front
-  s'en sert pour ouvrir la fiche (intervention, contrôle technique ou assurance).
+  s'en sert pour ouvrir la fiche (intervention, contrôle technique, assurance, ou
+  l'onglet Interventions du véhicule pour un plan d'entretien).
 
 ## Pagination et formats
 

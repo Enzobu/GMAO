@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card"
 
 const paletteCardClassName = [
-  "group rounded-3xl border bg-card p-4 text-left transition-all",
+  "group rounded-xl border bg-card p-4 text-left transition-all",
   "hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-md",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 ]
@@ -24,7 +24,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight">
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight">
           Paramètres
         </h1>
 
@@ -33,7 +33,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <Card className="rounded-3xl border-border bg-card shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle>
             Palette de couleurs
@@ -67,7 +67,7 @@ export default function SettingsPage() {
                       <span
                         className={[
                           "flex h-11 w-11 shrink-0 items-center",
-                          "justify-center rounded-2xl text-primary-foreground",
+                          "justify-center rounded-lg text-primary-foreground",
                           "shadow-sm",
                         ].join(" ")}
                         style={{ backgroundColor: item.preview }}
@@ -102,7 +102,7 @@ export default function SettingsPage() {
             })}
           </div>
 
-          <div className="rounded-3xl border border-border bg-muted/20 p-5">
+          <div className="rounded-xl border border-border bg-muted/20 p-5">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <Button>
                 Bouton primaire
@@ -115,16 +115,16 @@ export default function SettingsPage() {
 
             <div className="grid gap-3 md:grid-cols-3">
               <div
-                className="rounded-2xl bg-primary p-4 text-primary-foreground"
+                className="rounded-lg bg-primary p-4 text-primary-foreground"
               >
                 Élément actif
               </div>
 
-              <div className="rounded-2xl bg-accent p-4 text-accent-foreground">
+              <div className="rounded-lg bg-accent p-4 text-accent-foreground">
                 État hover
               </div>
 
-              <div className="rounded-2xl border border-ring p-4">
+              <div className="rounded-lg border border-ring p-4">
                 Focus / ring
               </div>
             </div>

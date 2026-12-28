@@ -1,7 +1,7 @@
 info:
   name: "DELETE /vehicle_inspections/{id} — 204 clean up the inspection"
   type: http
-  seq: 7
+  seq: 8
 
 http:
   method: DELETE

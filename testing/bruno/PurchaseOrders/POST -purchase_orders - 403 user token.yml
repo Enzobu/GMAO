@@ -1,0 +1,40 @@
+info:
+  name: "POST /purchase_orders — 403 user token"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/purchase_orders"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "orderedAt": "2026-05-01",
+        "supplier": "/api/suppliers/{{qaSupplierId}}",
+        "reference": "QA-CMD-001",
+        "notes": "qa order",
+        "vehicles": [
+          "/api/vehicles/{{qaVehicleId}}"
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 403", function () { expect(res.status).to.equal(403); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

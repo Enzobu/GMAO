@@ -1,0 +1,32 @@
+info:
+  name: "GET /purchase_orders/{id} — 200"
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{baseUrl}}/purchase_orders/{{qaOrderId}}"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("reference = \"QA-CMD-001\"", function () { expect(g(res.getBody(), "reference")).to.deep.equal("QA-CMD-001"); });
+        test("has supplier.id", function () { expect(g(res.getBody(), "supplier.id")).to.not.equal(undefined); });
+        test("has createdAt", function () { expect(g(res.getBody(), "createdAt")).to.not.equal(undefined); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

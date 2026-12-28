@@ -22,6 +22,9 @@ final readonly class DashboardService
     private const MAINTENANCE_NOT_DELETED_CONDITION = 'm.isDeleted = false';
     private const UNKNOWN_VEHICLE_LABEL = 'Véhicule inconnu';
     private const NEXT_DAY_MODIFIER = '+1 day';
+    // The list is sorted by date, so late items come first: a low cap used to hide
+    // everything that is only due soon as soon as a few items were overdue.
+    private const UPCOMING_LIMIT = 20;
     private const LATEST_INSPECTION_CONDITION = 'NOT EXISTS (
         SELECT 1 FROM %s newerInspection
         WHERE newerInspection.vehicle = vi.vehicle
@@ -60,6 +63,7 @@ final readonly class DashboardService
             ...$this->getUpcomingMaintenances($user, $now, $next30Days),
             ...$this->getUpcomingInsurances($user, $now, $next30Days),
             ...$this->getUpcomingInspections($user, $now, $next30Days),
+            ...$this->getUpcomingMaintenancePlans($user, $now),
         ];
 
         usort($upcoming, static fn (array $first, array $second): int => [$first['date'], $first['priority']] <=> [$second['date'], $second['priority']]);
@@ -84,7 +88,7 @@ final readonly class DashboardService
                 $user,
                 $maintenanceHistoryYear,
             ),
-            'upcoming' => array_slice($upcoming, 0, 8),
+            'upcoming' => array_slice($upcoming, 0, self::UPCOMING_LIMIT),
             'recentActivity' => array_slice($recentActivity, 0, 8),
         ];
     }
@@ -361,6 +365,83 @@ final readonly class DashboardService
             ),
             $qb->getQuery()->getResult(),
         );
+    }
+
+    /**
+     * Maintenance plans that are "due soon" or "overdue", with the same rules as
+     * the vehicle page (MaintenancePlan::computeStatus). Without this, a plan
+     * close to its due date was only visible on the vehicle itself.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function getUpcomingMaintenancePlans(User $user, \DateTimeImmutable $now): array
+    {
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('p', 'v', 'mt')
+            ->from(MaintenancePlan::class, 'p')
+            ->join('p.vehicle', 'v')
+            ->join('p.maintenanceType', 'mt')
+            ->andWhere('p.isDeleted = false')
+            ->andWhere(self::VEHICLE_NOT_DELETED_CONDITION)
+            ->andWhere(self::ACTIVE_VEHICLE_STATUS_CONDITION)
+            ->setParameter('status', VehicleStatusEnum::Active);
+
+        $this->restrictVehicleToCurrentUser($qb, 'v', $user);
+
+        $items = [];
+
+        foreach ($qb->getQuery()->getResult() as $plan) {
+            if (!$plan instanceof MaintenancePlan) {
+                continue;
+            }
+
+            $status = $plan->computeStatus($now);
+
+            if ($status !== MaintenancePlanStatusEnum::Overdue && $status !== MaintenancePlanStatusEnum::DueSoon) {
+                continue;
+            }
+
+            $items[] = $this->buildPlanItem($plan, $status === MaintenancePlanStatusEnum::Overdue, $now);
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array{type:string,severity:string,priority:int,title:string,subtitle:string,id:?int,vehicleId:?int,date:string,meta:string}
+     */
+    private function buildPlanItem(MaintenancePlan $plan, bool $isOverdue, \DateTimeImmutable $now): array
+    {
+        $nextDueAt = $plan->getNextDueAt()?->setTime(0, 0);
+        $days = $nextDueAt !== null ? (int) $now->diff($nextDueAt)->format('%r%a') : null;
+        $dateIsTheTrigger = $days !== null && ($isOverdue ? $days < 0 : $days <= MaintenancePlan::DUE_SOON_DAYS);
+
+        if ($dateIsTheTrigger) {
+            $date = $nextDueAt;
+            $meta = $this->formatRelativeDueDate((int) $days, $isOverdue ? 'En retard' : 'Dû');
+        } else {
+            // Only the mileage criterion triggers: there is no date to sort on, so
+            // the line is dated today.
+            $date = $now;
+            $remaining = $plan->getNextDueMileage() !== null && $plan->getVehicle()?->getLastMileage() !== null
+                ? $plan->getNextDueMileage() - $plan->getVehicle()->getLastMileage()
+                : 0;
+            $meta = $isOverdue
+                ? sprintf('En retard de %s km', number_format(abs($remaining), 0, ',', ' '))
+                : sprintf('Dans %s km', number_format($remaining, 0, ',', ' '));
+        }
+
+        return [
+            'type' => 'maintenance_plan',
+            'severity' => $isOverdue ? 'danger' : 'warning',
+            'priority' => $isOverdue ? 0 : 1,
+            'title' => sprintf('Plan %s', $plan->getMaintenanceType()?->getName() ?? 'd\'entretien'),
+            'subtitle' => $plan->getVehicle()?->displayName() ?? self::UNKNOWN_VEHICLE_LABEL,
+            'id' => $plan->getId(),
+            'vehicleId' => $plan->getVehicle()?->getId(),
+            'date' => $this->formatDate($date),
+            'meta' => $meta,
+        ];
     }
 
     /**

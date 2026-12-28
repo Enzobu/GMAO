@@ -6,7 +6,6 @@ on:
     # their pull request, so a PR no longer runs the whole workflow twice.
     branches:
       - dev
-      - pre-prod
       - main
     tags:
       - '*.*.*'
@@ -198,7 +197,7 @@ jobs:
           DUMP='mariadb-dump -ugmao -pgmao --no-data --skip-comments --ignore-table=gmao_test.doctrine_migration_versions gmao_test'
 
           $DB "$DUMP" > /tmp/schema-migrations.sql
-          test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 18
+          test "$(grep -c 'CREATE TABLE' /tmp/schema-migrations.sql)" = 21
 
           $APACHE "$CONSOLE doctrine:schema:drop --full-database --force --env=test"
           # Same server version as the real environments (MariaDB platform): the CI
@@ -418,7 +417,8 @@ jobs:
     name: Deploy pre-prod
     runs-on: ubuntu-latest
     needs: ci-required
-    if: github.ref == 'refs/heads/pre-prod'
+    # Every merge on dev ships to the test environment, once the CI is green.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
 
     steps:
       - name: Deploy pre-prod

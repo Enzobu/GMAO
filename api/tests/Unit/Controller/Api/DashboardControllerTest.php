@@ -62,7 +62,34 @@ final class DashboardControllerTest extends TestCase
             ->setValidUntil($today->modify('+5 days'))
             ->setInspectionDate($today->modify('-1 day'));
 
+        // Annual oil change last done 12 months minus 10 days ago: due in 10 days.
+        $annualPlan = (new MaintenancePlan())
+            ->setVehicle($vehicle)
+            ->setMaintenanceType($maintenanceType)
+            ->setIntervalMonths(12)
+            ->setLastDoneAt($today->modify('-12 months')->modify('+10 days'));
+        // Due in 6 months: still up to date, must not be listed.
+        $healthyPlan = (new MaintenancePlan())
+            ->setVehicle($vehicle)
+            ->setMaintenanceType($maintenanceType)
+            ->setIntervalMonths(12)
+            ->setLastDoneAt($today->modify('-6 months'));
+        // Mileage only: 800 km left (vehicle at 49 200 km, due at 50 000 km).
+        $mileageVehicle = (new Vehicle())->setName('golf')->setRegistration('cd-456-ef')->setLastMileage(49200);
+        $mileagePlan = (new MaintenancePlan())
+            ->setVehicle($mileageVehicle)
+            ->setMaintenanceType($maintenanceType)
+            ->setIntervalMileage(10000)
+            ->setLastDoneMileage(40000);
+        // Overdue by date for a plan without any name or vehicle id: still shown.
+        $stalePlan = (new MaintenancePlan())
+            ->setIntervalMonths(6)
+            ->setLastDoneAt($today->modify('-8 months'));
+
         $this->setId($vehicle, 7);
+        $this->setId($mileageVehicle, 8);
+        $this->setId($annualPlan, 21);
+        $this->setId($mileagePlan, 22);
         $this->setId($plannedToday, 11);
         $this->setId($insurance, 12);
         $this->setId($inspection, 13);
@@ -72,6 +99,7 @@ final class DashboardControllerTest extends TestCase
             ['result' => [$plannedToday, $plannedWithoutRelations]],
             ['result' => [$insurance]],
             ['result' => [$inspection]],
+            ['result' => [$annualPlan, $healthyPlan, $mileagePlan, $stalePlan]],
             ['result' => [$finishedWithoutDate]],
             ['result' => [$insurance]],
             ['result' => [$inspection]],
@@ -96,7 +124,7 @@ final class DashboardControllerTest extends TestCase
         self::assertSame(4, $payload['stats']['vehicles']);
         self::assertSame(9, $payload['stats']['maintenances']);
         self::assertSame(['percentage' => 50, 'upToDateVehicles' => 1, 'totalVehicles' => 2], $payload['stats']['maintenanceHealth']);
-        self::assertSame(4, $payload['stats']['alerts']);
+        self::assertSame(7, $payload['stats']['alerts']);
         self::assertSame((int) $today->format('Y'), $payload['maintenanceHistoryYear']);
         self::assertCount(12, $payload['maintenanceHistory']);
         self::assertContains(1, array_column($payload['maintenanceHistory'], 'count'));
@@ -105,21 +133,41 @@ final class DashboardControllerTest extends TestCase
         self::assertSame('Entretien prévu', $payload['upcoming'][0]['title']);
         self::assertSame('Véhicule inconnu', $payload['upcoming'][0]['subtitle']);
         self::assertSame('', $payload['upcoming'][0]['date']);
-        self::assertSame('insurance', $payload['upcoming'][1]['type']);
+        self::assertSame('maintenance_plan', $payload['upcoming'][1]['type']);
+        self::assertSame('Plan d\'entretien', $payload['upcoming'][1]['title']);
         self::assertSame('danger', $payload['upcoming'][1]['severity']);
-        self::assertSame('Expirée depuis 2 j', $payload['upcoming'][1]['meta']);
-        self::assertSame('maintenance', $payload['upcoming'][2]['type']);
-        self::assertSame('Prévu aujourd\'hui', $payload['upcoming'][2]['meta']);
-        self::assertSame('Expire dans 5 j', $payload['upcoming'][3]['meta']);
+        self::assertStringStartsWith('En retard depuis', $payload['upcoming'][1]['meta']);
+        self::assertSame('insurance', $payload['upcoming'][2]['type']);
+        self::assertSame('danger', $payload['upcoming'][2]['severity']);
+        self::assertSame('Expirée depuis 2 j', $payload['upcoming'][2]['meta']);
+        self::assertSame('maintenance', $payload['upcoming'][3]['type']);
+        self::assertSame('Prévu aujourd\'hui', $payload['upcoming'][3]['meta']);
+        self::assertSame('Expire dans 5 j', $payload['upcoming'][5]['meta']);
+
+        // The annual plan due in 10 days is listed (regression: it used to be
+        // visible on the vehicle page only); the up-to-date plan is not.
+        self::assertSame('maintenance_plan', $payload['upcoming'][6]['type']);
+        self::assertSame('Plan Vidange', $payload['upcoming'][6]['title']);
+        self::assertSame('warning', $payload['upcoming'][6]['severity']);
+        self::assertSame('Dû dans 10 j', $payload['upcoming'][6]['meta']);
+        self::assertSame($today->modify('+10 days')->format('Y-m-d'), $payload['upcoming'][6]['date']);
+        self::assertSame([21, 7], [$payload['upcoming'][6]['id'], $payload['upcoming'][6]['vehicleId']]);
+        self::assertCount(7, $payload['upcoming']);
+
+        // A plan triggered by mileage only is dated today.
+        self::assertSame('maintenance_plan', $payload['upcoming'][4]['type']);
+        self::assertSame('Dans 800 km', $payload['upcoming'][4]['meta']);
+        self::assertSame($today->format('Y-m-d'), $payload['upcoming'][4]['date']);
+        self::assertSame([22, 8], [$payload['upcoming'][4]['id'], $payload['upcoming'][4]['vehicleId']]);
 
         // Ids used by the front to link each item to its page.
         self::assertSame(['id' => null, 'vehicleId' => null], [
             'id' => $payload['upcoming'][0]['id'],
             'vehicleId' => $payload['upcoming'][0]['vehicleId'],
         ]);
-        self::assertSame([12, 7], [$payload['upcoming'][1]['id'], $payload['upcoming'][1]['vehicleId']]);
-        self::assertSame([11, 7], [$payload['upcoming'][2]['id'], $payload['upcoming'][2]['vehicleId']]);
-        self::assertSame([13, 7], [$payload['upcoming'][3]['id'], $payload['upcoming'][3]['vehicleId']]);
+        self::assertSame([12, 7], [$payload['upcoming'][2]['id'], $payload['upcoming'][2]['vehicleId']]);
+        self::assertSame([11, 7], [$payload['upcoming'][3]['id'], $payload['upcoming'][3]['vehicleId']]);
+        self::assertSame([13, 7], [$payload['upcoming'][5]['id'], $payload['upcoming'][5]['vehicleId']]);
         self::assertSame([13, 7], [$payload['recentActivity'][0]['id'], $payload['recentActivity'][0]['vehicleId']]);
         self::assertSame([12, 7], [$payload['recentActivity'][1]['id'], $payload['recentActivity'][1]['vehicleId']]);
 
@@ -164,6 +212,7 @@ final class DashboardControllerTest extends TestCase
             ['result' => []],
             ['result' => []],
             ['result' => []],
+            ['result' => []],
             ['scalar' => '2'],
             ['scalar' => '0'],
             ['result' => [$lateVehicle, $healthyVehicle]],
@@ -184,9 +233,59 @@ final class DashboardControllerTest extends TestCase
         );
     }
 
+    public function testKeepsDueSoonPlansEvenWhenManyItemsAreOverdue(): void
+    {
+        $today = new \DateTimeImmutable('today');
+        $vehicle = (new Vehicle())->setName('clio')->setRegistration('ab-123-cd');
+        $maintenanceType = (new MaintenanceType())->setName('Vidange');
+        $this->setId($vehicle, 7);
+
+        // Ten overdue interventions come first in the date order.
+        $overdue = [];
+        foreach (range(1, 10) as $index) {
+            $overdue[] = (new Maintenance())
+                ->setVehicle($vehicle)
+                ->setMaintenanceType($maintenanceType)
+                ->setPlannedAt($today->modify(sprintf('-%d days', $index)));
+        }
+
+        $plan = (new MaintenancePlan())
+            ->setVehicle($vehicle)
+            ->setMaintenanceType($maintenanceType)
+            ->setIntervalMonths(12)
+            ->setLastDoneAt($today->modify('-12 months')->modify('+13 days'));
+        $this->setId($plan, 30);
+
+        $entityManager = $this->entityManagerForResults([
+            ['result' => $overdue],
+            ['result' => []],
+            ['result' => []],
+            ['result' => [$plan]],
+            ['result' => []],
+            ['result' => []],
+            ['result' => []],
+            ['scalar' => '0'],
+            ['scalar' => '0'],
+            ['result' => []],
+            ['result' => []],
+        ]);
+
+        $response = $this->controller(new User(), $entityManager)(new Request([
+            'year' => $today->format('Y'),
+        ]));
+        $payload = json_decode($response->getContent(), true);
+
+        // Used to be cut at 8 items, which hid the plan behind the late ones.
+        self::assertSame(11, $payload['stats']['alerts']);
+        self::assertCount(11, $payload['upcoming']);
+        self::assertSame('maintenance_plan', $payload['upcoming'][10]['type']);
+        self::assertSame('Dû dans 13 j', $payload['upcoming'][10]['meta']);
+    }
+
     public function testReturnsDashboardForAdminWithoutUserRestrictionsOrVehicles(): void
     {
         $entityManager = $this->entityManagerForResults([
+            ['result' => []],
             ['result' => []],
             ['result' => []],
             ['result' => []],
@@ -217,6 +316,7 @@ final class DashboardControllerTest extends TestCase
     public function testInvalidHistoryYearFallsBackToCurrentYear(): void
     {
         $entityManager = $this->entityManagerForResults([
+            ['result' => []],
             ['result' => []],
             ['result' => []],
             ['result' => []],

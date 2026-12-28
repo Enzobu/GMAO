@@ -1,7 +1,7 @@
 info:
   name: "PATCH /maintenances/{id} — 400 completing without mileage"
   type: http
-  seq: 29
+  seq: 32
 
 http:
   method: PATCH

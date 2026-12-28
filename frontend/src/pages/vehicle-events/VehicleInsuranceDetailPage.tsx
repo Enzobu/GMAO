@@ -18,7 +18,6 @@ import type { Vehicle } from "@/types/vehicle"
 import type { VehicleInsuranceEvent } from "@/types/vehicle-events"
 import {
   formatDate,
-  formatDateTime,
   isInsuranceActive,
   optionLabel,
   PAYMENT_FREQUENCIES,
@@ -194,12 +193,12 @@ export default function VehicleInsuranceDetailPage() {
           <DetailItem
             boxed
             label="Créée le"
-            value={formatDateTime(insurance.createdAt)}
+            value={formatDate(insurance.createdAt)}
           />
           <DetailItem
             boxed
             label="Mise à jour"
-            value={formatDateTime(insurance.updatedAt)}
+            value={formatDate(insurance.updatedAt)}
           />
         </CardContent>
       </Card>

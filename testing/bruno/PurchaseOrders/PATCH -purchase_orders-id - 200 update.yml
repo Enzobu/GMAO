@@ -1,0 +1,38 @@
+info:
+  name: "PATCH /purchase_orders/{id} — 200 update"
+  type: http
+  seq: 17
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/purchase_orders/{{qaOrderId}}"
+  headers:
+    - name: Content-Type
+      value: application/merge-patch+json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "notes": "qa updated",
+        "orderedAt": "2026-05-03"
+      }
+  auth:
+    type: bearer
+    token: "{{adminAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("notes = \"qa updated\"", function () { expect(g(res.getBody(), "notes")).to.deep.equal("qa updated"); });
+        test("orderedAt = \"2026-05-03T00:00:00+00:00\"", function () { expect(g(res.getBody(), "orderedAt")).to.deep.equal("2026-05-03T00:00:00+00:00"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

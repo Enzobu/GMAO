@@ -18,7 +18,6 @@ import type { Vehicle } from "@/types/vehicle"
 import type { VehicleInspectionEvent } from "@/types/vehicle-events"
 import {
   formatDate,
-  formatDateTime,
   INSPECTION_RESULTS,
   inspectionResultVariant,
   optionLabel,
@@ -33,8 +32,7 @@ import {
 const DETAILS_GRID_CLASS = "grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-4"
 const NOTES_CLASS = "whitespace-pre-wrap text-sm text-muted-foreground"
 const COUNTER_VISIT_BADGE_CLASS = [
-  "border-amber-500/30 bg-amber-500/10 text-amber-700",
-  "dark:text-amber-300",
+  "border-warning/30 bg-warning-soft text-warning",
 ].join(" ")
 
 export default function VehicleInspectionDetailPage() {
@@ -213,12 +211,12 @@ export default function VehicleInspectionDetailPage() {
           <DetailItem
             boxed
             label="Créé le"
-            value={formatDateTime(inspection.createdAt)}
+            value={formatDate(inspection.createdAt)}
           />
           <DetailItem
             boxed
             label="Mise à jour"
-            value={formatDateTime(inspection.updatedAt)}
+            value={formatDate(inspection.updatedAt)}
           />
         </CardContent>
       </Card>

@@ -52,7 +52,7 @@ export default function LoginPage() {
 
   return (
     <Card
-      className="w-full max-w-md rounded-3xl border-border bg-card shadow-xl"
+      className="w-full max-w-md shadow-card"
     >
       <CardHeader>
         <CardTitle className="text-2xl">
@@ -88,7 +88,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-500">
+            <p className="text-sm text-destructive">
               {error}
             </p>
           )}
