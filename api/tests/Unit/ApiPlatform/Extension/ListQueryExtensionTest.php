@@ -6,6 +6,7 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use App\ApiPlatform\Extension\ListQueryExtension;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -172,6 +173,25 @@ final class ListQueryExtensionTest extends TestCase
         $this->apply(VehicleInsurance::class, [
             'search' => 'axa',
             'vehicleId' => '3',
+        ]);
+    }
+
+    public function testPurchaseOrderFiltersAndSorts(): void
+    {
+        $this->apply(PurchaseOrder::class, [
+            'search' => 'filtre',
+            'supplier' => '2',
+            'dateFrom' => '2026-01-01',
+            'dateTo' => '2026-12-31',
+        ]);
+    }
+
+    public function testPurchaseOrderIgnoresMalformedDatesAndAllSupplier(): void
+    {
+        $this->apply(PurchaseOrder::class, [
+            'supplier' => 'all',
+            'dateFrom' => 'not-a-date',
+            'dateTo' => '2026-13-45',
         ]);
     }
 

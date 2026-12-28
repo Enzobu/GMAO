@@ -1,0 +1,31 @@
+info:
+  name: "GET /purchase_orders — 200 search by number"
+  type: http
+  seq: 16
+
+http:
+  method: GET
+  url: "{{baseUrl}}/purchase_orders?search=QA-CMD-001"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        function g(o, p) { return p === "" ? o : p.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
+        test("status is 200", function () { expect(res.status).to.equal(200); });
+        test("body has at least 1 item(s)", function () { expect(g(res.getBody(), "").length).to.be.at.least(1); });
+        test("list has an item with reference = QA-CMD-001", function () { expect(g(res.getBody(), "").some(function (i) { return g(i, "reference") === "QA-CMD-001"; })).to.equal(true); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

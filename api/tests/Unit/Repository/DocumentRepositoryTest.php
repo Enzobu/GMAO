@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Repository;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -41,6 +42,7 @@ final class DocumentRepositoryTest extends RepositoryTestCase
         yield 'vehicle inspection' => ['findByVehicleInspection', new VehicleInspection(), 'vehicleInspection', 'vehicleInspection'];
         yield 'vehicle insurance' => ['findByVehicleInsurance', new VehicleInsurance(), 'vehicleInsurance', 'vehicleInsurance'];
         yield 'part' => ['findByPart', new Part(), 'part', 'part'];
+        yield 'purchase order' => ['findByPurchaseOrder', new PurchaseOrder(), 'purchaseOrder', 'purchaseOrder'];
         yield 'maintenance' => ['findByMaintenance', new Maintenance(), 'maintenance', 'maintenance'];
     }
 }

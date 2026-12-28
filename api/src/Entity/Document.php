@@ -108,6 +108,10 @@ class Document
     #[Groups(['document:read', 'document:write'])]
     private ?Maintenance $maintenance = null;
 
+    #[ORM\ManyToOne(inversedBy: 'documents')]
+    #[Groups(['document:read', 'document:write'])]
+    private ?PurchaseOrder $purchaseOrder = null;
+
     /*
     |----------------------------------------
     | Timestamps
@@ -300,14 +304,26 @@ class Document
         return $this;
     }
     
-    public function getParent(): Vehicle|VehicleInsurance|VehicleInspection|User|Part|Maintenance|null
+    public function getPurchaseOrder(): ?PurchaseOrder
+    {
+        return $this->purchaseOrder;
+    }
+
+    public function setPurchaseOrder(?PurchaseOrder $purchaseOrder): static
+    {
+        $this->purchaseOrder = $purchaseOrder;
+        return $this;
+    }
+
+    public function getParent(): Vehicle|VehicleInsurance|VehicleInspection|User|Part|Maintenance|PurchaseOrder|null
     {
         return $this->vehicle
             ?? $this->vehicleInsurance
             ?? $this->vehicleInspection
             ?? $this->user
             ?? $this->part
-            ?? $this->maintenance;
+            ?? $this->maintenance
+            ?? $this->purchaseOrder;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

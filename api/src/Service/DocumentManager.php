@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInsurance;
@@ -71,7 +72,7 @@ class DocumentManager
      * );
      */
     public function createDocument(
-        Vehicle|VehicleInsurance|VehicleInspection|User|Part|Maintenance $parent,
+        Vehicle|VehicleInsurance|VehicleInspection|User|Part|Maintenance|PurchaseOrder $parent,
         UploadedFile $file,
         string $name,
         ?string $description = null,
@@ -102,6 +103,7 @@ class DocumentManager
             User::class => $document->setUser($parent),
             Part::class => $document->setPart($parent),
             Maintenance::class => $document->setMaintenance($parent),
+            PurchaseOrder::class => $document->setPurchaseOrder($parent),
         };
 
         $this->entityManager->persist($document);

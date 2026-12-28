@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -22,6 +23,7 @@ final readonly class DocumentParentResolver
         'vehicle_inspections' => VehicleInspection::class,
         'maintenances' => Maintenance::class,
         'parts' => Part::class,
+        'purchase_orders' => PurchaseOrder::class,
     ];
 
     public function __construct(
@@ -29,7 +31,7 @@ final readonly class DocumentParentResolver
         private DocumentRepository $documentRepository,
     ) {}
 
-    public function resolve(string $parentType, int $parentId): User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|null
+    public function resolve(string $parentType, int $parentId): User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder|null
     {
         $class = self::PARENT_CLASSES[$parentType] ?? null;
 
@@ -45,12 +47,13 @@ final readonly class DocumentParentResolver
             || $parent instanceof VehicleInspection
             || $parent instanceof Maintenance
             || $parent instanceof Part
+            || $parent instanceof PurchaseOrder
             ? $parent
             : null;
     }
 
     /** @return list<Document> */
-    public function documents(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): array
+    public function documents(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): array
     {
         return match (true) {
             $parent instanceof User => $this->documentRepository->findByUser($parent),
@@ -59,10 +62,11 @@ final readonly class DocumentParentResolver
             $parent instanceof VehicleInspection => $this->documentRepository->findByVehicleInspection($parent),
             $parent instanceof Maintenance => $this->documentRepository->findByMaintenance($parent),
             $parent instanceof Part => $this->documentRepository->findByPart($parent),
+            $parent instanceof PurchaseOrder => $this->documentRepository->findByPurchaseOrder($parent),
         };
     }
 
-    public function belongsToParent(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): bool
+    public function belongsToParent(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): bool
     {
         return match (true) {
             $parent instanceof User => $this->sameEntity($document->getUser(), $parent),
@@ -71,10 +75,11 @@ final readonly class DocumentParentResolver
             $parent instanceof VehicleInspection => $this->sameEntity($document->getVehicleInspection(), $parent),
             $parent instanceof Maintenance => $this->sameEntity($document->getMaintenance(), $parent),
             $parent instanceof Part => $this->sameEntity($document->getPart(), $parent),
+            $parent instanceof PurchaseOrder => $this->sameEntity($document->getPurchaseOrder(), $parent),
         };
     }
 
-    public function attach(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): void
+    public function attach(Document $document, User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): void
     {
         match (true) {
             $parent instanceof User => $document->setUser($parent),
@@ -83,10 +88,11 @@ final readonly class DocumentParentResolver
             $parent instanceof VehicleInspection => $document->setVehicleInspection($parent),
             $parent instanceof Maintenance => $document->setMaintenance($parent),
             $parent instanceof Part => $document->setPart($parent),
+            $parent instanceof PurchaseOrder => $document->setPurchaseOrder($parent),
         };
     }
 
-    public function owningVehicle(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): ?Vehicle
+    public function owningVehicle(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): ?Vehicle
     {
         return match (true) {
             $parent instanceof Vehicle => $parent,
@@ -97,7 +103,7 @@ final readonly class DocumentParentResolver
         };
     }
 
-    public function isDeleted(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part $parent): bool
+    public function isDeleted(User|Vehicle|VehicleInsurance|VehicleInspection|Maintenance|Part|PurchaseOrder $parent): bool
     {
         return match (true) {
             $parent instanceof User => $parent->isDeleted(),
@@ -106,6 +112,7 @@ final readonly class DocumentParentResolver
             $parent instanceof VehicleInspection => $parent->isDeleted(),
             $parent instanceof Maintenance => $parent->isDeleted(),
             $parent instanceof Part => $parent->isDeleted(),
+            $parent instanceof PurchaseOrder => $parent->isDeleted(),
         };
     }
 

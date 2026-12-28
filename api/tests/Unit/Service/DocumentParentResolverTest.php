@@ -5,6 +5,7 @@ namespace App\Tests\Unit\Service;
 use App\Entity\Document;
 use App\Entity\Maintenance;
 use App\Entity\Part;
+use App\Entity\PurchaseOrder;
 use App\Entity\User;
 use App\Entity\Vehicle;
 use App\Entity\VehicleInspection;
@@ -105,6 +106,7 @@ final class DocumentParentResolverTest extends TestCase
         yield 'inspection' => ['vehicle_inspections', new VehicleInspection(), VehicleInspection::class];
         yield 'maintenance' => ['maintenances', new Maintenance(), Maintenance::class];
         yield 'part' => ['parts', new Part(), Part::class];
+        yield 'purchase order' => ['purchase_orders', new PurchaseOrder(), PurchaseOrder::class];
     }
 
     public static function documentProvider(): iterable
@@ -115,6 +117,7 @@ final class DocumentParentResolverTest extends TestCase
         yield 'inspection' => [new VehicleInspection(), 'findByVehicleInspection'];
         yield 'maintenance' => [new Maintenance(), 'findByMaintenance'];
         yield 'part' => [new Part(), 'findByPart'];
+        yield 'purchase order' => [new PurchaseOrder(), 'findByPurchaseOrder'];
     }
 
     public static function belongingProvider(): iterable
@@ -127,6 +130,7 @@ final class DocumentParentResolverTest extends TestCase
         yield 'inspection id' => [(new Document())->setVehicleInspection(self::withStaticId(new VehicleInspection(), 1)), self::withStaticId(new VehicleInspection(), 1)];
         yield 'maintenance id' => [(new Document())->setMaintenance(self::withStaticId(new Maintenance(), 1)), self::withStaticId(new Maintenance(), 1)];
         yield 'part id' => [(new Document())->setPart(self::withStaticId(new Part(), 1)), self::withStaticId(new Part(), 1)];
+        yield 'purchase order id' => [(new Document())->setPurchaseOrder(self::withStaticId(new PurchaseOrder(), 1)), self::withStaticId(new PurchaseOrder(), 1)];
     }
 
     public static function attachProvider(): iterable
@@ -137,6 +141,7 @@ final class DocumentParentResolverTest extends TestCase
         yield 'inspection' => [new VehicleInspection(), 'getVehicleInspection'];
         yield 'maintenance' => [new Maintenance(), 'getMaintenance'];
         yield 'part' => [new Part(), 'getPart'];
+        yield 'purchase order' => [new PurchaseOrder(), 'getPurchaseOrder'];
     }
 
     public static function deletedParentProvider(): iterable
@@ -147,6 +152,7 @@ final class DocumentParentResolverTest extends TestCase
         yield 'inspection' => [(new VehicleInspection())->setIsDeleted(true), true];
         yield 'maintenance' => [(new Maintenance())->setIsDeleted(true), true];
         yield 'part' => [(new Part())->setIsDeleted(true), true];
+        yield 'purchase order' => [(new PurchaseOrder())->setIsDeleted(true), true];
     }
 
     private function resolver(?EntityManagerInterface $entityManager = null, ?DocumentRepository $repository = null): DocumentParentResolver
