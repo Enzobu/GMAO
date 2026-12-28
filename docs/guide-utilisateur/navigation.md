@@ -11,6 +11,7 @@ La barre latérale permet d'accéder aux sections principales :
 - **Véhicules** : liste et fiches véhicules ;
 - **Interventions** : liste globale des interventions ;
 - **Stock** : pièces et compatibilités ;
+- **Commandes** : fournisseurs, dates, véhicules concernés et factures ;
 - **Utilisateurs** : utilisateurs visibles selon les droits ;
 - **Documentation** : ouverture de la documentation dans un nouvel onglet ;
 - **Paramètres** : palettes de couleurs ;

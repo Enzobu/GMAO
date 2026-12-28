@@ -149,6 +149,7 @@ la base avec les fixtures. Parcours couverts :
 | `session.spec.ts` | session qui survit à l'expiration du JWT (refresh), retour à la connexion si le refresh token est révoqué, déconnexion qui révoque le jeton côté serveur |
 | `vehicles.spec.ts` | création d'un véhicule, immatriculation en double (l'API doit répondre `422`) |
 | `vehicle-detail.spec.ts` | création d'un plan d'entretien, envoi d'un document |
+| `orders.spec.ts` | création d'un fournisseur puis d'une commande avec facture, fournisseur en double (`422` affiché) |
 | `pwa.spec.ts` | manifeste valide et icônes accessibles, service worker qui ne met en cache que l'application (jamais l'API) |
 
 Chaque exécution crée ses propres données (immatriculation aléatoire) : les specs sont
