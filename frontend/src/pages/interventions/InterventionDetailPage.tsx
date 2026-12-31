@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { Pencil, Trash2 } from "lucide-react"
+import { CheckCircle2, Pencil, Play, Trash2 } from "lucide-react"
 
 import { deleteIntervention, getIntervention } from "@/api/interventions"
 import { getVehicle } from "@/api/vehicles"
@@ -23,6 +23,7 @@ import {
   InterventionBadges,
   InterventionHeader,
 } from "./components"
+import { useQuickAction } from "./use-quick-action"
 
 export default function InterventionDetailPage({
   vehicleScoped = false,
@@ -38,6 +39,7 @@ export default function InterventionDetailPage({
   const [error, setError] = useState<string | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -73,6 +75,17 @@ export default function InterventionDetailPage({
     () => isAdmin || ownerId === user?.id,
     [isAdmin, ownerId, user?.id],
   )
+
+  async function reload() {
+    if (!interventionRouteId) return
+    setIntervention(await getIntervention(interventionRouteId))
+  }
+
+  const quickAction = useQuickAction({
+    isAdmin,
+    onUpdated: reload,
+    onError: setActionError,
+  })
 
   async function confirmDelete() {
     if (!intervention) return
@@ -119,6 +132,10 @@ export default function InterventionDetailPage({
         onConfirm={confirmDelete}
       />
 
+      {quickAction.dialogs}
+
+      {actionError && <ErrorMessage>{actionError}</ErrorMessage>}
+
       <InterventionHeader
         title={intervention.maintenanceType?.name ?? "Intervention"}
         description={(
@@ -139,6 +156,30 @@ export default function InterventionDetailPage({
         backTo={backTo}
         actions={vehicleScoped && (
           <>
+            {canEdit && intervention.status === "todo" && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setActionError(null)
+                  quickAction.open({ type: "start", intervention })
+                }}
+              >
+                <Play />
+                Démarrer
+              </Button>
+            )}
+            {canEdit && intervention.status === "in_progress" && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setActionError(null)
+                  quickAction.open({ type: "finish", intervention })
+                }}
+              >
+                <CheckCircle2 />
+                Terminer
+              </Button>
+            )}
             {canEdit && (
               <Button asChild>
                 <Link

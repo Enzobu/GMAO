@@ -150,6 +150,7 @@ la base avec les fixtures. Parcours couverts :
 | `vehicles.spec.ts` | création d'un véhicule, immatriculation en double (l'API doit répondre `422`) |
 | `vehicle-detail.spec.ts` | création d'un plan d'entretien, envoi d'un document |
 | `orders.spec.ts` | création d'un fournisseur puis d'une commande avec facture, fournisseur en double (`422` affiché) |
+| `intervention-actions.spec.ts` | démarrer puis terminer une intervention depuis sa page de détail |
 | `pwa.spec.ts` | manifeste valide et icônes accessibles, service worker qui ne met en cache que l'application (jamais l'API) |
 
 Chaque exécution crée ses propres données (immatriculation aléatoire) : les specs sont
