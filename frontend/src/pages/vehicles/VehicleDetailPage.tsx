@@ -51,6 +51,7 @@ import {
   optionLabel,
   PAYMENT_FREQUENCIES,
 } from "@/lib/vehicle-events"
+import { interventionStatusLabel } from "@/lib/intervention-utils"
 import { capitalizeFirstLetter, displayValue } from "@/lib/text-format"
 import { softDeleteDescription } from "@/lib/delete-description"
 
@@ -592,7 +593,10 @@ function MaintenanceCard({
               label="Type"
               value={maintenance.maintenanceType?.name ?? "—"}
             />
-            <Detail label="Statut" value={maintenance.status ?? "—"} />
+            <Detail
+              label="Statut"
+              value={interventionStatusLabel(maintenance.status)}
+            />
             <Detail label="Début" value={formatDate(maintenance.startedAt)} />
             <Detail label="Fin" value={formatDate(maintenance.finishedAt)} />
             <Detail
