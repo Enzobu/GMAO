@@ -1,22 +1,12 @@
 import { useEffect, useState } from "react"
-import { isAxiosError } from "axios"
 import { Link, useParams } from "react-router-dom"
 import { Pencil, Play, Plus, CheckCircle2 } from "lucide-react"
 
 import { emptyCollectionPage } from "@/api/api-collection"
-import { getIntervention, getInterventionsPage, updateIntervention } from "@/api/interventions"
+import { getInterventionsPage } from "@/api/interventions"
 import { getVehicle } from "@/api/vehicles"
 import { ListPagePlaceholder } from "@/components/loading-placeholders"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { CustomSelect } from "@/components/ui/custom-select"
 import {
   itemsPerPageSize,
@@ -26,12 +16,9 @@ import { ListPaginationControls } from "@/components/list-pagination-controls"
 import { useLocalStorageState } from "@/hooks/use-local-storage-state"
 import { useAuthStore } from "@/stores/auth-store"
 import type { Intervention } from "@/types/intervention"
-import { StockMovementDialog, type StockMovement } from "./StockMovementDialog"
 import type { Vehicle } from "@/types/vehicle"
-import { MIN_INPUT_DATE, MAX_INPUT_DATE } from "@/lib/date-limits"
 import {
   INTERVENTION_STATUSES,
-  todayInputValue,
   vehicleDisplayName,
 } from "@/lib/intervention-utils"
 import {
@@ -39,8 +26,9 @@ import {
   ErrorMessage,
   InterventionCard,
   InterventionHeader,
-  MileageWarningDialog,
 } from "./components"
+import type { QuickAction } from "./QuickActionDialog"
+import { useQuickAction } from "./use-quick-action"
 
 export default function InterventionsPage({
   vehicleScoped = false,
@@ -62,14 +50,6 @@ export default function InterventionsPage({
     )
   const [page, setPage] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
-  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
-  const [quickAction, setQuickAction] = useState<QuickAction | null>(null)
-  const [quickActionDate, setQuickActionDate] = useState(todayInputValue())
-  const [quickActionMileage, setQuickActionMileage] = useState("")
-  const [stockConfirmationOpen, setStockConfirmationOpen] = useState(false)
-  const [pendingStockMovements, setPendingStockMovements] = useState<StockMovement[]>([])
-  const [mileageDialogMessage, setMileageDialogMessage] = useState("")
-  const [mileageDialogOpen, setMileageDialogOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -108,103 +88,28 @@ export default function InterventionsPage({
 
   const canEditVehicle = isAdmin || vehicle?.user.id === user?.id
 
-  function openQuickAction(action: QuickAction) {
-    setQuickAction(action)
-    setQuickActionDate(todayInputValue())
-    setQuickActionMileage(
-      action.type === "finish"
-        ? String(
-          action.intervention.vehicle.lastMileage
-            ?? action.intervention.mileage
-            ?? "",
-        )
-        : "",
+  async function reload() {
+    const { interventionData, vehicleData } = await loadPageData(
+      vehicleScoped,
+      vehicleId,
+      {
+        page,
+        itemsPerPage: itemsPerPageSize(itemsPerPage),
+        search: query,
+        status,
+      },
     )
+
+    setVehicle(vehicleData)
+    setInterventions(interventionData.items)
+    setInterventionsPage(interventionData)
   }
 
-  async function requestQuickActionConfirmation() {
-    if (!quickAction) return
-
-    if (quickAction.type !== "finish") {
-      await confirmQuickAction(false)
-      return
-    }
-
-    setIsUpdatingStatus(true)
-    setError(null)
-    try {
-      const latest = await getIntervention(quickAction.intervention.id)
-      const movements = (latest.maintenanceParts ?? []).map((line, index) => ({
-        id: String(line.id ?? index),
-        name: typeof line.part === "string"
-          ? `Pièce ${line.part.split("/").findLast(Boolean) ?? ""}`
-          : line.part.partType.name,
-        delta: line.quantity,
-      })).filter((movement) => movement.delta > 0)
-
-      setQuickAction({ ...quickAction, intervention: latest })
-      setPendingStockMovements(movements)
-      if (movements.length > 0) {
-        setStockConfirmationOpen(true)
-      } else {
-        await confirmQuickAction(false)
-      }
-    } catch (error_) {
-      setError(errorMessage(error_))
-    } finally {
-      setIsUpdatingStatus(false)
-    }
-  }
-
-  async function confirmQuickAction(forceMileage = false) {
-    if (!quickAction) return
-
-    setIsUpdatingStatus(true)
-    setError(null)
-
-    try {
-      const patch = quickAction.type === "start"
-        ? {
-          status: "in_progress" as const,
-          startedAt: quickActionDate || null,
-        }
-        : {
-          status: "completed" as const,
-          finishedAt: quickActionDate || null,
-          mileage: Number(quickActionMileage),
-        }
-
-      await updateIntervention(quickAction.intervention.id, patch, forceMileage)
-      const { interventionData, vehicleData } = await loadPageData(
-        vehicleScoped,
-        vehicleId,
-        {
-          page,
-          itemsPerPage: itemsPerPageSize(itemsPerPage),
-          search: query,
-          status,
-        },
-      )
-
-      setVehicle(vehicleData)
-      setInterventions(interventionData.items)
-      setInterventionsPage(interventionData)
-      setQuickAction(null)
-      setStockConfirmationOpen(false)
-      setPendingStockMovements([])
-      setMileageDialogOpen(false)
-    } catch (error_) {
-      setStockConfirmationOpen(false)
-      if (isAxiosError(error_) && error_.response?.status === 409 && /kilom[eé]trage/i.test(errorMessage(error_))) {
-        setMileageDialogMessage(errorMessage(error_))
-        setMileageDialogOpen(true)
-      } else {
-        setError(errorMessage(error_))
-      }
-    } finally {
-      setIsUpdatingStatus(false)
-    }
-  }
+  const quickAction = useQuickAction({
+    isAdmin,
+    onUpdated: reload,
+    onError: setError,
+  })
 
   if (isLoading) {
     return <ListPagePlaceholder filters={2} items={5} />
@@ -216,35 +121,7 @@ export default function InterventionsPage({
 
   return (
     <div className="space-y-6">
-      <QuickActionDialog
-        action={quickAction}
-        open={quickAction !== null && !stockConfirmationOpen && !mileageDialogOpen}
-        date={quickActionDate}
-        mileage={quickActionMileage}
-        isLoading={isUpdatingStatus}
-        onDateChange={setQuickActionDate}
-        onMileageChange={setQuickActionMileage}
-        onOpenChange={(open) => (
-          !open && !isUpdatingStatus && setQuickAction(null)
-        )}
-        onConfirm={() => void requestQuickActionConfirmation()}
-      />
-      <StockMovementDialog
-        open={stockConfirmationOpen}
-        isLoading={isUpdatingStatus}
-        movements={pendingStockMovements}
-        onOpenChange={setStockConfirmationOpen}
-        onConfirm={() => void confirmQuickAction(false)}
-      />
-      <MileageWarningDialog
-        open={mileageDialogOpen}
-        message={mileageDialogMessage}
-        isAdmin={isAdmin}
-        isLoading={isUpdatingStatus}
-        onOpenChange={setMileageDialogOpen}
-        onForce={() => confirmQuickAction(true)}
-        forceLabel="Forcer"
-      />
+      {quickAction.dialogs}
 
       <InterventionHeader
         title={vehicleScoped ? "Interventions du véhicule" : "Interventions"}
@@ -324,7 +201,7 @@ export default function InterventionsPage({
                     <InterventionActions
                       intervention={intervention}
                       vehicleId={vehicleId}
-                      onQuickAction={openQuickAction}
+                      onQuickAction={quickAction.open}
                     />
                   )
                   : undefined}
@@ -347,8 +224,6 @@ export default function InterventionsPage({
     </div>
   )
 }
-
-type QuickAction = { type: "start" | "finish"; intervention: Intervention }
 
 function InterventionActions({
   intervention,
@@ -393,87 +268,6 @@ function InterventionActions({
   )
 }
 
-function QuickActionDialog({
-  action,
-  open,
-  date,
-  mileage,
-  isLoading,
-  onDateChange,
-  onMileageChange,
-  onOpenChange,
-  onConfirm,
-}: Readonly<{
-  action: QuickAction | null
-  open: boolean
-  date: string
-  mileage: string
-  isLoading: boolean
-  onDateChange: (value: string) => void
-  onMileageChange: (value: string) => void
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-}>) {
-  const isStart = action?.type === "start"
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {isStart
-              ? "Démarrer l’intervention"
-              : "Terminer l’intervention"}
-          </DialogTitle>
-          <DialogDescription>
-            {isStart
-              ? "Renseignez la date de début de l’intervention."
-              : "Renseignez la date de fin de l’intervention."}
-          </DialogDescription>
-        </DialogHeader>
-        <label className="grid gap-1.5 text-sm font-medium">
-          <span>{isStart ? "Date de début" : "Date de fin"}</span>
-          <Input
-            type="date"
-            min={MIN_INPUT_DATE}
-            max={MAX_INPUT_DATE}
-            value={date}
-            onChange={(event) => onDateChange(event.target.value)}
-            disabled={isLoading}
-          />
-        </label>
-        {!isStart && (
-          <label className="grid gap-1.5 text-sm font-medium">
-            <span>Kilométrage</span>
-            <Input
-              type="number"
-              min="0"
-              value={mileage}
-              onChange={(event) => onMileageChange(event.target.value)}
-              disabled={isLoading}
-            />
-          </label>
-        )}
-        <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isLoading}
-          >
-            Annuler
-          </Button>
-          <Button
-            onClick={onConfirm}
-            disabled={isLoading || !date || (!isStart && !mileage)}
-          >
-            {isLoading ? "Mise à jour..." : "Confirmer"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 async function loadPageData(
   vehicleScoped: boolean,
   vehicleId: string | undefined,
@@ -493,19 +287,4 @@ async function loadPageData(
   ])
 
   return { interventionData, vehicleData }
-}
-
-function errorMessage(error: unknown) {
-  if (isAxiosError(error)) {
-    const data = error.response?.data as
-      | { detail?: string; description?: string; message?: string }
-      | undefined
-
-    return data?.detail
-      ?? data?.description
-      ?? data?.message
-      ?? "Impossible de mettre à jour l’intervention."
-  }
-
-  return "Impossible de mettre à jour l’intervention."
 }

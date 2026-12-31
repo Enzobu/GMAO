@@ -66,20 +66,27 @@ Champs disponibles :
 
 ## Démarrer rapidement une intervention
 
-Depuis la liste des interventions d'un véhicule, le bouton **Démarrer** est
-visible pour les interventions au statut **À faire**.
+Depuis la liste des interventions d'un véhicule **et depuis la page de détail
+d'une intervention**, le bouton **Démarrer** est visible pour les interventions
+au statut **À faire** (si vous pouvez modifier le véhicule). La même fenêtre
+s'ouvre aux deux endroits.
 
 Il permet de passer l'intervention au statut **En cours** en renseignant la date
 de début.
 
 ## Terminer rapidement une intervention
 
-Le bouton **Terminer** est visible pour les interventions au statut **En cours**.
+Le bouton **Terminer**, disponible dans la liste et sur la page de détail, est
+visible pour les interventions au statut **En cours**.
 
 Il permet de passer l'intervention au statut **Terminé** en renseignant :
 
 - la date de fin ;
 - le kilométrage.
+
+Si l'intervention utilise des pièces, une fenêtre demande ensuite de confirmer
+les sorties de stock. Si le kilométrage est inférieur au dernier connu, un
+avertissement s'affiche (un administrateur peut forcer).
 
 ## Pièces utilisées
 
