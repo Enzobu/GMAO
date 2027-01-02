@@ -109,7 +109,8 @@ final class DashboardControllerTest extends TestCase
             ['column' => [1]],
             ['result' => []],
             ['result' => [
-                ['finishedAt' => $today->modify('-1 month')],
+                // Today, not "one month ago": in January that month belongs to the previous year.
+                ['finishedAt' => $today],
                 ['finishedAt' => null],
                 ['finishedAt' => 'ignored'],
             ]],
